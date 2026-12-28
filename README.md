@@ -1,21 +1,117 @@
 # TapLab
 
-An iPhone and iPad app that teaches iOS components by letting you use them.
+An iPhone and iPad app that teaches iOS components by letting you use them. Tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
 
-- **Explore**: a working café order screen. In Inspect mode, tap any outlined part to see what it is, why it was chosen, and its code. In Use mode, the screen behaves normally.
-- **Components**: 20 lessons. Each has a live demo with settings, SwiftUI code that updates as you change them, small challenges, usage advice, and a question.
-- **Practice**: 8 mixed questions about choosing the right component.
+Built with SwiftUI. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
 
-Progress is stored on the device. There are no accounts, network calls or third-party packages.
+| Explore | Inspector | Components | Lesson | Practice |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/images/explore.png" width="170" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="170" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/components.png" width="170" alt="The list of lessons with progress next to each one"> | <img src="docs/images/lesson.png" width="170" alt="The Stacks lesson showing a live ZStack, its settings and its code"> | <img src="docs/images/practice.png" width="170" alt="A practice question answered correctly, with an explanation"> |
 
-## Run it
+## Contents
 
-You need a Mac with Xcode 16 or later. The app runs on iOS 17 or later.
+- [What's in the app](#whats-in-the-app)
+- [Requirements](#requirements)
+- [Run it in the simulator](#run-it-in-the-simulator)
+- [Run it on your iPhone](#run-it-on-your-iphone)
+- [How the code is organized](#how-the-code-is-organized)
+- [Add a component](#add-a-component)
+- [Testing status](#testing-status)
+- [Troubleshooting](#troubleshooting)
 
-1. Open `TapLab.xcodeproj`.
-2. Choose an iPhone simulator and press Run (⌘R).
+## What's in the app
 
-To use your own iPhone, choose your team under **Signing & Capabilities** and change the bundle identifier from `com.example.TapLab` to something unique.
+### Explore
+
+A small, working café order screen with two modes:
+
+- **Inspect** outlines 12 parts of the screen. Tap one to see which component it is, why it was chosen and the code behind it. From there you can open its full lesson.
+- **Use** turns the outlines off so the screen behaves normally. You can search, choose a drink and place a pretend order.
+
+### Components
+
+There are 20 lessons in five groups:
+
+| Group | Lessons |
+| --- | --- |
+| Actions | Button, Menu, Gestures |
+| Input | Toggle, Slider, Stepper, Picker, DatePicker, TextField, ColorPicker |
+| Display | Text, Image & SF Symbols, ProgressView |
+| Layout | Stacks, LazyVGrid, List |
+| Getting around | NavigationStack, TabView, Sheet, Alerts & dialogs |
+
+Each lesson has:
+
+- a **live demo** with settings to change and a line showing its current state
+- **SwiftUI code** that updates with the demo, with a Copy button
+- **challenges** that tick themselves off as you complete them
+- the **key idea**, when to use the component and when to avoid it
+- a **question** to check you understood, which you can retry
+- a link to **Apple's documentation**
+
+A lesson is mastered once its challenges are done and its question is answered correctly. Search understands everyday names, so "dropdown" finds Menu and Picker. To start over, use **Reset Progress** in the "…" menu.
+
+### Practice
+
+Each round has 8 random questions from the lessons. You get an explanation after each answer, and the results link to the lessons you missed. Correct answers count toward mastering a lesson.
+
+## Requirements
+
+- A Mac with Xcode 16 or later
+- iOS 17 or later on the simulator or device
+
+## Run it in the simulator
+
+1. Clone this repository and open `TapLab.xcodeproj`.
+2. Choose an iPhone or iPad simulator.
+3. Press Run (⌘R).
+
+Or build from the command line, using the name of a simulator you have installed:
+
+```sh
+xcodebuild -project TapLab.xcodeproj -scheme TapLab \
+  -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+## Run it on your iPhone
+
+1. Sign in with your Apple Account in Xcode's settings. A free account works.
+2. Select the **TapLab** target, open **Signing & Capabilities** and choose your team.
+3. Change the bundle identifier from `com.example.TapLab` to something unique.
+4. Connect your iPhone, unlock it and tap **Trust** if asked.
+5. Turn on **Settings → Privacy & Security → Developer Mode** on the iPhone, which restarts it.
+6. Choose your iPhone in Xcode and press Run (⌘R).
+
+With a free account, the app stops opening after 7 days. Run it from Xcode again to renew it.
+
+## How the code is organized
+
+```
+TapLab/
+├── TapLabApp.swift          App entry point; creates the shared ProgressStore
+├── Models/
+│   ├── Lesson.swift         ComponentID, LessonCategory, Lesson and Question
+│   ├── LessonLibrary.swift  The text of all 20 lessons
+│   ├── ProgressStore.swift  Progress, saved to UserDefaults
+│   └── QuizRound.swift      One round of practice questions
+├── Views/                   Tabs, catalog, lesson page, practice, question card, code block
+├── Demos/
+│   ├── DemoView.swift       Picks the demo for a component; holds DemoScaffold
+│   └── *Demos.swift         The live demos, grouped like the lessons
+├── Explore/
+│   ├── ExploreView.swift    Inspect and Use modes, and the inspector panel
+│   ├── CafeView.swift       The café screen
+│   ├── CafePart.swift       The 12 inspectable parts, with reasons and code
+│   └── Inspectable.swift    The .inspectable(_:) modifier
+└── Assets.xcassets          App icon and accent color
+```
+
+A few things worth knowing:
+
+- **Demos report progress through a closure.** Each demo calls `complete(index)`, and the lesson page records it. Demos don't know about `ProgressStore`.
+- **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
+- **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
+- **Progress is one JSON value** in UserDefaults, stored under `progress.v1`.
 
 ## Add a component
 
@@ -23,4 +119,18 @@ To use your own iPhone, choose your team under **Signing & Capabilities** and ch
 2. Write its lesson in `Models/LessonLibrary.swift`.
 3. Build its demo with `DemoScaffold` and add it to `Demos/DemoView.swift`.
 
-The compiler reports an error until steps 2 and 3 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index. New files in the `TapLab` folder are added to the project automatically.
+The compiler reports an error until steps 2 and 3 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`. New files in the `TapLab` folder are added to the project automatically.
+
+## Testing status
+
+The app was built with Xcode 27.3, and every screen was checked on an iPhone 17 simulator running iOS 27.3. That covered all 20 demos and their challenges, Explore, Practice, search, and saving and resetting progress.
+
+Not checked yet: a physical iPhone, iPad, landscape, dark mode, larger text sizes, and iOS 17, the oldest supported version. The repository has no automated tests.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| "No Accounts" or "No profiles for 'com.example.TapLab' were found" | Sign in to Xcode, choose your team and use a unique bundle identifier. |
+| Your iPhone is listed as unavailable | Unlock it, reconnect the cable, tap Trust and check that Developer Mode is on. |
+| The app no longer opens on your iPhone | A build from a free account lasts 7 days. Run it from Xcode again. |

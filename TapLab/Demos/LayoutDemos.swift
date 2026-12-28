@@ -74,7 +74,11 @@ struct StacksDemo: View {
     }
 
     private func positionName(_ position: Position) -> String {
-        alignmentCode(position).capitalized
+        switch (position, kind) {
+        case (.start, .layered): "Top Leading"
+        case (.end, .layered): "Bottom Trailing"
+        default: alignmentCode(position).capitalized
+        }
     }
 
     private func alignmentCode(_ position: Position) -> String {

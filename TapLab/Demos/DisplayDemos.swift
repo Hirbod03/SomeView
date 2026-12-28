@@ -74,6 +74,9 @@ struct SymbolDemo: View {
                     .foregroundStyle(.teal)
                     .symbolEffect(.bounce, value: bounces)
                     .frame(height: 120)
+                    .padding(.horizontal, 16)
+                    // Multicolor clouds are white, so they need a backdrop.
+                    .background(rendering == .multicolor ? Color(.systemGray) : .clear, in: .rect(cornerRadius: 16))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Bounce the symbol")

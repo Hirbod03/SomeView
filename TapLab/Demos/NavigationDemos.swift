@@ -14,10 +14,16 @@ struct NavigationDemo: View {
             EmptyView()
         }
         .onChange(of: path) { old, new in
+            // Resetting the path after the sheet closes isn't going back.
+            guard isPresented else { return }
             if new.count > old.count { complete(0) }
             if new.count < old.count { complete(1) }
         }
-        .sheet(isPresented: $isPresented) { demo }
+        .sheet(isPresented: $isPresented) {
+            path = []
+        } content: {
+            demo
+        }
     }
 
     private var demo: some View {
@@ -28,7 +34,7 @@ struct NavigationDemo: View {
             .navigationTitle("Planets")
             .navigationDestination(for: String.self) { planet in
                 VStack(spacing: 12) {
-                    Text("path = \(path)")
+                    Text(verbatim: "path = \(path)")
                         .font(.footnote.monospaced())
                     Text("Tap Back, or swipe right from the left edge.")
                         .foregroundStyle(.secondary)
@@ -36,12 +42,15 @@ struct NavigationDemo: View {
                 .multilineTextAlignment(.center)
                 .padding()
                 .navigationTitle(planet)
+                .toolbar { doneButton }
             }
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { isPresented = false }
-                }
-            }
+            .toolbar { doneButton }
+        }
+    }
+
+    private var doneButton: some ToolbarContent {
+        ToolbarItem(placement: .confirmationAction) {
+            Button("Done") { isPresented = false }
         }
     }
 

@@ -284,11 +284,22 @@ struct TextFieldDemo: View {
 
 struct ColorPickerDemo: View {
     let complete: (Int) -> Void
+    @Environment(\.self) private var environment
     @State private var color = Color.teal
     @State private var supportsOpacity = false
 
+    /// The color as hex, such as "#FF9500", plus its opacity if it isn't solid.
+    private var colorName: String {
+        let resolved = color.resolve(in: environment)
+        let hex = [resolved.red, resolved.green, resolved.blue]
+            .map { String(format: "%02X", Int((min(max($0, 0), 1) * 255).rounded())) }
+            .joined()
+        let opacity = Int((resolved.opacity * 100).rounded())
+        return "#\(hex)" + (opacity < 100 ? ", \(opacity)% opacity" : "")
+    }
+
     var body: some View {
-        DemoScaffold(state: "color = \(color.description)", code: code) {
+        DemoScaffold(state: "color = \(colorName)", code: code) {
             VStack(spacing: 16) {
                 RoundedRectangle(cornerRadius: 12)
                     .fill(color)
