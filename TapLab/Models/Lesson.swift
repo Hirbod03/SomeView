@@ -1,0 +1,63 @@
+import Foundation
+
+/// Every component the app teaches. Add a case here and the compiler will point
+/// you to the two other places that need it: `LessonLibrary` and `DemoView`.
+enum ComponentID: String, CaseIterable, Identifiable, Codable {
+    case button, menu, gestures
+    case toggle, slider, stepper, picker, datePicker, textField, colorPicker
+    case text, symbol, progress
+    case stacks, grid, list
+    case navigation, tabs, sheet, alert
+
+    var id: String { rawValue }
+}
+
+enum LessonCategory: String, CaseIterable, Identifiable {
+    case actions = "Actions"
+    case input = "Input"
+    case display = "Display"
+    case layout = "Layout"
+    case navigation = "Getting around"
+
+    var id: String { rawValue }
+}
+
+struct Lesson: Identifiable {
+    let id: ComponentID
+    let name: String
+    let symbol: String
+    let category: LessonCategory
+    /// One plain-English sentence, shown in lists and in the inspector.
+    let summary: String
+    /// Everyday names people might search for, such as "switch" or "dropdown".
+    let keywords: [String]
+    /// The idea worth remembering after the details fade.
+    let keyIdea: String
+    let useWhen: [String]
+    let avoidWhen: [String]
+    /// Things to do in the live demo. The demo reports each one by its index.
+    let challenges: [String]
+    let question: Question
+    /// Last path component of the page in Apple's SwiftUI documentation.
+    let docPath: String
+
+    var docURL: URL {
+        URL(string: "https://developer.apple.com/documentation/swiftui/\(docPath)")!
+    }
+
+    func matches(_ query: String) -> Bool {
+        let query = query.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !query.isEmpty else { return true }
+        return ([name, summary] + keywords).contains { $0.lowercased().contains(query) }
+    }
+}
+
+struct Question: Identifiable {
+    let id: ComponentID
+    let prompt: String
+    let answer: String
+    let distractors: [String]
+    let explanation: String
+
+    var choices: [String] { [answer] + distractors }
+}

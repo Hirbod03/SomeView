@@ -1,0 +1,120 @@
+import SwiftUI
+
+/// A real screen you can use as normal or take apart, piece by piece.
+struct ExploreView: View {
+    private enum Mode { case inspect, use }
+
+    @Environment(ProgressStore.self) private var progress
+    @State private var mode = Mode.inspect
+    @State private var inspectedPart: CafePart?
+    @State private var lessonToOpen: ComponentID?
+    @State private var path: [ComponentID] = []
+
+    private var foundCount: Int {
+        CafePart.allCases.filter { progress.isInspected($0.rawValue) }.count
+    }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                CafeView()
+                    .environment(\.inspector, Inspector(isActive: mode == .inspect, inspect: inspect))
+                    .frame(maxWidth: 640)
+                    .padding(20)
+                    .frame(maxWidth: .infinity)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) { hint }
+            .navigationTitle("Explore")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Picker("Mode", selection: $mode) {
+                        Text("Inspect").tag(Mode.inspect)
+                        Text("Use").tag(Mode.use)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 200)
+                }
+            }
+            .navigationDestination(for: ComponentID.self) { id in
+                LessonView(lesson: LessonLibrary.lesson(id))
+            }
+            .sheet(item: $inspectedPart, onDismiss: openPendingLesson) { part in
+                InspectorSheet(part: part) {
+                    lessonToOpen = part.component
+                    inspectedPart = nil
+                }
+                .presentationDetents([.medium, .large])
+            }
+        }
+    }
+
+    private var hint: some View {
+        let total = CafePart.allCases.count
+        let text = switch mode {
+        case .inspect where foundCount == total: "You've identified all \(total) components"
+        case .inspect: "Tap any outlined part · \(foundCount) of \(total) found"
+        case .use: "The screen works now. Switch to Inspect to see how it's built."
+        }
+        return Text(text)
+            .font(.footnote)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 10)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity)
+            .background(.bar)
+    }
+
+    private func inspect(_ part: CafePart) {
+        progress.markInspected(part.rawValue)
+        inspectedPart = part
+    }
+
+    /// Waits for the sheet to close, because pushing while it closes can be dropped.
+    private func openPendingLesson() {
+        if let lessonToOpen {
+            path.append(lessonToOpen)
+        }
+        lessonToOpen = nil
+    }
+}
+
+private struct InspectorSheet: View {
+    let part: CafePart
+    let openLesson: () -> Void
+
+    var body: some View {
+        let lesson = LessonLibrary.lesson(part.component)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(spacing: 14) {
+                    Image(systemName: lesson.symbol)
+                        .font(.title)
+                        .foregroundStyle(lesson.category.color)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading) {
+                        Text(lesson.name).font(.title2.bold())
+                        Text(lesson.summary).foregroundStyle(.secondary)
+                    }
+                }
+                LessonSection(title: "Why it's here") {
+                    Text(part.reason)
+                }
+                CodeBlock(code: part.code)
+                Button(action: openLesson) {
+                    Text("Play with this component")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+            }
+            .padding(24)
+        }
+        .presentationDragIndicator(.visible)
+    }
+}
+
+#Preview {
+    ExploreView().environment(ProgressStore())
+}

@@ -1,0 +1,158 @@
+import SwiftUI
+
+struct TextDemo: View {
+    private enum Style: String { case caption, body, headline, largeTitle }
+
+    let complete: (Int) -> Void
+    @State private var style = Style.body
+    @State private var isCentered = false
+    @State private var isOneLine = false
+
+    private var font: Font {
+        switch style {
+        case .caption: .caption
+        case .body: .body
+        case .headline: .headline
+        case .largeTitle: .largeTitle
+        }
+    }
+
+    var body: some View {
+        DemoScaffold(state: "font = .\(style.rawValue)", code: code) {
+            Text("The quick brown fox jumps over the lazy dog, then stops for a nap.")
+                .font(font)
+                .multilineTextAlignment(isCentered ? .center : .leading)
+                .lineLimit(isOneLine ? 1 : nil)
+                .animation(.default, value: style)
+        } settings: {
+            SettingPicker(title: "Text style", selection: $style, options: [
+                ("Caption", .caption), ("Body", .body), ("Headline", .headline), ("Large Title", .largeTitle)
+            ])
+            Toggle("Centered", isOn: $isCentered)
+            Toggle("Limit to 1 line", isOn: $isOneLine)
+        }
+        .onChange(of: style) { if style == .largeTitle { complete(0) } }
+        .onChange(of: isOneLine) { if isOneLine { complete(1) } }
+    }
+
+    private var code: String {
+        """
+        Text("The quick brown fox…")
+            .font(.\(style.rawValue))
+        """
+        + (isCentered ? "\n    .multilineTextAlignment(.center)" : "")
+        + (isOneLine ? "\n    .lineLimit(1)" : "")
+    }
+}
+
+struct SymbolDemo: View {
+    private enum Rendering: String { case monochrome, hierarchical, multicolor }
+
+    let complete: (Int) -> Void
+    @State private var name = "cloud.sun.rain.fill"
+    @State private var rendering = Rendering.monochrome
+    @State private var size = 72.0
+    @State private var bounces = 0
+
+    private var mode: SymbolRenderingMode {
+        switch rendering {
+        case .monochrome: .monochrome
+        case .hierarchical: .hierarchical
+        case .multicolor: .multicolor
+        }
+    }
+
+    var body: some View {
+        DemoScaffold(state: "bounces = \(bounces)", code: code) {
+            Button {
+                bounces += 1
+                complete(0)
+            } label: {
+                Image(systemName: name)
+                    .font(.system(size: size))
+                    .symbolRenderingMode(mode)
+                    .foregroundStyle(.teal)
+                    .symbolEffect(.bounce, value: bounces)
+                    .frame(height: 120)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Bounce the symbol")
+        } settings: {
+            SettingPicker(title: "Symbol", selection: $name, options: [
+                ("Weather", "cloud.sun.rain.fill"), ("Bell", "bell.badge.fill"), ("Person", "person.crop.circle.badge.plus")
+            ])
+            SettingPicker(title: "Rendering", selection: $rendering, options: [
+                ("Single", .monochrome), ("Layered", .hierarchical), ("Multicolor", .multicolor)
+            ])
+            HStack {
+                Text("Size")
+                Slider(value: $size, in: 32...100) { Text("Size") }
+            }
+        }
+        .onChange(of: rendering) { if rendering == .multicolor { complete(1) } }
+    }
+
+    private var code: String {
+        """
+        Image(systemName: "\(name)")
+            .font(.system(size: \(Int(size))))
+            .symbolRenderingMode(.\(rendering.rawValue))
+            .foregroundStyle(.teal)
+            .symbolEffect(.bounce, value: bounces)
+        """
+    }
+}
+
+struct ProgressDemo: View {
+    let complete: (Int) -> Void
+    @State private var isSpinner = false
+    @State private var fraction = 0.0
+    @State private var isRunning = false
+
+    var body: some View {
+        DemoScaffold(state: isSpinner ? "no value: amount unknown" : "fraction = \(fraction.formatted(.percent.precision(.fractionLength(0))))", code: code) {
+            if isSpinner {
+                ProgressView("Loading…")
+                    .controlSize(.large)
+            } else {
+                ProgressView("Downloading…", value: fraction)
+            }
+        } settings: {
+            SettingPicker(title: "Kind", selection: $isSpinner, options: [("Bar", false), ("Spinner", true)])
+            if !isSpinner {
+                Button(isRunning ? "Downloading…" : "Start download") { isRunning = true }
+                    .buttonStyle(.bordered)
+                    .disabled(isRunning)
+            }
+        }
+        .onChange(of: isSpinner) {
+            isRunning = false
+            if isSpinner { complete(1) }
+        }
+        // Cancelled automatically when the view goes away or `isRunning` changes.
+        .task(id: isRunning) {
+            guard isRunning else { return }
+            fraction = 0
+            for step in 1...20 {
+                do {
+                    try await Task.sleep(for: .milliseconds(120))
+                } catch {
+                    return
+                }
+                withAnimation { fraction = Double(step) / 20 }
+            }
+            complete(0)
+            isRunning = false
+        }
+    }
+
+    private var code: String {
+        isSpinner
+            ? "ProgressView(\"Loading…\")"
+            : """
+            @State private var fraction = 0.0  // 0 to 1
+
+            ProgressView("Downloading…", value: fraction)
+            """
+    }
+}
