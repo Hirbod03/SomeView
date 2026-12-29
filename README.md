@@ -1,4 +1,7 @@
-# TapLab
+# TapLab (beta)
+
+> [!WARNING]
+> **TapLab is a work in progress.** This is an early beta (version 0.1). Lessons, screens and code can change at any time, and some things may be unfinished or broken. It isn't on the App Store or TestFlight, so for now you build it yourself with Xcode. See [Testing status](#testing-status) for what has and hasn't been checked.
 
 An iPhone and iPad app that teaches iOS components by letting you use them. Start with how iOS works, tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
 
