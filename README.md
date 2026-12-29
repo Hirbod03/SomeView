@@ -1,12 +1,12 @@
 # TapLab
 
-An iPhone and iPad app that teaches iOS components by letting you use them. Tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
+An iPhone and iPad app that teaches iOS components by letting you use them. Start with how iOS works, tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
 
 Built with SwiftUI. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
 
-| Explore | Inspector | Components | Lesson | Practice |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/images/explore.png" width="170" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="170" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/components.png" width="170" alt="The list of lessons with progress next to each one"> | <img src="docs/images/lesson.png" width="170" alt="The Stacks lesson showing a live ZStack, its settings and its code"> | <img src="docs/images/practice.png" width="170" alt="A practice question answered correctly, with an explanation"> |
+| Basics | Explore | Inspector | Components | Lesson | Practice |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/images/basics.png" width="150" alt="The list of Basics chapters, with three finished"> | <img src="docs/images/explore.png" width="150" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="150" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/components.png" width="150" alt="The list of lessons with progress next to each one"> | <img src="docs/images/lesson.png" width="150" alt="The Button lesson showing a live button, its settings and its code"> | <img src="docs/images/practice.png" width="150" alt="A practice question answered correctly, with an explanation"> |
 
 ## Contents
 
@@ -20,6 +20,17 @@ Built with SwiftUI. There are no accounts, no analytics and no third-party packa
 - [Troubleshooting](#troubleshooting)
 
 ## What's in the app
+
+### Basics
+
+Nine short chapters on how iOS works, for people who can already program. Each has something to try, a key point to remember and a question.
+
+| Part | Chapters |
+| --- | --- |
+| The big picture | Where your app lives; Swift, SwiftUI and other names; Screens are made of views; From a tap to pixels |
+| Into code | Describe, don't command; State drives the screen; How components talk; How views get their size; Shaping views with modifiers |
+
+There is also **iOS lingo**, a searchable list of common terms such as UIKit, HIG and TestFlight.
 
 ### Explore
 
@@ -90,11 +101,17 @@ With a free account, the app stops opening after 7 days. Run it from Xcode again
 TapLab/
 ├── TapLabApp.swift          App entry point; creates the shared ProgressStore
 ├── Models/
+│   ├── BasicsChapter.swift  The 9 Basics chapters and their text
+│   ├── Glossary.swift       The terms on the iOS lingo page
 │   ├── Lesson.swift         ComponentID, LessonCategory, Lesson and Question
 │   ├── LessonLibrary.swift  The text of all 20 lessons
 │   ├── ProgressStore.swift  Progress, saved to UserDefaults
 │   └── QuizRound.swift      One round of practice questions
 ├── Views/                   Tabs, catalog, lesson page, practice, question card, code block
+├── Basics/
+│   ├── BasicsView.swift     The chapter list and chapter page
+│   ├── ChapterFigure.swift  The interactive figure in each chapter
+│   └── GlossaryView.swift   The iOS lingo page
 ├── Demos/
 │   ├── DemoView.swift       Picks the demo for a component; holds DemoScaffold
 │   └── *Demos.swift         The live demos, grouped like the lessons
@@ -123,7 +140,7 @@ The compiler reports an error until steps 2 and 3 are done. Call `complete(index
 
 ## Testing status
 
-The app was built with Xcode 27.3, and every screen was checked on an iPhone 17 simulator running iOS 27.3. That covered all 20 demos and their challenges, Explore, Practice, search, and saving and resetting progress.
+The app was built with Xcode 27.3, and every screen was checked on an iPhone 17 simulator running iOS 27.3. That covered the Basics chapters, all 20 demos and their challenges, Explore, Practice, search, and saving and resetting progress.
 
 Not checked yet: a physical iPhone, iPad, landscape, dark mode, larger text sizes, and iOS 17, the oldest supported version. The repository has no automated tests.
 

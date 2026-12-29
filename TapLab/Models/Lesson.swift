@@ -52,12 +52,22 @@ struct Lesson: Identifiable {
     }
 }
 
-struct Question: Identifiable {
+/// Anything `QuestionCard` can ask.
+protocol MultipleChoice {
+    var prompt: String { get }
+    var answer: String { get }
+    var distractors: [String] { get }
+    var explanation: String { get }
+}
+
+extension MultipleChoice {
+    var choices: [String] { [answer] + distractors }
+}
+
+struct Question: Identifiable, MultipleChoice {
     let id: ComponentID
     let prompt: String
     let answer: String
     let distractors: [String]
     let explanation: String
-
-    var choices: [String] { [answer] + distractors }
 }

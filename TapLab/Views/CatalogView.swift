@@ -64,7 +64,7 @@ struct CatalogView: View {
                 Button("Reset", role: .destructive) { progress.reset() }
                 Button("Cancel", role: .cancel) { }
             } message: {
-                Text("Your finished challenges, answers and discoveries will be cleared.")
+                Text("Your finished chapters, challenges, answers and discoveries will be cleared.")
             }
         }
     }
