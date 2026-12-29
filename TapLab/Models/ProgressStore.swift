@@ -8,6 +8,18 @@ final class ProgressStore {
         var challenges: Set<String> = []
         var questions: Set<String> = []
         var inspected: Set<String> = []
+        var basics: Set<String> = []
+
+        init() {}
+
+        /// Missing keys are fine, so progress saved by an older version still loads.
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            challenges = try container.decodeIfPresent(Set<String>.self, forKey: .challenges) ?? []
+            questions = try container.decodeIfPresent(Set<String>.self, forKey: .questions) ?? []
+            inspected = try container.decodeIfPresent(Set<String>.self, forKey: .inspected) ?? []
+            basics = try container.decodeIfPresent(Set<String>.self, forKey: .basics) ?? []
+        }
     }
 
     private var snapshot: Snapshot
@@ -50,6 +62,16 @@ final class ProgressStore {
 
     func isMastered(_ lesson: Lesson) -> Bool {
         stepsDone(in: lesson) == stepsTotal(in: lesson)
+    }
+
+    // MARK: Basics
+
+    func finishChapter(_ chapter: BasicsChapter) {
+        insert(chapter.rawValue, into: \.basics)
+    }
+
+    func isFinished(_ chapter: BasicsChapter) -> Bool {
+        snapshot.basics.contains(chapter.rawValue)
     }
 
     // MARK: Inspector
