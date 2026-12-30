@@ -54,7 +54,7 @@ struct DemoScaffold<Stage: View, Settings: View>: View {
     @ViewBuilder let settings: Settings
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 18) {
             VStack(spacing: 0) {
                 stage
                     .frame(maxWidth: .infinity, minHeight: 130)
@@ -75,7 +75,7 @@ struct DemoScaffold<Stage: View, Settings: View>: View {
                 .padding(.vertical, 10)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: 14)
                     .strokeBorder(Color(.separator))
             }
 
@@ -85,6 +85,7 @@ struct DemoScaffold<Stage: View, Settings: View>: View {
 
             CodeBlock(code: code)
         }
+        .card(padding: 14)
     }
 }
 

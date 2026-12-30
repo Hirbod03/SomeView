@@ -1,7 +1,7 @@
 import Foundation
 
 /// Every component the app teaches. Add a case here and the compiler will point
-/// you to the two other places that need it: `LessonLibrary` and `DemoView`.
+/// you to the other places that need it: `LessonLibrary`, `DemoView` and `Specimen`.
 enum ComponentID: String, CaseIterable, Identifiable, Codable {
     case button, menu, gestures
     case toggle, slider, stepper, picker, datePicker, textField, colorPicker
@@ -25,7 +25,6 @@ enum LessonCategory: String, CaseIterable, Identifiable {
 struct Lesson: Identifiable {
     let id: ComponentID
     let name: String
-    let symbol: String
     let category: LessonCategory
     /// One plain-English sentence, shown in lists and in the inspector.
     let summary: String

@@ -29,7 +29,7 @@ struct CodeBlock: View {
                     .padding(12)
             }
         }
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+        .background(.inset, in: .rect(cornerRadius: 14))
         .onChange(of: code) { didCopy = false }
     }
 }

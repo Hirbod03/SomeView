@@ -69,7 +69,7 @@ private struct SystemFigure: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(selection == layer ? Color.white : Color.primary)
-                        .background(selection == layer ? Color.accentColor : Color(.secondarySystemBackground),
+                        .background(selection == layer ? Color.accentColor : Color.inset,
                                     in: .rect(cornerRadius: 10))
                 }
                 .buttonStyle(.plain)
@@ -115,7 +115,7 @@ private struct NamesFigure: View {
             .font(.footnote.monospaced())
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+            .background(.inset, in: .rect(cornerRadius: 12))
             Caption(source == .swift
                     ? "The language: constants, arithmetic, text in quotes, and the rules for calling things."
                     : "The framework: a Text view, a font modifier and a ready-made title style.")
@@ -206,7 +206,7 @@ private struct TreeFigure: View {
                             .foregroundStyle(selection == node ? Color.white : Color.primary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(selection == node ? Color.accentColor : Color(.secondarySystemBackground),
+                            .background(selection == node ? Color.accentColor : Color.inset,
                                         in: .rect(cornerRadius: 8))
                             .padding(.leading, CGFloat(node.depth) * 28)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -330,7 +330,7 @@ private struct DescribingFigure: View {
                 line("}")
             }
             .padding(8)
-            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+            .background(.inset, in: .rect(cornerRadius: 12))
         }
     }
 

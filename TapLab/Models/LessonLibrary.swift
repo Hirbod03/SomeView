@@ -10,7 +10,7 @@ enum LessonLibrary {
 
         case .button:
             return Lesson(
-                id: id, name: "Button", symbol: "hand.tap", category: .actions,
+                id: id, name: "Button", category: .actions,
                 summary: "Runs an action when someone taps it.",
                 keywords: ["tap", "click", "action", "cta"],
                 keyIdea: "A button has two halves: what it looks like (the label) and what it does (the action). Style and role tell people how important or risky the action is.",
@@ -31,7 +31,7 @@ enum LessonLibrary {
 
         case .menu:
             return Lesson(
-                id: id, name: "Menu", symbol: "ellipsis.circle", category: .actions,
+                id: id, name: "Menu", category: .actions,
                 summary: "Tucks a list of actions behind one button.",
                 keywords: ["dropdown", "popup", "more", "overflow", "options"],
                 keyIdea: "A menu trades visibility for space. Its actions take an extra tap, so people may never discover them.",
@@ -51,7 +51,7 @@ enum LessonLibrary {
 
         case .gestures:
             return Lesson(
-                id: id, name: "Gestures", symbol: "hand.draw", category: .actions,
+                id: id, name: "Gestures", category: .actions,
                 summary: "Lets any view respond to taps, presses and drags.",
                 keywords: ["swipe", "drag", "long press", "touch", "tap"],
                 keyIdea: "Gestures are invisible. Nothing on screen says “long press me”, so treat them as shortcuts, not as the only way to do something.",
@@ -74,7 +74,7 @@ enum LessonLibrary {
 
         case .toggle:
             return Lesson(
-                id: id, name: "Toggle", symbol: "switch.2", category: .input,
+                id: id, name: "Toggle", category: .input,
                 summary: "Switches one setting on or off.",
                 keywords: ["switch", "checkbox", "on", "off", "boolean", "setting"],
                 keyIdea: "A toggle shows a state and changes it at once. In code it is bound to a true/false value, so the two can never disagree.",
@@ -94,7 +94,7 @@ enum LessonLibrary {
 
         case .slider:
             return Lesson(
-                id: id, name: "Slider", symbol: "slider.horizontal.3", category: .input,
+                id: id, name: "Slider", category: .input,
                 summary: "Picks a value from a range by dragging.",
                 keywords: ["range", "volume", "brightness", "drag"],
                 keyIdea: "Sliders are for “about this much”. They're quick and give live feedback, but they're hard to set to an exact number.",
@@ -114,7 +114,7 @@ enum LessonLibrary {
 
         case .stepper:
             return Lesson(
-                id: id, name: "Stepper", symbol: "plus.forwardslash.minus", category: .input,
+                id: id, name: "Stepper", category: .input,
                 summary: "Nudges a number up or down with − and +.",
                 keywords: ["quantity", "increment", "plus", "minus", "count"],
                 keyIdea: "Steppers are precise but slow. They're great for moving 1 to 3, and painful for moving 1 to 300.",
@@ -134,7 +134,7 @@ enum LessonLibrary {
 
         case .picker:
             return Lesson(
-                id: id, name: "Picker", symbol: "filemenu.and.selection", category: .input,
+                id: id, name: "Picker", category: .input,
                 summary: "Chooses one option from a set.",
                 keywords: ["select", "dropdown", "segmented", "wheel", "radio", "choice"],
                 keyIdea: "One component, many looks. The segmented control, the pop-up menu and the spinning wheel are all the same Picker with a different style.",
@@ -154,7 +154,7 @@ enum LessonLibrary {
 
         case .datePicker:
             return Lesson(
-                id: id, name: "DatePicker", symbol: "calendar", category: .input,
+                id: id, name: "DatePicker", category: .input,
                 summary: "Chooses a date, a time or both.",
                 keywords: ["calendar", "time", "clock", "day", "schedule"],
                 keyIdea: "It handles calendars, time zones and regional formats for you. That's why typing dates into a text field is rarely a good idea.",
@@ -174,7 +174,7 @@ enum LessonLibrary {
 
         case .textField:
             return Lesson(
-                id: id, name: "TextField", symbol: "character.cursor.ibeam", category: .input,
+                id: id, name: "TextField", category: .input,
                 summary: "Lets people type a line of text.",
                 keywords: ["input", "keyboard", "form", "password", "secure", "search"],
                 keyIdea: "Typing on a phone is work. Choosing the right keyboard, and asking for less, helps more than any styling.",
@@ -195,7 +195,7 @@ enum LessonLibrary {
 
         case .colorPicker:
             return Lesson(
-                id: id, name: "ColorPicker", symbol: "paintpalette", category: .input,
+                id: id, name: "ColorPicker", category: .input,
                 summary: "Opens the system color chooser.",
                 keywords: ["color", "colour", "palette", "eyedropper", "theme"],
                 keyIdea: "One line of code opens a full system screen, with a grid, a spectrum, sliders and an eyedropper. Look for a system component before you build your own.",
@@ -216,7 +216,7 @@ enum LessonLibrary {
 
         case .text:
             return Lesson(
-                id: id, name: "Text", symbol: "textformat", category: .display,
+                id: id, name: "Text", category: .display,
                 summary: "Shows words that people read but don't edit.",
                 keywords: ["label", "font", "title", "typography", "paragraph"],
                 keyIdea: "Pick a role, such as title or caption, instead of a point size. Text styles then grow with each person's preferred reading size.",
@@ -236,7 +236,7 @@ enum LessonLibrary {
 
         case .symbol:
             return Lesson(
-                id: id, name: "Image & SF Symbols", symbol: "photo", category: .display,
+                id: id, name: "Image & SF Symbols", category: .display,
                 summary: "Shows a photo, an illustration or a system icon.",
                 keywords: ["icon", "picture", "glyph", "photo", "sf symbols"],
                 keyIdea: "SF Symbols is Apple's library of thousands of icons. They behave like letters, so they match the size and weight of the text beside them.",
@@ -256,7 +256,7 @@ enum LessonLibrary {
 
         case .progress:
             return Lesson(
-                id: id, name: "ProgressView", symbol: "progress.indicator", category: .display,
+                id: id, name: "ProgressView", category: .display,
                 summary: "Shows that work is under way.",
                 keywords: ["loading", "spinner", "bar", "activity", "download"],
                 keyIdea: "Use a bar when you know how much is left, and a spinner when you don't. A bar is better because it answers “how long?”.",
@@ -278,7 +278,7 @@ enum LessonLibrary {
 
         case .stacks:
             return Lesson(
-                id: id, name: "Stacks", symbol: "square.stack.3d.up", category: .layout,
+                id: id, name: "Stacks", category: .layout,
                 summary: "Arranges views in a column, a row or in layers.",
                 keywords: ["vstack", "hstack", "zstack", "row", "column", "layout", "layer"],
                 keyIdea: "Most iOS screens are stacks inside stacks. Once you can see the rows and columns in an app you like, you can rebuild it.",
@@ -298,7 +298,7 @@ enum LessonLibrary {
 
         case .grid:
             return Lesson(
-                id: id, name: "LazyVGrid", symbol: "square.grid.2x2", category: .layout,
+                id: id, name: "LazyVGrid", category: .layout,
                 summary: "Lays items out in columns, as in the Photos app.",
                 keywords: ["grid", "gallery", "columns", "collection", "tiles"],
                 keyIdea: "Describe the columns and the grid works out the rows. Adaptive columns fit as many as the screen allows, so one layout suits both iPhone and iPad.",
@@ -318,7 +318,7 @@ enum LessonLibrary {
 
         case .list:
             return Lesson(
-                id: id, name: "List", symbol: "list.bullet", category: .layout,
+                id: id, name: "List", category: .layout,
                 summary: "Shows scrolling rows, with swipe actions built in.",
                 keywords: ["table", "rows", "swipe", "delete", "feed", "settings"],
                 keyIdea: "List gives you scrolling, separators, swipe to delete and good performance with long data. Settings, Mail and Reminders all use this pattern.",
@@ -340,7 +340,7 @@ enum LessonLibrary {
 
         case .navigation:
             return Lesson(
-                id: id, name: "NavigationStack", symbol: "arrow.right.square", category: .navigation,
+                id: id, name: "NavigationStack", category: .navigation,
                 summary: "Moves deeper into content, with a way back.",
                 keywords: ["push", "back", "drill", "screen", "title", "link"],
                 keyIdea: "Think of a pile of cards. Tapping a link puts a card on top, and Back takes it off. In code, the pile can be a simple array.",
@@ -360,7 +360,7 @@ enum LessonLibrary {
 
         case .tabs:
             return Lesson(
-                id: id, name: "TabView", symbol: "menubar.dock.rectangle", category: .navigation,
+                id: id, name: "TabView", category: .navigation,
                 summary: "Switches between an app's main sections.",
                 keywords: ["tab bar", "sections", "bottom bar", "badge"],
                 keyIdea: "Tabs are places, not actions. Each one keeps its own position, so people can leave and come back.",
@@ -379,7 +379,7 @@ enum LessonLibrary {
 
         case .sheet:
             return Lesson(
-                id: id, name: "Sheet", symbol: "rectangle.bottomhalf.inset.filled", category: .navigation,
+                id: id, name: "Sheet", category: .navigation,
                 summary: "Slides up a panel for a short, separate task.",
                 keywords: ["modal", "popup", "drawer", "bottom sheet", "panel", "detent"],
                 keyIdea: "A sheet says “do this, then carry on”. The screen behind stays put, so people know where they'll return to.",
@@ -399,7 +399,7 @@ enum LessonLibrary {
 
         case .alert:
             return Lesson(
-                id: id, name: "Alerts & dialogs", symbol: "exclamationmark.bubble", category: .navigation,
+                id: id, name: "Alerts & dialogs", category: .navigation,
                 summary: "Interrupts with something that needs a decision.",
                 keywords: ["popup", "warning", "confirm", "action sheet", "message"],
                 keyIdea: "Alerts stop everything, so each one spends some attention. Show too many and people tap OK without reading.",

@@ -17,29 +17,26 @@ struct BasicsView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            List {
-                Section {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("How iOS works")
-                            .font(.title2.bold())
-                        Text("You already know how to program. These short chapters explain how an iPhone app fits together, before you meet its components one by one.")
-                            .foregroundStyle(.secondary)
-                        ProgressView(value: Double(finishedCount), total: Double(BasicsChapter.allCases.count)) {
-                            Text("\(finishedCount) of \(BasicsChapter.allCases.count) chapters finished")
-                                .font(.subheadline)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 32) {
+                    header
+                    section("The big picture", chapters: BasicsChapter.bigPicture)
+                    section("Into code", chapters: BasicsChapter.intoCode)
+                    LessonSection(title: "Look it up") {
+                        NavigationLink(value: Route.glossary) {
+                            row(title: "iOS lingo", summary: "Common terms, in plain words.") {
+                                Image(systemName: "text.magnifyingglass")
+                                    .foregroundStyle(.tint)
+                                    .accessibilityHidden(true)
+                            }
                         }
-                    }
-                    .padding(.vertical, 6)
-                }
-                section("The big picture", chapters: BasicsChapter.bigPicture)
-                section("Into code", chapters: BasicsChapter.intoCode)
-                Section("Look it up") {
-                    NavigationLink(value: Route.glossary) {
-                        row(symbol: "text.magnifyingglass", title: "iOS lingo",
-                            summary: "Common terms, in plain words.")
+                        .buttonStyle(.plain)
+                        .card(padding: 0)
                     }
                 }
+                .page()
             }
+            .background(.bench)
             .navigationTitle("Basics")
             .navigationDestination(for: Route.self) { route in
                 switch route {
@@ -53,39 +50,86 @@ struct BasicsView: View {
         }
     }
 
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SwitchBoard(done: BasicsChapter.allCases.map(progress.isFinished))
+            Text("How iOS works")
+                .font(.display(.title2))
+                .accessibilityAddTraits(.isHeader)
+            Text("You already know how to program. These short chapters explain how an iPhone app fits together, before you meet its components one by one.")
+            Text("\(finishedCount) of \(BasicsChapter.allCases.count) chapters finished")
+                .font(.subheadline.weight(.semibold))
+        }
+        .card(.teal)
+    }
+
     private func section(_ title: String, chapters: [BasicsChapter]) -> some View {
-        Section(title) {
-            ForEach(chapters) { chapter in
-                NavigationLink(value: Route.chapter(chapter)) {
-                    row(symbol: chapter.content.symbol, title: "\(chapter.number). \(chapter.content.title)",
-                        summary: chapter.content.summary, isFinished: progress.isFinished(chapter))
+        LessonSection(title: title) {
+            VStack(spacing: 0) {
+                ForEach(chapters) { chapter in
+                    NavigationLink(value: Route.chapter(chapter)) {
+                        row(title: chapter.content.title, summary: chapter.content.summary) {
+                            number(of: chapter)
+                        }
+                        .background(alignment: .leading) {
+                            track(isFirst: chapter == chapters.first, isLast: chapter == chapters.last)
+                        }
+                    }
+                    .buttonStyle(.plain)
                 }
             }
+            .card(padding: 0)
         }
     }
 
-    private func row(symbol: String, title: String, summary: String, isFinished: Bool = false) -> some View {
+    private func row(title: String, summary: String, @ViewBuilder marker: () -> some View) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(.tint)
-                .frame(width: 32)
-                .accessibilityHidden(true)
+            marker()
+                .font(.headline)
+                .frame(width: Self.markerSize, height: Self.markerSize)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
                 Text(summary)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
-            if isFinished {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
-                    .accessibilityLabel("Finished")
-            }
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 2)
+        .padding(.horizontal, Self.rowPadding)
+        .padding(.vertical, 14)
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+
+    private static let markerSize = 34.0
+    private static let rowPadding = 16.0
+
+    /// Filled in once the chapter is finished. The next chapter to read is orange.
+    private func number(of chapter: BasicsChapter) -> some View {
+        let isFinished = progress.isFinished(chapter)
+        let isNext = chapter == BasicsChapter.allCases.first { !progress.isFinished($0) }
+        return Text("\(chapter.number)")
+            // The circle can't grow with the text.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .foregroundStyle(isFinished ? Color.surface : isNext ? Color(hex: 0x2B1000) : Color.secondary)
+            .frame(width: Self.markerSize, height: Self.markerSize)
+            .background(isFinished ? Color.accentColor : isNext ? .contact : .inset, in: .circle)
+            .accessibilityLabel("Chapter \(chapter.number)\(isFinished ? ", finished" : isNext ? ", up next" : "")")
+    }
+
+    /// The line that joins the numbers of a section.
+    private func track(isFirst: Bool, isLast: Bool) -> some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(isFirst ? .clear : Color.inset)
+            Rectangle().fill(isLast ? .clear : Color.inset)
+        }
+        .frame(width: 4)
+        .padding(.leading, Self.rowPadding + Self.markerSize / 2 - 2)
     }
 
     /// Swaps in the next chapter, so Back always returns to the list.
@@ -99,6 +143,33 @@ struct BasicsView: View {
     }
 }
 
+/// One switch per chapter, turned on when it's finished.
+private struct SwitchBoard: View {
+    let done: [Bool]
+
+    var body: some View {
+        let next = done.firstIndex(of: false)
+        LazyVGrid(columns: Array(repeating: GridItem(spacing: 10), count: 3), spacing: 10) {
+            ForEach(done.indices, id: \.self) { index in
+                Capsule()
+                    .fill(done[index] ? Pigment.teal.tint : Pigment.teal.shade)
+                    .frame(height: 40)
+                    .overlay(alignment: done[index] ? .trailing : .leading) {
+                        Circle()
+                            .fill(done[index] || index == next ? Color.white : Pigment.teal.field)
+                            .overlay {
+                                if index == next {
+                                    Circle().fill(Color.contact).padding(9)
+                                }
+                            }
+                            .padding(5)
+                    }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 private struct ChapterView: View {
     @Environment(ProgressStore.self) private var progress
     let chapter: BasicsChapter
@@ -107,9 +178,9 @@ private struct ChapterView: View {
     var body: some View {
         let content = chapter.content
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 32) {
                 Text(content.title)
-                    .font(.largeTitle.bold())
+                    .font(.display(.title))
                     .accessibilityAddTraits(.isHeader)
                 paragraphs(content.intro)
 
@@ -117,24 +188,23 @@ private struct ChapterView: View {
                     Label(content.tryThis, systemImage: "hand.tap")
                         .font(.subheadline.weight(.semibold))
                     ChapterFigure(chapter: chapter)
-                        .padding(16)
                         .frame(maxWidth: .infinity)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 16)
-                                .strokeBorder(Color(.separator))
-                        }
+                        .card()
                 }
 
                 paragraphs(content.details)
 
                 if let code = content.code {
-                    LessonSection(title: "In code") { CodeBlock(code: code) }
+                    LessonSection(title: "In code") {
+                        CodeBlock(code: code).card(padding: 0)
+                    }
                 }
-                LessonSection(title: "Remember") { Text(content.takeaway) }
+                KeyPoint(title: "Remember", text: content.takeaway, pigment: .teal)
                 LessonSection(title: "Check yourself") {
                     QuestionCard(question: content.check, allowsRetry: true) { isCorrect in
                         if isCorrect { progress.finishChapter(chapter) }
                     }
+                    .card()
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
@@ -150,10 +220,9 @@ private struct ChapterView: View {
                     .controlSize(.large)
                 }
             }
-            .frame(maxWidth: 640, alignment: .leading)
-            .padding()
-            .frame(maxWidth: .infinity)
+            .page()
         }
+        .background(.bench)
         .navigationTitle("Chapter \(chapter.number) of \(BasicsChapter.allCases.count)")
         .navigationBarTitleDisplayMode(.inline)
     }

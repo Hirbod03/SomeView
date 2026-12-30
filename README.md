@@ -18,6 +18,7 @@ Built with SwiftUI. There are no accounts, no analytics and no third-party packa
 - [Run it in the simulator](#run-it-in-the-simulator)
 - [Run it on your iPhone](#run-it-on-your-iphone)
 - [How the code is organized](#how-the-code-is-organized)
+- [Design](#design)
 - [Add a component](#add-a-component)
 - [Testing status](#testing-status)
 - [Troubleshooting](#troubleshooting)
@@ -66,7 +67,7 @@ Each lesson has:
 
 A lesson is mastered once its challenges are done and its question is answered correctly. Search understands everyday names, so "dropdown" finds Menu and Picker.
 
-The top of the list suggests a lesson to start or continue. To keep a lesson handy, tap the bookmark on its page or swipe its row. The filter button shows only saved, mastered or not yet mastered lessons.
+The top of the list suggests a lesson to start or continue. To keep a lesson handy, tap the bookmark on its page, or touch and hold it in the list. The filter button shows only saved, mastered or not yet mastered lessons.
 
 ### Practice
 
@@ -76,7 +77,9 @@ Questions you get wrong are kept for review until you answer them correctly.
 
 ### Settings
 
-Open Settings from the gear in Components. You can choose a light or dark appearance, or start over with **Reset Progress**, which keeps your saved lessons.
+Open Settings from the gear in Components. You can choose a light or dark appearance, pick an **app icon**, or start over with **Reset Progress**, which keeps your saved lessons.
+
+There are nine icons. Eight picture a component, and the ninth is the original one. The eight also have dark and tinted versions for the Home Screen.
 
 ## Requirements
 
@@ -113,13 +116,18 @@ With a free account, the app stops opening after 7 days. Run it from Xcode again
 TapLab/
 ├── TapLabApp.swift          App entry point; creates the shared ProgressStore
 ├── Models/
+│   ├── AppIcon.swift        The icons people can choose
 │   ├── BasicsChapter.swift  The 9 Basics chapters and their text
 │   ├── Glossary.swift       The terms on the iOS lingo page
 │   ├── Lesson.swift         ComponentID, LessonCategory, Lesson and Question
 │   ├── LessonLibrary.swift  The text of all 20 lessons
 │   ├── ProgressStore.swift  Progress, saved to UserDefaults
 │   └── QuizRound.swift      One round of practice questions
-├── Views/                   Tabs, catalog, lesson page, practice, settings, question card, code block
+├── Views/                   Tabs, catalog, lesson page, practice, settings, app icon, question card, code block
+├── Design/
+│   ├── Theme.swift          Title font, cards, backgrounds and progress dots
+│   ├── Pigment.swift        The colors of each lesson group
+│   └── Specimen.swift       The drawing of each component
 ├── Basics/
 │   ├── BasicsView.swift     The chapter list and chapter page
 │   ├── ChapterFigure.swift  The interactive figure in each chapter
@@ -132,7 +140,9 @@ TapLab/
 │   ├── CafeView.swift       The café screen
 │   ├── CafePart.swift       The 12 inspectable parts, with reasons and code
 │   └── Inspectable.swift    The .inspectable(_:) modifier
-└── Assets.xcassets          App icon and accent color
+└── Assets.xcassets          App icons and colors
+Tools/
+└── render-art.sh            Exports the app icons from the drawings
 ```
 
 A few things worth knowing:
@@ -142,13 +152,28 @@ A few things worth knowing:
 - **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
 - **Progress is one JSON value** in UserDefaults, stored under `progress.v1`.
 
+## Design
+
+![All 20 component drawings on one sheet, in five colors](docs/design/specimens.png)
+
+Every component has a flat drawing of itself with one orange dot, the point of contact. Each lesson group has its own color. In the app, orange marks what comes next. Buttons, pickers and other controls keep their standard look, because they're what the app teaches. The thinking behind it is in [Point of Contact](docs/design/point-of-contact.md).
+
+The app icons are exported from the same drawings. After changing a drawing or a color, run:
+
+```sh
+Tools/render-art.sh
+```
+
+To offer another icon, add a case to `AppIcon` that matches a `ComponentID`, then run the script. Xcode includes the new icon automatically.
+
 ## Add a component
 
 1. Add a case to `ComponentID` in `Models/Lesson.swift`.
 2. Write its lesson in `Models/LessonLibrary.swift`.
 3. Build its demo with `DemoScaffold` and add it to `Demos/DemoView.swift`.
+4. Draw it in `Design/Specimen.swift`, with one point of contact.
 
-The compiler reports an error until steps 2 and 3 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`. New files in the `TapLab` folder are added to the project automatically.
+The compiler reports an error until steps 2 to 4 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`. New files in the `TapLab` folder are added to the project automatically.
 
 ## Testing status
 

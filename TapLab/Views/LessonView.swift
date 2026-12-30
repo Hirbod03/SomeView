@@ -24,10 +24,8 @@ private struct LessonPage: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                Text(lesson.summary)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 32) {
+                header
 
                 DemoView(id: lesson.id) { index in
                     withAnimation {
@@ -39,19 +37,20 @@ private struct LessonPage: View {
 
                 challenges
 
-                LessonSection(title: "The key idea") {
-                    Text(lesson.keyIdea)
-                }
+                KeyPoint(title: "The key idea", text: lesson.keyIdea, pigment: lesson.category.pigment)
                 LessonSection(title: "Use it when") {
                     BulletList(items: lesson.useWhen, symbol: "checkmark", color: .green)
+                        .card()
                 }
                 LessonSection(title: "Watch out when") {
                     BulletList(items: lesson.avoidWhen, symbol: "exclamationmark.triangle", color: .orange)
+                        .card()
                 }
                 LessonSection(title: "Check yourself") {
                     QuestionCard(question: lesson.question, allowsRetry: true) { isCorrect in
                         if isCorrect { progress.passQuestion(lesson.id) }
                     }
+                    .card()
                 }
 
                 Link(destination: lesson.docURL) {
@@ -72,18 +71,34 @@ private struct LessonPage: View {
                     }
                 }
             }
-            .frame(maxWidth: 640, alignment: .leading)
-            .padding()
-            .frame(maxWidth: .infinity)
+            .page()
         }
+        .background(.bench)
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(lesson.name)
+        .navigationTitle(lesson.category.rawValue)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 SaveButton(id: lesson.id)
             }
         }
         .onAppear { progress.openLesson(lesson.id) }
+    }
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 16) {
+            SpecimenTile(lesson: lesson, size: 88)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(lesson.name)
+                    .font(.display(.title))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+                Text(lesson.summary)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(minHeight: 88)
+        }
     }
 
     private var challenges: some View {
@@ -101,6 +116,7 @@ private struct LessonPage: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+            .card()
         }
         .sensoryFeedback(.success, trigger: progress.stepsDone(in: lesson)) { old, new in
             new > old
@@ -129,10 +145,28 @@ struct LessonSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.title3.bold())
+                .font(.display(.title3))
                 .accessibilityAddTraits(.isHeader)
             content
         }
+    }
+}
+
+/// The one idea to take away from a page.
+struct KeyPoint: View {
+    let title: String
+    let text: String
+    let pigment: Pigment
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.display(.title3))
+                .accessibilityAddTraits(.isHeader)
+            Text(text)
+                .font(.title3)
+        }
+        .card(pigment)
     }
 }
 

@@ -27,7 +27,6 @@ struct BasicsContent {
 
     let title: String
     let summary: String
-    let symbol: String
     /// Read before the interactive figure.
     let intro: [String]
     /// What to do with the figure.
@@ -50,7 +49,6 @@ extension BasicsChapter {
             BasicsContent(
                 title: "Where your app lives",
                 summary: "What iOS does, and what's left for you.",
-                symbol: "square.3.layers.3d",
                 intro: ["iOS is an operating system. It shares one screen, one battery and one set of sensors between every app on the phone.",
                         "Your app never touches the hardware itself. It asks frameworks, which are libraries that ship with iOS, and they do the work."],
                 tryThis: "Tap each layer, from the top down.",
@@ -67,7 +65,6 @@ extension BasicsChapter {
             BasicsContent(
                 title: "Swift, SwiftUI and other names",
                 summary: "The words you'll hear all the time.",
-                symbol: "character.book.closed",
                 intro: ["Swift is a programming language, like Python or JavaScript. It gives you variables, functions and types.",
                         "SwiftUI is a framework written for Swift. It gives you things to put on screen, such as Text and Button. So you write Swift, and use SwiftUI.",
                         "If you know the web, it's a bit like JavaScript and React."],
@@ -87,7 +84,6 @@ extension BasicsChapter {
             BasicsContent(
                 title: "Screens are made of views",
                 summary: "What a component is, and how they nest.",
-                symbol: "list.bullet.indent",
                 intro: ["Everything you see in an app is a view: each word, icon, button and row. “Component” is an everyday name for a view with a particular job, such as a toggle or a list.",
                         "Views contain other views. Some only arrange what's inside them and draw nothing themselves. Together they form a tree, like folders and files."],
                 tryThis: "Tap a view in the tree to find it on the contact card.",
@@ -104,7 +100,6 @@ extension BasicsChapter {
             BasicsContent(
                 title: "From a tap to pixels",
                 summary: "How iOS draws a screen, step by step.",
-                symbol: "display",
                 intro: ["The screen looks still, but it's ready to refresh many times a second: 60 on some iPhones, and up to 120 on others. Each refresh is called a frame.",
                         "When something changes, iOS and your app work through the same steps to prepare the next frame."],
                 tryThis: "Step through what happens when someone taps the heart.",
@@ -123,7 +118,6 @@ extension BasicsChapter {
             BasicsContent(
                 title: "Describe, don't command",
                 summary: "How SwiftUI code differs from step-by-step code.",
-                symbol: "text.alignleft",
                 intro: ["SwiftUI is Apple's framework for building interfaces in the Swift language. It's declarative: you describe what the screen should look like for the data you have now.",
                         "You don't write the steps to get there, such as “find the label, then change its text”. SwiftUI works those out."],
                 tryThis: "Change the number of items. The highlighted line is the one that applies.",
@@ -150,7 +144,6 @@ extension BasicsChapter {
             BasicsContent(
                 title: "State drives the screen",
                 summary: "Why the screen updates by itself.",
-                symbol: "arrow.triangle.2.circlepath",
                 intro: ["State is data that can change while the app runs: a count, some typed text, whether a switch is on.",
                         "Mark a property with @State and SwiftUI stores it and watches it. When it changes, SwiftUI runs body again and updates what's different."],
                 tryThis: "Tap the button and watch body run again.",
@@ -178,7 +171,6 @@ extension BasicsChapter {
             BasicsContent(
                 title: "How components talk",
                 summary: "Passing data down, and changes back up.",
-                symbol: "arrow.up.arrow.down",
                 intro: ["Two components often need the same value. A slider sets the volume, and a label shows it.",
                         "Don't keep two copies, because they'd drift apart. Let the parent own the value and share it with its children."],
                 tryThis: "Drag the slider. The label is a different component, but it follows.",
@@ -214,7 +206,6 @@ extension BasicsChapter {
             BasicsContent(
                 title: "How views get their size",
                 summary: "A quick negotiation between parent and child.",
-                symbol: "ruler",
                 intro: ["iPhones and iPads come in many sizes, so you rarely give exact positions. Parents and children agree on sizes instead.",
                         "First, the parent offers some space. Next, the child chooses its own size. Then the parent places the child."],
                 tryThis: "Change the space on offer, then compare how each view responds.",
@@ -239,7 +230,6 @@ extension BasicsChapter {
             BasicsContent(
                 title: "Shaping views with modifiers",
                 summary: "Reading the dotted lines in SwiftUI code.",
-                symbol: "wand.and.stars",
                 intro: ["The lines that start with a dot are modifiers. Each one takes a view and returns a new view that wraps it, with one thing changed.",
                         "Because each modifier wraps the result so far, their order matters."],
                 tryThis: "Swap the two modifiers and look at the blue area.",

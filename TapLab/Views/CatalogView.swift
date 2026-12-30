@@ -21,7 +21,7 @@ private enum LessonFilter: String, CaseIterable, Identifiable {
     var emptyMessage: String {
         switch self {
         case .all: ""
-        case .saved: "Swipe a lesson in the list, or tap the bookmark at the top of its page, to save it."
+        case .saved: "Touch and hold a lesson, or tap the bookmark at the top of its page, to save it."
         case .toDo: "You've mastered every lesson."
         case .mastered: "Finish a lesson's challenges and answer its question to master it."
         }
@@ -33,6 +33,8 @@ struct CatalogView: View {
     @Environment(ProgressStore.self) private var progress
     @State private var query = ""
     @State private var filter = LessonFilter.all
+    /// Grows with the text, so large text gets one wide column.
+    @ScaledMetric private var cardWidth = 150.0
 
     private func isIncluded(_ lesson: Lesson) -> Bool {
         switch filter {
@@ -43,49 +45,31 @@ struct CatalogView: View {
         }
     }
 
-    private var masteredCount: Int {
-        LessonLibrary.all.filter(progress.isMastered).count
-    }
-
     var body: some View {
         let results = LessonLibrary.all.filter { isIncluded($0) && $0.matches(query) }
         NavigationStack {
-            List {
-                if query.isEmpty && filter == .all {
-                    Section {
-                        ProgressView(value: Double(masteredCount), total: Double(LessonLibrary.all.count)) {
-                            Text("\(masteredCount) of \(LessonLibrary.all.count) mastered")
-                                .font(.subheadline)
-                        }
-                        .padding(.vertical, 4)
-                        if let lesson = progress.suggestedLesson {
-                            NavigationLink(value: lesson.id) {
-                                Label {
-                                    Text("\(progress.stepsDone(in: lesson) > 0 ? "Continue with" : "Start with") \(lesson.name)")
-                                } icon: {
-                                    Image(systemName: "play.circle.fill")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 32) {
+                    if query.isEmpty && filter == .all {
+                        CatalogHeader()
+                    }
+                    ForEach(LessonCategory.allCases) { category in
+                        let lessons = results.filter { $0.category == category }
+                        if !lessons.isEmpty {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text(category.rawValue)
+                                    .font(.display(.title3))
+                                    .accessibilityAddTraits(.isHeader)
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: cardWidth), spacing: 12)], spacing: 12) {
+                                    ForEach(lessons) { LessonCard(lesson: $0) }
                                 }
                             }
                         }
                     }
                 }
-                ForEach(LessonCategory.allCases) { category in
-                    let lessons = results.filter { $0.category == category }
-                    if !lessons.isEmpty {
-                        Section(category.rawValue) {
-                            ForEach(lessons) { lesson in
-                                NavigationLink(value: lesson.id) {
-                                    LessonRow(lesson: lesson)
-                                }
-                                .swipeActions {
-                                    SaveButton(id: lesson.id)
-                                        .tint(.accentColor)
-                                }
-                            }
-                        }
-                    }
-                }
+                .page(maxWidth: 1000)
             }
+            .background(.bench)
             .overlay {
                 if results.isEmpty {
                     if query.isEmpty {
@@ -127,62 +111,116 @@ struct CatalogView: View {
     }
 }
 
-private struct LessonRow: View {
+/// Overall progress, and the lesson to open next.
+private struct CatalogHeader: View {
+    @Environment(ProgressStore.self) private var progress
+
+    var body: some View {
+        let mastered = LessonLibrary.all.map(progress.isMastered)
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(mastered.filter { $0 }.count) of \(mastered.count) mastered")
+                    .font(.subheadline)
+                DotMeter(done: mastered, next: LessonLibrary.all.firstIndex { $0.id == progress.suggestedLesson?.id })
+            }
+            if let lesson = progress.suggestedLesson {
+                NavigationLink(value: lesson.id) {
+                    suggestion(lesson)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func suggestion(_ lesson: Lesson) -> some View {
+        VStack(spacing: 0) {
+            Specimen(id: lesson.id, pigment: lesson.category.pigment)
+                .frame(height: 190)
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(progress.stepsDone(in: lesson) > 0 ? "Continue with" : "Start with")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text(lesson.name)
+                        .font(.display(.title2))
+                }
+                Spacer()
+                Image(systemName: "arrow.right")
+                    .font(.title3.bold())
+                    .foregroundStyle(.tint)
+                    .accessibilityHidden(true)
+            }
+            .padding(18)
+        }
+        .background(.surface)
+        .clipShape(.rect(cornerRadius: 24))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct LessonCard: View {
     @Environment(ProgressStore.self) private var progress
     let lesson: Lesson
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: lesson.symbol)
-                .font(.title3)
-                .foregroundStyle(lesson.category.color)
-                .frame(width: 32)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(lesson.name).font(.headline)
-                Text(lesson.summary)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+        NavigationLink(value: lesson.id) {
+            VStack(alignment: .leading, spacing: 0) {
+                Specimen(id: lesson.id, pigment: lesson.category.pigment)
+                    .aspectRatio(4 / 3, contentMode: .fit)
+                    // Or a taller neighbor makes it shrink away from the card's edge.
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(lesson.name)
+                        .font(.headline)
+                    Text(lesson.summary)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    status
+                }
+                .padding(12)
             }
-            Spacer(minLength: 8)
-            if progress.isSaved(lesson.id) {
-                Image(systemName: "bookmark.fill")
-                    .font(.footnote)
-                    .foregroundStyle(.tint)
-                    .accessibilityLabel("Saved")
-            }
-            status
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(.surface)
+            .clipShape(.rect(cornerRadius: 20))
+            .contentShape(.contextMenuPreview, .rect(cornerRadius: 20))
+            .accessibilityElement(children: .combine)
         }
-        .padding(.vertical, 2)
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
+        .contextMenu { SaveButton(id: lesson.id) }
+        .accessibilityAction(named: progress.isSaved(lesson.id) ? "Remove from Saved" : "Save lesson") {
+            progress.toggleSaved(lesson.id)
+        }
     }
 
-    @ViewBuilder
     private var status: some View {
         let done = progress.stepsDone(in: lesson)
         let total = progress.stepsTotal(in: lesson)
-        if done == total {
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(.green)
-                .accessibilityLabel("Mastered")
-        } else if done > 0 {
-            Text("\(done)/\(total)")
-                .font(.footnote.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .accessibilityLabel("\(done) of \(total) steps done")
+        return HStack(spacing: 6) {
+            if done == total {
+                Label("Mastered", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.tint)
+            } else {
+                HStack(spacing: 5) {
+                    ForEach(0..<total, id: \.self) { step in
+                        Circle()
+                            .fill(step < done ? Color.accentColor : Color(.systemFill))
+                            .frame(width: 8, height: 8)
+                    }
+                }
+                .accessibilityElement()
+                .accessibilityLabel(done > 0 ? "\(done) of \(total) steps done" : "Not started")
+            }
+            Spacer(minLength: 0)
+            if progress.isSaved(lesson.id) {
+                Image(systemName: "bookmark.fill")
+                    .foregroundStyle(.tint)
+                    .accessibilityLabel("Saved")
+            }
         }
-    }
-}
-
-extension LessonCategory {
-    var color: Color {
-        switch self {
-        case .actions: .orange
-        case .input: .teal
-        case .display: .pink
-        case .layout: .blue
-        case .navigation: .green
-        }
+        .font(.footnote.weight(.medium))
+        .frame(minHeight: 18)
     }
 }
 

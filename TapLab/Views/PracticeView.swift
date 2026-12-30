@@ -51,14 +51,19 @@ struct PracticeView: View {
         let missed = progress.missedQuestions
         return Form {
             Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Which component fits?")
-                        .font(.title2.bold())
-                    Text("Questions about choosing the right component. You can start before you've done any lessons.")
-                        .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    SpecimenStrip(topic: topic)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Which component fits?")
+                            .font(.display(.title2))
+                        Text("Questions about choosing the right component. You can start before you've done any lessons.")
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(18)
                 }
-                .padding(.vertical, 6)
+                .listRowInsets(EdgeInsets())
             }
+            .listRowBackground(Color.surface)
             Section {
                 Picker("Topic", selection: $topic) {
                     Text("Everything").tag(LessonCategory?.none)
@@ -81,6 +86,7 @@ struct PracticeView: View {
                 }
                 .bold()
             }
+            .listRowBackground(Color.surface)
             if !missed.isEmpty {
                 Section {
                     Button("Review \(missed.count) missed \(missed.count == 1 ? "question" : "questions")") {
@@ -89,23 +95,27 @@ struct PracticeView: View {
                 } footer: {
                     Text("A question leaves this list once you answer it correctly.")
                 }
+                .listRowBackground(Color.surface)
             }
             if let last = progress.lastRound {
                 Section("So far") {
                     LabeledContent("Last round", value: "\(last.score) of \(last.total)")
                     LabeledContent("Rounds finished", value: "\(progress.roundsFinished)")
                 }
+                .listRowBackground(Color.surface)
             }
         }
+        .onBench()
     }
 
     private func questionScreen(_ question: Question, in current: QuizRound) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                ProgressView(value: Double(current.index), total: Double(current.questions.count)) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text("Question \(current.index + 1) of \(current.questions.count)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    DotMeter(done: current.questions.indices.map { $0 < current.index }, next: current.index)
                 }
                 QuestionCard(question: question, allowsRetry: false) { isCorrect in
                     round?.record(correct: isCorrect)
@@ -116,6 +126,7 @@ struct PracticeView: View {
                     }
                 }
                 .id(question.id)
+                .card()
 
                 if current.hasAnswered {
                     Button {
@@ -131,18 +142,18 @@ struct PracticeView: View {
                     .controlSize(.large)
                 }
             }
-            .frame(maxWidth: 640)
-            .padding()
-            .frame(maxWidth: .infinity)
+            .page()
         }
+        .background(.bench)
     }
 
     private func results(of finished: QuizRound) -> some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text("\(finished.score) of \(finished.questions.count)")
-                        .font(.largeTitle.bold())
+                        .font(.display(.largeTitle))
+                    ScoreDots(round: finished)
                     Text(finished.missed.isEmpty
                          ? "You got every one right."
                          : "The lessons below cover what you missed.")
@@ -150,15 +161,20 @@ struct PracticeView: View {
                 }
                 .padding(.vertical, 6)
             }
+            .listRowBackground(Color.surface)
             if !finished.missed.isEmpty {
                 Section("Worth another look") {
                     ForEach(finished.missed) { id in
                         let lesson = LessonLibrary.lesson(id)
                         NavigationLink(value: id) {
-                            Label(lesson.name, systemImage: lesson.symbol)
+                            HStack(spacing: 14) {
+                                SpecimenTile(lesson: lesson, size: 40)
+                                Text(lesson.name)
+                            }
                         }
                     }
                 }
+                .listRowBackground(Color.surface)
             }
             Section {
                 if !finished.missed.isEmpty {
@@ -168,11 +184,54 @@ struct PracticeView: View {
                 }
                 Button("New round") { round = nil }
             }
+            .listRowBackground(Color.surface)
         }
+        .onBench()
     }
 
     private func start(with questions: [Question]) {
         round = QuizRound(from: questions, count: questions.count)
+    }
+}
+
+/// The components a round can ask about, or one from each topic.
+private struct SpecimenStrip: View {
+    let topic: LessonCategory?
+
+    private var lessons: [Lesson] {
+        if let topic {
+            return Array(LessonLibrary.all.filter { $0.category == topic }.prefix(5))
+        }
+        return LessonCategory.allCases.compactMap { category in
+            LessonLibrary.all.first { $0.category == category }
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(lessons) { lesson in
+                Specimen(id: lesson.id, pigment: lesson.category.pigment)
+            }
+        }
+        .frame(height: 84)
+    }
+}
+
+/// One dot per question, in the order they were asked. Hollow means missed.
+private struct ScoreDots: View {
+    let round: QuizRound
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(round.questions) { question in
+                let isMissed = round.missed.contains(question.id)
+                Circle()
+                    .strokeBorder(isMissed ? Color.secondary : Color.accentColor, lineWidth: 2)
+                    .background(isMissed ? .clear : Color.accentColor, in: .circle)
+                    .frame(maxWidth: 14, maxHeight: 14)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
