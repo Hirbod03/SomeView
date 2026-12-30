@@ -4,11 +4,21 @@ import Observation
 /// What the learner has done so far, saved to UserDefaults after every change.
 @Observable
 final class ProgressStore {
+    struct RoundResult: Codable, Equatable {
+        let score: Int
+        let total: Int
+    }
+
     private struct Snapshot: Codable {
         var challenges: Set<String> = []
         var questions: Set<String> = []
         var inspected: Set<String> = []
         var basics: Set<String> = []
+        var saved: Set<String> = []
+        var missed: Set<String> = []
+        var lastLesson: String?
+        var roundsFinished = 0
+        var lastRound: RoundResult?
 
         init() {}
 
@@ -19,6 +29,11 @@ final class ProgressStore {
             questions = try container.decodeIfPresent(Set<String>.self, forKey: .questions) ?? []
             inspected = try container.decodeIfPresent(Set<String>.self, forKey: .inspected) ?? []
             basics = try container.decodeIfPresent(Set<String>.self, forKey: .basics) ?? []
+            saved = try container.decodeIfPresent(Set<String>.self, forKey: .saved) ?? []
+            missed = try container.decodeIfPresent(Set<String>.self, forKey: .missed) ?? []
+            lastLesson = try container.decodeIfPresent(String.self, forKey: .lastLesson)
+            roundsFinished = try container.decodeIfPresent(Int.self, forKey: .roundsFinished) ?? 0
+            lastRound = try container.decodeIfPresent(RoundResult.self, forKey: .lastRound)
         }
     }
 
@@ -48,6 +63,7 @@ final class ProgressStore {
 
     func passQuestion(_ id: ComponentID) {
         insert(id.rawValue, into: \.questions)
+        remove(id.rawValue, from: \.missed)
     }
 
     /// Steps finished in a lesson: each challenge counts, plus the question.
@@ -62,6 +78,56 @@ final class ProgressStore {
 
     func isMastered(_ lesson: Lesson) -> Bool {
         stepsDone(in: lesson) == stepsTotal(in: lesson)
+    }
+
+    // MARK: Saved lessons
+
+    func isSaved(_ id: ComponentID) -> Bool {
+        snapshot.saved.contains(id.rawValue)
+    }
+
+    func toggleSaved(_ id: ComponentID) {
+        if isSaved(id) {
+            remove(id.rawValue, from: \.saved)
+        } else {
+            insert(id.rawValue, into: \.saved)
+        }
+    }
+
+    // MARK: Picking up where you left off
+
+    func openLesson(_ id: ComponentID) {
+        guard snapshot.lastLesson != id.rawValue else { return }
+        snapshot.lastLesson = id.rawValue
+        save()
+    }
+
+    /// The last lesson opened, or the next unmastered one after it.
+    /// Nil once every lesson is mastered.
+    var suggestedLesson: Lesson? {
+        let all = LessonLibrary.all
+        let start = all.firstIndex { $0.id.rawValue == snapshot.lastLesson } ?? 0
+        return (all[start...] + all[..<start]).first { !isMastered($0) }
+    }
+
+    // MARK: Practice
+
+    var roundsFinished: Int { snapshot.roundsFinished }
+    var lastRound: RoundResult? { snapshot.lastRound }
+
+    /// Questions answered wrong in Practice and not yet answered correctly since.
+    var missedQuestions: [Question] {
+        LessonLibrary.all.filter { snapshot.missed.contains($0.id.rawValue) }.map(\.question)
+    }
+
+    func missQuestion(_ id: ComponentID) {
+        insert(id.rawValue, into: \.missed)
+    }
+
+    func finishRound(score: Int, total: Int) {
+        snapshot.roundsFinished += 1
+        snapshot.lastRound = RoundResult(score: score, total: total)
+        save()
     }
 
     // MARK: Basics
@@ -86,14 +152,22 @@ final class ProgressStore {
 
     // MARK: Storage
 
+    /// Clears progress. Saved lessons are a choice, not progress, so they stay.
     func reset() {
+        let saved = snapshot.saved
         snapshot = Snapshot()
+        snapshot.saved = saved
         save()
     }
 
     private func insert(_ value: String, into set: WritableKeyPath<Snapshot, Set<String>>) {
         guard !snapshot[keyPath: set].contains(value) else { return }
         snapshot[keyPath: set].insert(value)
+        save()
+    }
+
+    private func remove(_ value: String, from set: WritableKeyPath<Snapshot, Set<String>>) {
+        guard snapshot[keyPath: set].remove(value) != nil else { return }
         save()
     }
 

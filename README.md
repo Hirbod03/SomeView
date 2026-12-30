@@ -1,7 +1,7 @@
 # TapLab (beta)
 
 > [!WARNING]
-> **TapLab is a work in progress.** This is an early beta (version 0.1). Lessons, screens and code can change at any time, and some things may be unfinished or broken. It isn't on the App Store or TestFlight, so for now you build it yourself with Xcode. See [Testing status](#testing-status) for what has and hasn't been checked.
+> **TapLab is a work in progress.** This is an early beta (version 0.2). Lessons, screens and code can change at any time, and some things may be unfinished or broken. It isn't on the App Store or TestFlight, so for now you build it yourself with Xcode. See [Testing status](#testing-status) for what has and hasn't been checked.
 
 An iPhone and iPad app that teaches iOS components by letting you use them. Start with how iOS works, tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
 
@@ -9,7 +9,7 @@ Built with SwiftUI. There are no accounts, no analytics and no third-party packa
 
 | Basics | Explore | Inspector | Components | Lesson | Practice |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/images/basics.png" width="150" alt="The list of Basics chapters, with three finished"> | <img src="docs/images/explore.png" width="150" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="150" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/components.png" width="150" alt="The list of lessons with progress next to each one"> | <img src="docs/images/lesson.png" width="150" alt="The Button lesson showing a live button, its settings and its code"> | <img src="docs/images/practice.png" width="150" alt="A practice question answered correctly, with an explanation"> |
+| <img src="docs/images/basics.png" width="150" alt="The list of Basics chapters, with three finished"> | <img src="docs/images/explore.png" width="150" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="150" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/components.png" width="150" alt="The list of lessons, with a suggested lesson at the top and progress next to each one"> | <img src="docs/images/lesson.png" width="150" alt="The Button lesson showing a live button with a Reset button, its settings and its code"> | <img src="docs/images/practice.png" width="150" alt="The Practice screen with a topic to choose, one missed question to review and the last result"> |
 
 ## Contents
 
@@ -56,18 +56,27 @@ There are 20 lessons in five groups:
 
 Each lesson has:
 
-- a **live demo** with settings to change and a line showing its current state
+- a **live demo** with settings to change, a line showing its current state and a **Reset** button
 - **SwiftUI code** that updates with the demo, with a Copy button
 - **challenges** that tick themselves off as you complete them
 - the **key idea**, when to use the component and when to avoid it
 - a **question** to check you understood, which you can retry
 - a link to **Apple's documentation**
+- a button to the **next lesson**
 
-A lesson is mastered once its challenges are done and its question is answered correctly. Search understands everyday names, so "dropdown" finds Menu and Picker. To start over, use **Reset Progress** in the "…" menu.
+A lesson is mastered once its challenges are done and its question is answered correctly. Search understands everyday names, so "dropdown" finds Menu and Picker.
+
+The top of the list suggests a lesson to start or continue. To keep a lesson handy, tap the bookmark on its page or swipe its row. The filter button shows only saved, mastered or not yet mastered lessons.
 
 ### Practice
 
-Each round has 8 random questions from the lessons. You get an explanation after each answer, and the results link to the lessons you missed. Correct answers count toward mastering a lesson.
+Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the lessons you missed. Correct answers count toward mastering a lesson.
+
+Questions you get wrong are kept for review until you answer them correctly.
+
+### Settings
+
+Open Settings from the gear in Components. You can choose a light or dark appearance, or start over with **Reset Progress**, which keeps your saved lessons.
 
 ## Requirements
 
@@ -110,7 +119,7 @@ TapLab/
 │   ├── LessonLibrary.swift  The text of all 20 lessons
 │   ├── ProgressStore.swift  Progress, saved to UserDefaults
 │   └── QuizRound.swift      One round of practice questions
-├── Views/                   Tabs, catalog, lesson page, practice, question card, code block
+├── Views/                   Tabs, catalog, lesson page, practice, settings, question card, code block
 ├── Basics/
 │   ├── BasicsView.swift     The chapter list and chapter page
 │   ├── ChapterFigure.swift  The interactive figure in each chapter
@@ -143,9 +152,9 @@ The compiler reports an error until steps 2 and 3 are done. Call `complete(index
 
 ## Testing status
 
-The app was built with Xcode 27.3, and every screen was checked on an iPhone 17 simulator running iOS 27.3. That covered the Basics chapters, all 20 demos and their challenges, Explore, Practice, search, and saving and resetting progress.
+The app was built with Xcode 27.3 and checked on an iPhone 17 simulator running iOS 27.3. Version 0.1 was checked in full: the Basics chapters, all 20 demos and their challenges, Explore, Practice, search, and saving and resetting progress. Version 0.2 checks covered what changed: saved lessons, filters, lesson order, resetting demos, Practice and Settings. Most of those also ran on an iPad (A16) simulator.
 
-Not checked yet: a physical iPhone, iPad, landscape, dark mode, larger text sizes, and iOS 17, the oldest supported version. The repository has no automated tests.
+Only partly checked: dark mode and larger text sizes. Not checked yet: a physical iPhone or iPad, landscape, and iOS 17, the oldest supported version. The repository has no automated tests.
 
 ## Troubleshooting
 

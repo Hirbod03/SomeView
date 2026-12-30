@@ -41,6 +41,13 @@ struct Lesson: Identifiable {
     /// Last path component of the page in Apple's SwiftUI documentation.
     let docPath: String
 
+    /// The lesson after this one, in the order the catalog lists them.
+    var next: Lesson? {
+        let all = LessonLibrary.all
+        guard let index = all.firstIndex(where: { $0.id == id }) else { return nil }
+        return all.indices.contains(index + 1) ? all[index + 1] : nil
+    }
+
     var docURL: URL {
         URL(string: "https://developer.apple.com/documentation/swiftui/\(docPath)")!
     }

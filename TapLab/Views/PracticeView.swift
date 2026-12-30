@@ -4,8 +4,19 @@ import SwiftUI
 struct PracticeView: View {
     @Environment(ProgressStore.self) private var progress
     @State private var round: QuizRound?
+    /// Nil means every topic.
+    @State private var topic: LessonCategory?
+    @State private var length = Length.standard
 
-    private let roundLength = 8
+    private enum Length: Int, CaseIterable {
+        case short = 5, standard = 8, all = 1000
+
+        var name: String { self == .all ? "All" : "\(rawValue)" }
+    }
+
+    private var pool: [Question] {
+        LessonLibrary.all.filter { topic == nil || $0.category == topic }.map(\.question)
+    }
 
     var body: some View {
         NavigationStack {
@@ -17,24 +28,74 @@ struct PracticeView: View {
                         results(of: round)
                     }
                 } else {
-                    intro
+                    setup
                 }
             }
             .navigationTitle("Practice")
+            .toolbar {
+                if round?.current != nil {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("End round") { round = nil }
+                    }
+                }
+            }
             .navigationDestination(for: ComponentID.self) { id in
                 LessonView(lesson: LessonLibrary.lesson(id))
             }
         }
     }
 
-    private var intro: some View {
-        ContentUnavailableView {
-            Label("Which component fits?", systemImage: "checkmark.seal")
-        } description: {
-            Text("\(roundLength) questions about choosing the right component. You can start before you've done any lessons.")
-        } actions: {
-            Button("Start", action: start)
-                .buttonStyle(.borderedProminent)
+    private var setup: some View {
+        let pool = pool
+        let count = min(length.rawValue, pool.count)
+        let missed = progress.missedQuestions
+        return Form {
+            Section {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Which component fits?")
+                        .font(.title2.bold())
+                    Text("Questions about choosing the right component. You can start before you've done any lessons.")
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 6)
+            }
+            Section {
+                Picker("Topic", selection: $topic) {
+                    Text("Everything").tag(LessonCategory?.none)
+                    ForEach(LessonCategory.allCases) { category in
+                        Text(category.rawValue).tag(LessonCategory?.some(category))
+                    }
+                }
+                // A topic this small is always asked in full.
+                if pool.count > Length.standard.rawValue {
+                    LabeledContent("Questions") {
+                        Picker("Questions", selection: $length) {
+                            ForEach(Length.allCases, id: \.self) { Text($0.name).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .fixedSize()
+                    }
+                }
+                Button("Start \(count) questions") {
+                    round = QuizRound(from: pool, count: count)
+                }
+                .bold()
+            }
+            if !missed.isEmpty {
+                Section {
+                    Button("Review \(missed.count) missed \(missed.count == 1 ? "question" : "questions")") {
+                        start(with: missed)
+                    }
+                } footer: {
+                    Text("A question leaves this list once you answer it correctly.")
+                }
+            }
+            if let last = progress.lastRound {
+                Section("So far") {
+                    LabeledContent("Last round", value: "\(last.score) of \(last.total)")
+                    LabeledContent("Rounds finished", value: "\(progress.roundsFinished)")
+                }
+            }
         }
     }
 
@@ -48,12 +109,19 @@ struct PracticeView: View {
                 }
                 QuestionCard(question: question, allowsRetry: false) { isCorrect in
                     round?.record(correct: isCorrect)
-                    if isCorrect { progress.passQuestion(question.id) }
+                    if isCorrect {
+                        progress.passQuestion(question.id)
+                    } else {
+                        progress.missQuestion(question.id)
+                    }
                 }
                 .id(question.id)
 
                 if current.hasAnswered {
                     Button {
+                        if current.isLast {
+                            progress.finishRound(score: current.score, total: current.questions.count)
+                        }
                         round?.advance()
                     } label: {
                         Text(current.isLast ? "See results" : "Next question")
@@ -93,13 +161,18 @@ struct PracticeView: View {
                 }
             }
             Section {
-                Button("Practice again", action: start)
+                if !finished.missed.isEmpty {
+                    Button("Retry what you missed") {
+                        start(with: finished.missed.map { LessonLibrary.lesson($0).question })
+                    }
+                }
+                Button("New round") { round = nil }
             }
         }
     }
 
-    private func start() {
-        round = QuizRound(from: LessonLibrary.all.map(\.question), count: roundLength)
+    private func start(with questions: [Question]) {
+        round = QuizRound(from: questions, count: questions.count)
     }
 }
 

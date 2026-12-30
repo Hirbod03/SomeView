@@ -1,0 +1,62 @@
+import SwiftUI
+
+enum Appearance: String, CaseIterable, Identifiable {
+    case system = "System"
+    case light = "Light"
+    case dark = "Dark"
+
+    static let key = "appearance"
+
+    var id: String { rawValue }
+
+    /// Nil follows the device.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
+
+struct SettingsView: View {
+    @Environment(ProgressStore.self) private var progress
+    @AppStorage(Appearance.key) private var appearance = Appearance.system
+    @State private var isConfirmingReset = false
+
+    private var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
+    }
+
+    var body: some View {
+        Form {
+            Section("Appearance") {
+                Picker("Appearance", selection: $appearance) {
+                    ForEach(Appearance.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            }
+            Section {
+                Button("Reset Progress", role: .destructive) { isConfirmingReset = true }
+            } footer: {
+                Text("Your saved lessons are kept.")
+            }
+            Section("About") {
+                LabeledContent("Version", value: "\(version) (beta)")
+            }
+        }
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .alert("Reset all progress?", isPresented: $isConfirmingReset) {
+            Button("Reset", role: .destructive) { progress.reset() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Your finished chapters, challenges, answers, discoveries and practice results will be cleared.")
+        }
+    }
+}
+
+#Preview {
+    NavigationStack { SettingsView() }
+        .environment(ProgressStore())
+}

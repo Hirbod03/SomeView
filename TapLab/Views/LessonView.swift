@@ -1,9 +1,26 @@
 import SwiftUI
 
-/// One component: play with it, read about it, then check you understood it.
+/// Shows a lesson, and swaps in the next one so Back always leaves the lessons.
 struct LessonView: View {
+    @State private var lesson: Lesson
+
+    init(lesson: Lesson) {
+        _lesson = State(initialValue: lesson)
+    }
+
+    var body: some View {
+        LessonPage(lesson: lesson) { lesson = $0 }
+            .id(lesson.id)
+    }
+}
+
+/// One component: play with it, read about it, then check you understood it.
+private struct LessonPage: View {
     @Environment(ProgressStore.self) private var progress
     let lesson: Lesson
+    let open: (Lesson) -> Void
+    /// A new value gives the demo a new identity, which resets its state.
+    @State private var demoRun = 0
 
     var body: some View {
         ScrollView {
@@ -17,6 +34,8 @@ struct LessonView: View {
                         progress.completeChallenge(index, in: lesson.id)
                     }
                 }
+                .id(demoRun)
+                .environment(\.resetDemo) { demoRun += 1 }
 
                 challenges
 
@@ -38,6 +57,20 @@ struct LessonView: View {
                 Link(destination: lesson.docURL) {
                     Label("Read Apple's documentation", systemImage: "book")
                 }
+
+                if let next = lesson.next {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Next: \(next.name)")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Button { open(next) } label: {
+                            Text("Next lesson")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                    }
+                }
             }
             .frame(maxWidth: 640, alignment: .leading)
             .padding()
@@ -45,6 +78,12 @@ struct LessonView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(lesson.name)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                SaveButton(id: lesson.id)
+            }
+        }
+        .onAppear { progress.openLesson(lesson.id) }
     }
 
     private var challenges: some View {
@@ -65,6 +104,20 @@ struct LessonView: View {
         }
         .sensoryFeedback(.success, trigger: progress.stepsDone(in: lesson)) { old, new in
             new > old
+        }
+    }
+}
+
+/// Adds a lesson to the saved ones, or takes it out again.
+struct SaveButton: View {
+    @Environment(ProgressStore.self) private var progress
+    let id: ComponentID
+
+    var body: some View {
+        let isSaved = progress.isSaved(id)
+        Button(isSaved ? "Remove from Saved" : "Save lesson",
+               systemImage: isSaved ? "bookmark.fill" : "bookmark") {
+            progress.toggleSaved(id)
         }
     }
 }

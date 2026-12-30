@@ -3,10 +3,6 @@ import Foundation
 enum LessonLibrary {
     static let all: [Lesson] = ComponentID.allCases.map(lesson)
 
-    static func lessons(in category: LessonCategory, matching query: String = "") -> [Lesson] {
-        all.filter { $0.category == category && $0.matches(query) }
-    }
-
     static func lesson(_ id: ComponentID) -> Lesson {
         switch id {
 
