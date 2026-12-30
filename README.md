@@ -62,12 +62,12 @@ Each lesson has:
 - **challenges** that tick themselves off as you complete them
 - the **key idea**, when to use the component and when to avoid it
 - a **question** to check you understood, which you can retry
-- a link to **Apple's documentation**
+- **Apple's documentation**, which opens inside the app
 - a button to the **next lesson**
 
 A lesson is mastered once its challenges are done and its question is answered correctly. Search understands everyday names, so "dropdown" finds Menu and Picker.
 
-The top of the list suggests a lesson to start or continue. To keep a lesson handy, tap the bookmark on its page, or touch and hold it in the list. The filter button shows only saved, mastered or not yet mastered lessons.
+The top of the list suggests a lesson to start or continue. To keep a lesson handy, tap the bookmark on its page, or touch and hold it in the list. The filter button shows only saved, mastered or not yet mastered lessons. If a filter leaves nothing to show, a button takes you back to all lessons.
 
 ### Practice
 
@@ -75,9 +75,11 @@ Choose a topic, or everything, and how many questions to answer. You get an expl
 
 Questions you get wrong are kept for review until you answer them correctly.
 
+If you close the app in the middle of a round, you continue where you stopped. **End round** asks before it throws away your answers, and your choice of topic and length is remembered.
+
 ### Settings
 
-Open Settings from the gear in Components. You can choose a light or dark appearance, pick an **app icon**, or start over with **Reset Progress**, which keeps your saved lessons.
+Open Settings from the gear on any tab. You can choose a light or dark appearance, pick an **app icon**, wrap long lines of code, or start over with **Reset Progress**, which keeps your saved lessons.
 
 There are nine icons. Eight picture a component, and the ninth is the original one. The eight also have dark and tinted versions for the Home Screen.
 
@@ -125,7 +127,7 @@ TapLab/
 │   ├── LessonLibrary.swift  The text of all 20 lessons
 │   ├── ProgressStore.swift  Progress, saved to UserDefaults
 │   └── QuizRound.swift      One round of practice questions
-├── Views/                   Tabs, catalog, lesson page, practice, settings, app icon, question card, code block
+├── Views/                   Tabs, catalog, lesson page, practice, settings, app icon, question card, code block, web page
 ├── Design/
 │   ├── Theme.swift          Title font, cards, backgrounds and progress dots
 │   ├── Pigment.swift        The colors of each lesson group
@@ -152,7 +154,7 @@ A few things worth knowing:
 - **Demos report progress through a closure.** Each demo calls `complete(index)`, and the lesson page records it. Demos don't know about `ProgressStore`.
 - **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
 - **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
-- **Progress is one JSON value** in UserDefaults, stored under `progress.v1`.
+- **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Settings and the last open tab have their own keys.
 
 ## Design
 
@@ -183,7 +185,9 @@ The app was built with Xcode 27.3 and checked on simulators running iOS 27.3. Ve
 
 The new design and the icon picker were checked on an iPhone 17 in light mode, dark mode and an accessibility text size, and on an iPad (A16) in light mode. That covered every tab, a few lessons, a Basics chapter, the inspector, a round of Practice and changing the icon. It didn't cover all 20 lessons again.
 
-Not checked yet: a physical iPhone or iPad, landscape, the dark and tinted Home Screen icons, and iOS 17, the oldest supported version. The repository has no automated tests.
+The latest conveniences were checked on both devices in light mode: reopening on the last tab, continuing a round after closing the app, Settings from every tab, wrapped code, reading Apple's documentation in the app, and the buttons that clear a filter.
+
+Not checked yet: a physical iPhone or iPad (including the vibration after an answer), landscape, the dark and tinted Home Screen icons, and iOS 17, the oldest supported version. The repository has no automated tests.
 
 ## Troubleshooting
 

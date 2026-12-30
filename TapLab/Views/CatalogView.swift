@@ -36,6 +36,22 @@ struct CatalogView: View {
     /// Grows with the text, so large text gets one wide column.
     @ScaledMetric private var cardWidth = 150.0
 
+    /// Offers a way out, because it's easy to forget that a filter is on.
+    private var nothingInFilter: some View {
+        ContentUnavailableView {
+            if query.isEmpty {
+                Label(filter == .toDo ? "All done" : "No \(filter.rawValue.lowercased()) lessons",
+                      systemImage: filter.symbol)
+            } else {
+                Label("No results in “\(filter.rawValue)”", systemImage: "magnifyingglass")
+            }
+        } description: {
+            Text(query.isEmpty ? filter.emptyMessage : "Nothing here matches “\(query)”.")
+        } actions: {
+            Button(query.isEmpty ? "Show all lessons" : "Search all lessons") { filter = .all }
+        }
+    }
+
     private func isIncluded(_ lesson: Lesson) -> Bool {
         switch filter {
         case .all: true
@@ -72,12 +88,10 @@ struct CatalogView: View {
             .background(.bench)
             .overlay {
                 if results.isEmpty {
-                    if query.isEmpty {
-                        ContentUnavailableView(filter == .toDo ? "All done" : "No \(filter.rawValue.lowercased()) lessons",
-                                               systemImage: filter.symbol,
-                                               description: Text(filter.emptyMessage))
-                    } else {
+                    if filter == .all {
                         ContentUnavailableView.search(text: query)
+                    } else {
+                        nothingInFilter
                     }
                 }
             }
@@ -100,11 +114,7 @@ struct CatalogView: View {
                               : "line.3.horizontal.decrease.circle.fill")
                     }
                     .accessibilityValue(filter.rawValue)
-                    NavigationLink {
-                        SettingsView()
-                    } label: {
-                        Label("Settings", systemImage: "gearshape")
-                    }
+                    SettingsButton()
                 }
             }
         }

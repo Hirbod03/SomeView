@@ -3,10 +3,10 @@ import SwiftUI
 /// Mixed questions, so you have to recall which component fits.
 struct PracticeView: View {
     @Environment(ProgressStore.self) private var progress
-    @State private var round: QuizRound?
     /// Nil means every topic.
-    @State private var topic: LessonCategory?
-    @State private var length = Length.standard
+    @AppStorage("practiceTopic") private var topic: LessonCategory?
+    @AppStorage("practiceLength") private var length = Length.standard
+    @State private var isConfirmingEnd = false
 
     private enum Length: Int, CaseIterable {
         case short = 5, standard = 8, all = 1000
@@ -21,7 +21,7 @@ struct PracticeView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let round {
+                if let round = progress.round {
                     if let question = round.current {
                         questionScreen(question, in: round)
                     } else {
@@ -33,11 +33,21 @@ struct PracticeView: View {
             }
             .navigationTitle("Practice")
             .toolbar {
-                if round?.current != nil {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("End round") { round = nil }
+                ToolbarItem(placement: .topBarTrailing) {
+                    if let round = progress.round, round.current != nil {
+                        Button("End round") {
+                            if round.isUnderWay { isConfirmingEnd = true } else { progress.endRound() }
+                        }
+                    } else {
+                        SettingsButton()
                     }
                 }
+            }
+            .alert("End this round?", isPresented: $isConfirmingEnd) {
+                Button("End Round", role: .destructive) { progress.endRound() }
+                Button("Keep Going", role: .cancel) { }
+            } message: {
+                Text("It won't count as finished. Questions you missed are still kept for review.")
             }
             .navigationDestination(for: ComponentID.self) { id in
                 LessonView(lesson: LessonLibrary.lesson(id))
@@ -82,7 +92,7 @@ struct PracticeView: View {
                     }
                 }
                 Button("Start \(count) questions") {
-                    round = QuizRound(from: pool, count: count)
+                    progress.startRound(with: pool, count: count)
                 }
                 .bold()
             }
@@ -118,22 +128,14 @@ struct PracticeView: View {
                     DotMeter(done: current.questions.indices.map { $0 < current.index }, next: current.index)
                 }
                 QuestionCard(question: question, allowsRetry: false) { isCorrect in
-                    round?.record(correct: isCorrect)
-                    if isCorrect {
-                        progress.passQuestion(question.id)
-                    } else {
-                        progress.missQuestion(question.id)
-                    }
+                    progress.answerRound(correct: isCorrect)
                 }
                 .id(question.id)
                 .card()
 
                 if current.hasAnswered {
                     Button {
-                        if current.isLast {
-                            progress.finishRound(score: current.score, total: current.questions.count)
-                        }
-                        round?.advance()
+                        progress.advanceRound()
                     } label: {
                         Text(current.isLast ? "See results" : "Next question")
                             .frame(maxWidth: .infinity)
@@ -183,7 +185,7 @@ struct PracticeView: View {
                         start(with: finished.missed.map { LessonLibrary.lesson($0).question })
                     }
                 }
-                Button("New round") { round = nil }
+                Button("New round") { progress.endRound() }
             }
             .listRowBackground(Color.surface)
         }
@@ -191,7 +193,7 @@ struct PracticeView: View {
     }
 
     private func start(with questions: [Question]) {
-        round = QuizRound(from: questions, count: questions.count)
+        progress.startRound(with: questions, count: questions.count)
     }
 }
 

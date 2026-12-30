@@ -37,6 +37,7 @@ struct ExploreView: View {
                     .pickerStyle(.segmented)
                     .frame(width: 200)
                 }
+                ToolbarItem(placement: .topBarTrailing) { SettingsButton() }
             }
             .navigationDestination(for: ComponentID.self) { id in
                 LessonView(lesson: LessonLibrary.lesson(id))

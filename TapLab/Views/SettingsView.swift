@@ -24,6 +24,7 @@ struct SettingsView: View {
     @Environment(ProgressStore.self) private var progress
     @AppStorage(Appearance.key) private var appearance = Appearance.system
     @State private var icon = AppIcon(assetName: UIApplication.shared.alternateIconName)
+    @AppStorage(CodeBlock.wrapKey) private var wrapsCode = false
     @State private var isConfirmingReset = false
 
     private var version: String {
@@ -50,6 +51,12 @@ struct SettingsView: View {
             }
             .listRowBackground(Color.surface)
             Section {
+                Toggle("Wrap long lines of code", isOn: $wrapsCode)
+            } footer: {
+                Text("When this is off, swipe sideways to read the rest of a line.")
+            }
+            .listRowBackground(Color.surface)
+            Section {
                 Button("Reset Progress", role: .destructive) { isConfirmingReset = true }
             } footer: {
                 Text("Your saved lessons are kept.")
@@ -68,6 +75,17 @@ struct SettingsView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("Your finished chapters, challenges, answers, discoveries and practice results will be cleared.")
+        }
+    }
+}
+
+/// The gear that opens Settings.
+struct SettingsButton: View {
+    var body: some View {
+        NavigationLink {
+            SettingsView()
+        } label: {
+            Label("Settings", systemImage: "gearshape")
         }
     }
 }

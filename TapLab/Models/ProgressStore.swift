@@ -19,6 +19,7 @@ final class ProgressStore {
         var lastLesson: String?
         var roundsFinished = 0
         var lastRound: RoundResult?
+        var round: QuizRound?
 
         init() {}
 
@@ -34,6 +35,8 @@ final class ProgressStore {
             lastLesson = try container.decodeIfPresent(String.self, forKey: .lastLesson)
             roundsFinished = try container.decodeIfPresent(Int.self, forKey: .roundsFinished) ?? 0
             lastRound = try container.decodeIfPresent(RoundResult.self, forKey: .lastRound)
+            // A round this version can't read isn't worth losing the rest over.
+            round = try? container.decodeIfPresent(QuizRound.self, forKey: .round)
         }
     }
 
@@ -49,6 +52,7 @@ final class ProgressStore {
         } else {
             snapshot = Snapshot()
         }
+        resumeRound()
     }
 
     // MARK: Challenges and questions
@@ -68,8 +72,11 @@ final class ProgressStore {
 
     /// Steps finished in a lesson: each challenge counts, plus the question.
     func stepsDone(in lesson: Lesson) -> Int {
-        let challenges = lesson.challenges.indices.filter { isChallengeDone($0, in: lesson.id) }.count
-        return challenges + (snapshot.questions.contains(lesson.id.rawValue) ? 1 : 0)
+        challengesDone(in: lesson) + (snapshot.questions.contains(lesson.id.rawValue) ? 1 : 0)
+    }
+
+    func challengesDone(in lesson: Lesson) -> Int {
+        lesson.challenges.indices.filter { isChallengeDone($0, in: lesson.id) }.count
     }
 
     func stepsTotal(in lesson: Lesson) -> Int {
@@ -114,20 +121,55 @@ final class ProgressStore {
 
     var roundsFinished: Int { snapshot.roundsFinished }
     var lastRound: RoundResult? { snapshot.lastRound }
+    /// The round being played, or the one whose results are showing.
+    var round: QuizRound? { snapshot.round }
 
     /// Questions answered wrong in Practice and not yet answered correctly since.
     var missedQuestions: [Question] {
         LessonLibrary.all.filter { snapshot.missed.contains($0.id.rawValue) }.map(\.question)
     }
 
-    func missQuestion(_ id: ComponentID) {
-        insert(id.rawValue, into: \.missed)
+    func startRound(with pool: [Question], count: Int) {
+        snapshot.round = QuizRound(from: pool, count: count)
+        save()
     }
 
-    func finishRound(score: Int, total: Int) {
-        snapshot.roundsFinished += 1
-        snapshot.lastRound = RoundResult(score: score, total: total)
+    func answerRound(correct: Bool) {
+        guard let round = snapshot.round, !round.hasAnswered, let question = round.current else { return }
+        snapshot.round?.record(correct: correct)
+        if correct {
+            passQuestion(question.id)
+        } else {
+            insert(question.id.rawValue, into: \.missed)
+        }
         save()
+    }
+
+    /// Moves on to the next question, or to the results after the last one.
+    func advanceRound() {
+        guard let round = snapshot.round, round.hasAnswered else { return }
+        if round.isLast {
+            snapshot.roundsFinished += 1
+            snapshot.lastRound = RoundResult(score: round.score, total: round.questions.count)
+        }
+        snapshot.round?.advance()
+        save()
+    }
+
+    func endRound() {
+        snapshot.round = nil
+        save()
+    }
+
+    /// Picks up a round that was open when the app closed. An answered question
+    /// is done with, and results are only shown once.
+    private func resumeRound() {
+        guard let round = snapshot.round else { return }
+        if round.current == nil {
+            endRound()
+        } else {
+            advanceRound()
+        }
     }
 
     // MARK: Basics

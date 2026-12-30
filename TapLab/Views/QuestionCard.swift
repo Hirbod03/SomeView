@@ -63,6 +63,9 @@ struct QuestionCard: View {
             }
         }
         .animation(.default, value: selection)
+        .sensoryFeedback(trigger: selection) { _, new in
+            new == nil ? nil : isCorrect ? .success : .error
+        }
     }
 
     /// When a retry is possible, don't give the right answer away.

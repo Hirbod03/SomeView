@@ -38,6 +38,9 @@ struct BasicsView: View {
             }
             .background(.bench)
             .navigationTitle("Basics")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { SettingsButton() }
+            }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .chapter(let chapter):

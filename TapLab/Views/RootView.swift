@@ -1,9 +1,10 @@
 import SwiftUI
 
 struct RootView: View {
-    enum Tab { case basics, explore, components, practice }
+    enum Tab: String { case basics, explore, components, practice }
 
-    @State private var selection = Tab.basics
+    /// Remembered, so the app reopens where you left it.
+    @AppStorage("tab") private var selection = Tab.basics
 
     /// Not in the app's own init: that runs before UIKit has set the accent
     /// color, and would leave every tint blue.

@@ -21,6 +21,7 @@ private struct LessonPage: View {
     let open: (Lesson) -> Void
     /// A new value gives the demo a new identity, which resets its state.
     @State private var demoRun = 0
+    @State private var isReadingDocs = false
 
     var body: some View {
         ScrollView {
@@ -53,9 +54,7 @@ private struct LessonPage: View {
                     .card()
                 }
 
-                Link(destination: lesson.docURL) {
-                    Label("Read Apple's documentation", systemImage: "book")
-                }
+                Button("Read Apple's documentation", systemImage: "book") { isReadingDocs = true }
 
                 if let next = lesson.next {
                     VStack(alignment: .leading, spacing: 8) {
@@ -82,6 +81,9 @@ private struct LessonPage: View {
             ToolbarItem(placement: .topBarTrailing) {
                 SaveButton(id: lesson.id)
             }
+        }
+        .fullScreenCover(isPresented: $isReadingDocs) {
+            SafariView(url: lesson.docURL).ignoresSafeArea()
         }
         .onAppear { progress.openLesson(lesson.id) }
     }
@@ -120,7 +122,7 @@ private struct LessonPage: View {
             }
             .card()
         }
-        .sensoryFeedback(.success, trigger: progress.stepsDone(in: lesson)) { old, new in
+        .sensoryFeedback(.success, trigger: progress.challengesDone(in: lesson)) { old, new in
             new > old
         }
     }
