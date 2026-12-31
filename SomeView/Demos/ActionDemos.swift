@@ -34,7 +34,15 @@ struct ButtonDemo: View {
         switch style {
         case .plain: button.buttonStyle(.borderless)
         case .bordered: button.buttonStyle(.bordered)
-        case .prominent: button.buttonStyle(.borderedProminent)
+        case .prominent:
+            let prominent = button.buttonStyle(.borderedProminent)
+            // Destructive and disabled buttons don't have the accent color, so the system's label
+            // suits them. The code leaves this out, because it's about this app's colors.
+            if isDestructive || isDisabled {
+                prominent
+            } else {
+                prominent.foregroundStyle(.surface)
+            }
         }
     }
 

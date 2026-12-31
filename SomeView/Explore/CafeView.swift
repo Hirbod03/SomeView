@@ -104,6 +104,7 @@ struct CafeView: View {
             } label: {
                 Text("Place order")
                     .frame(maxWidth: .infinity)
+                    .foregroundStyle(.surface)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)

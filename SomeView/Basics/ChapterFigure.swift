@@ -68,7 +68,7 @@ private struct SystemFigure: View {
                     Text(layer.rawValue)
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(selection == layer ? Color.white : Color.primary)
+                        .foregroundStyle(selection == layer ? Color.surface : Color.primary)
                         .background(selection == layer ? Color.accentColor : Color.inset,
                                     in: .rect(cornerRadius: 10))
                 }
@@ -203,7 +203,7 @@ private struct TreeFigure: View {
                     } label: {
                         Text(node.title)
                             .font(.callout.monospaced())
-                            .foregroundStyle(selection == node ? Color.white : Color.primary)
+                            .foregroundStyle(selection == node ? Color.surface : Color.primary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                             .background(selection == node ? Color.accentColor : Color.inset,
@@ -352,6 +352,7 @@ private struct StateFigure: View {
         VStack(alignment: .leading, spacing: 14) {
             Button("Count: \(count)") { count += 1 }
                 .buttonStyle(.borderedProminent)
+                .foregroundStyle(.surface)
                 .controlSize(.large)
                 .frame(maxWidth: .infinity)
             Divider()

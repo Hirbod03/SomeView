@@ -10,6 +10,7 @@ struct NavigationDemo: View {
         DemoScaffold(state: "path = \(path)", code: code) {
             Button("Open the demo") { isPresented = true }
                 .buttonStyle(.borderedProminent)
+                .foregroundStyle(.surface)
         } settings: {
             EmptyView()
         }
@@ -84,6 +85,7 @@ struct TabsDemo: View {
         DemoScaffold(state: "selection = .\(selection.rawValue)", code: code) {
             Button("Open the demo") { isPresented = true }
                 .buttonStyle(.borderedProminent)
+                .foregroundStyle(.surface)
         } settings: {
             Toggle("Show a badge on Inbox", isOn: $showsBadge)
         }
@@ -158,6 +160,7 @@ struct SheetDemo: View {
                 if height == .half { complete(1) }
             }
             .buttonStyle(.borderedProminent)
+            .foregroundStyle(.surface)
         } settings: {
             SettingPicker(title: "Height", selection: $height, options: [
                 ("Full", .full), ("Half", .half), ("Resizable", .both)
@@ -216,12 +219,14 @@ struct AlertDemo: View {
             if isDialog {
                 Button("Show the dialog") { isPresented = true }
                     .buttonStyle(.borderedProminent)
+                    .foregroundStyle(.surface)
                     .confirmationDialog(title, isPresented: $isPresented, titleVisibility: .visible) {
                         choices
                     }
             } else {
                 Button("Show the alert") { isPresented = true }
                     .buttonStyle(.borderedProminent)
+                    .foregroundStyle(.surface)
                     .alert(title, isPresented: $isPresented) {
                         choices
                     } message: {
