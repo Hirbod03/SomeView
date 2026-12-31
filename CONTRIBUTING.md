@@ -44,6 +44,8 @@ SomeView/
 └── Assets.xcassets   App icons and colors
 Config/               Signing settings
 Tools/                Exports the app icons from the drawings
+Tests/                Tests of everything in Models
+Package.swift         Lets the tests run without a simulator; the app doesn't use it
 docs/                 Design guide and README images
 ```
 
@@ -66,6 +68,8 @@ A few things worth knowing:
 
 The compiler reports an error until steps 2 to 4 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`.
 
+Then [run the tests](#run-the-tests). They catch mistakes the compiler can't, such as two questions with the same number.
+
 ## Change a drawing or an app icon
 
 The app icons are exported from the drawings. After changing a drawing or a color, run:
@@ -83,13 +87,24 @@ To offer another icon, add its `ComponentID` to `AppIcon.components` in `Models/
 
 Check it in light and dark mode. If you make it the default by changing `Palette.standard`, give the `AccentColor` asset the same accent color.
 
+## Run the tests
+
+```sh
+swift test
+```
+
+This doesn't need a simulator. The tests call the code in `SomeView/Models` directly: lesson progress, practice rounds, progress saved by older versions, search, app icons, and the content of every lesson and question. Keep UIKit out of that folder and out of `Palette.swift` and `Pigment.swift`, so they still run on a Mac.
+
+The tests don't cover the screens. Whether using a demo completes its challenges still has to be checked by hand.
+
 ## Open a pull request
 
 - Keep it to one change, and say why it's needed.
 - Match the style of the code around it. Don't add third-party packages.
 - Keep standard controls looking standard, because they're what the app teaches.
 - Write lesson text in plain words, for someone who can program but is new to iOS.
-- There are no automated tests, so say what you checked and on which device and iOS version. For visual changes, look at dark mode and a large text size, and add screenshots.
+- GitHub runs the tests and builds the app. Both have to pass, and the maintainer has to approve, before a pull request can be merged.
+- Say what you checked by hand, and on which device and iOS version. For visual changes, look at dark mode and a large text size, and add screenshots.
 - Check that your team ID, bundle identifier and other personal details aren't in the diff.
 
 Contributions are released under the [MIT License](LICENSE).
