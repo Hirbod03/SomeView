@@ -137,7 +137,7 @@ Every component has a flat drawing of itself with one bright dot, the point of c
 
 The current version is 0.3. The [changelog](CHANGELOG.md) lists what's new.
 
-Some View has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices, in landscape and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/TapLab/issues/new/choose).
+Some View has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices, in landscape and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/SomeView/issues/new/choose).
 
 ## Troubleshooting
 

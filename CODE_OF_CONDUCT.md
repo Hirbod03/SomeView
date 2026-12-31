@@ -60,7 +60,7 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement at
-[the private report form](https://github.com/Hirbod03/TapLab/security/advisories/new).
+[the private report form](https://github.com/Hirbod03/SomeView/security/advisories/new).
 Only the maintainer can see what you send. You can also
 [report content to GitHub](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
 All complaints will be reviewed and investigated promptly and fairly.

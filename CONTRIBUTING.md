@@ -4,7 +4,7 @@ Thanks for helping. Fixes to lessons, new practice questions, bug reports and co
 
 ## Before you start
 
-- **Found a bug or a mistake in a lesson?** [Open an issue](https://github.com/Hirbod03/TapLab/issues/new/choose).
+- **Found a bug or a mistake in a lesson?** [Open an issue](https://github.com/Hirbod03/SomeView/issues/new/choose).
 - **Want to add a component or change how something works?** Open an issue first, so we can agree on it before you spend time on it.
 - **Small fix?** Go straight to a pull request.
 - **Security problem?** Report it [privately](SECURITY.md).
@@ -54,7 +54,7 @@ A few things worth knowing:
 - **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
 - **Colors come from the scheme in use**, which is `Theme.shared.palette`. Views that read one of its colors are redrawn when the scheme changes. The accent color is set on the window, because `.tint(_:)` would also recolor switches.
 - **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Progress saved by older versions has to keep loading.
-- **The old name is still in two places.** The app used to be called TapLab. The repository still is, and the bundle identifier hasn't changed, so installed copies keep their progress.
+- **The bundle identifier still has the old name.** The app used to be called TapLab. Its identifier hasn't changed, so installed copies keep their progress.
 - **New files are picked up automatically.** Anything you add to the `SomeView` folder becomes part of the app.
 
 ## Add a component
