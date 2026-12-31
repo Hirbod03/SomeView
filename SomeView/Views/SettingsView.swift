@@ -23,7 +23,6 @@ enum Appearance: String, CaseIterable, Identifiable {
 struct SettingsView: View {
     @Environment(ProgressStore.self) private var progress
     @AppStorage(Appearance.key) private var appearance = Appearance.system
-    @State private var icon = AppIcon(assetName: UIApplication.shared.alternateIconName)
     @AppStorage(CodeBlock.wrapKey) private var wrapsCode = false
     @State private var isConfirmingReset = false
 
@@ -40,11 +39,11 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 if UIApplication.shared.supportsAlternateIcons {
                     NavigationLink {
-                        AppIconView(selection: $icon)
+                        AppIconView()
                     } label: {
                         HStack(spacing: 14) {
-                            AppIconImage(icon: icon, size: 44)
-                            LabeledContent("App icon", value: icon.name)
+                            AppIconImage(icon: HomeScreenIcon.shared.current, size: 44)
+                            LabeledContent("App icon", value: HomeScreenIcon.shared.current.name)
                         }
                     }
                 }

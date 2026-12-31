@@ -1,42 +1,89 @@
 import SwiftUI
 import UIKit
 
-/// Chooses the icon shown on the Home Screen.
+/// The icon on the Home Screen. Any page can change it, and shows `iconErrorAlert()` in case that fails.
+@Observable @MainActor
+final class HomeScreenIcon {
+    static let shared = HomeScreenIcon()
+
+    private(set) var current = AppIcon(assetName: UIApplication.shared.alternateIconName)
+    var isShowingError = false
+    private var isChanging = false
+
+    private init() {}
+
+    /// Marks the new icon right away. iOS takes a moment to change it, so if another
+    /// one is chosen meanwhile, that one follows.
+    func choose(_ icon: AppIcon) {
+        current = icon
+        guard !isChanging else { return }
+        isChanging = true
+        Task {
+            var actual = AppIcon(assetName: UIApplication.shared.alternateIconName)
+            while current != actual {
+                let target = current
+                do {
+                    try await UIApplication.shared.setAlternateIconName(target.assetName)
+                    actual = target
+                } catch {
+                    current = actual
+                    isShowingError = true
+                }
+            }
+            isChanging = false
+        }
+    }
+}
+
+extension View {
+    /// Tells people when iOS couldn't change the icon.
+    func iconErrorAlert() -> some View {
+        @Bindable var homeScreen = HomeScreenIcon.shared
+        return alert("The icon didn't change", isPresented: $homeScreen.isShowingError) {
+            Button("OK") { }
+        } message: {
+            Text("iOS couldn't switch to that icon. Try again in a moment.")
+        }
+    }
+}
+
+/// Chooses the icon shown on the Home Screen, from the drawings in the color scheme in use.
 struct AppIconView: View {
-    @Binding var selection: AppIcon
-    @State private var isChanging = false
-    @State private var isShowingError = false
     @ScaledMetric private var cellWidth = 96.0
+
+    private var current: AppIcon { HomeScreenIcon.shared.current }
+    private var icons: [AppIcon] { AppIcon.drawings(in: Theme.shared.palette) + [.original] }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Text("Each icon pictures a component. The orange dot is where your finger goes.")
+                Text("Each icon pictures a component. The dot is where your finger goes.")
                     .foregroundStyle(.secondary)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: cellWidth), spacing: 12)], spacing: 24) {
-                    ForEach(AppIcon.allCases) { icon in
+                    ForEach(icons) { icon in
                         cell(for: icon)
                     }
                 }
                 .card()
+                // Below the icons, so they don't move when a choice makes it go away.
+                if !icons.contains(current), let palette = current.palette {
+                    Text("Your icon is \(current.name) in the \(palette.name) colors.")
+                        .foregroundStyle(.secondary)
+                }
             }
             .page()
         }
         .background(.bench)
         .navigationTitle("App icon")
         .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.selection, trigger: selection)
-        .alert("The icon didn't change", isPresented: $isShowingError) {
-            Button("OK") { }
-        } message: {
-            Text("iOS couldn't switch to that icon. Try again in a moment.")
-        }
+        .sensoryFeedback(.selection, trigger: current)
+        .iconErrorAlert()
     }
 
     private func cell(for icon: AppIcon) -> some View {
-        let isSelected = icon == selection
+        let isSelected = icon == current
         return Button {
-            choose(icon)
+            HomeScreenIcon.shared.choose(icon)
         } label: {
             VStack(spacing: 10) {
                 AppIconImage(icon: icon, size: 76)
@@ -57,28 +104,6 @@ struct AppIconView: View {
         .accessibilityLabel(icon.name)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
-
-    /// Marks the new icon right away. iOS takes a moment to change it, so if another
-    /// one is chosen meanwhile, that one follows.
-    private func choose(_ icon: AppIcon) {
-        selection = icon
-        guard !isChanging else { return }
-        isChanging = true
-        Task {
-            var current = AppIcon(assetName: UIApplication.shared.alternateIconName)
-            while selection != current {
-                let target = selection
-                do {
-                    try await UIApplication.shared.setAlternateIconName(target.assetName)
-                    current = target
-                } catch {
-                    selection = current
-                    isShowingError = true
-                }
-            }
-            isChanging = false
-        }
-    }
 }
 
 /// An icon the way the Home Screen shows it. Apps can't load their own icons
@@ -89,14 +114,19 @@ struct AppIconImage: View {
 
     var body: some View {
         Group {
-            if let id = icon.component {
-                Specimen(id: id, pigment: LessonLibrary.lesson(id).category.pigment)
+            if let id = icon.component, let palette = icon.palette {
+                Specimen(id: id, pigment: palette.pigment(for: LessonLibrary.lesson(id).category))
             } else {
                 original
             }
         }
         .frame(width: size, height: size)
         .clipShape(.rect(cornerRadius: size * 0.225))
+        .overlay {
+            // Some fields are nearly the color of the card behind them.
+            RoundedRectangle(cornerRadius: size * 0.225)
+                .strokeBorder(.primary.opacity(0.12))
+        }
         .accessibilityHidden(true)
     }
 
@@ -117,6 +147,5 @@ struct AppIconImage: View {
 }
 
 #Preview {
-    @Previewable @State var icon = AppIcon.toggle
-    NavigationStack { AppIconView(selection: $icon) }
+    NavigationStack { AppIconView() }
 }

@@ -23,19 +23,6 @@ extension Pigment {
     }
 }
 
-extension LessonCategory {
-    /// For the dark version of an app icon.
-    var darkPigment: Pigment {
-        switch self {
-        case .actions: Pigment(field: Color(hex: 0x240D08), shade: Color(hex: 0x5E1D10), tint: Color(hex: 0xF0674C))
-        case .input: Pigment(field: Color(hex: 0x071C1F), shade: Color(hex: 0x0F3F45), tint: Color(hex: 0x57BDB1))
-        case .display: Pigment(field: Color(hex: 0x260F19), shade: Color(hex: 0x61263B), tint: Color(hex: 0xF3A3BC))
-        case .layout: Pigment(field: Color(hex: 0x0B1130), shade: Color(hex: 0x1F2F80), tint: Color(hex: 0x91A8FF))
-        case .navigation: Pigment(field: Color(hex: 0x231603), shade: Color(hex: 0x623F07), tint: Color(hex: 0xF7B32B))
-        }
-    }
-}
-
 extension Pigment {
     /// Shades of gray, which iOS colors itself when icons are tinted.
     static let gray = Pigment(field: Color(hex: 0x000000), shade: Color(hex: 0x4D4D4D), tint: Color(hex: 0xA6A6A6),
