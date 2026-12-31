@@ -1,39 +1,45 @@
 import Foundation
 
-/// The icons people can choose for the Home Screen. Each one pictures a component.
+/// An icon people can choose for the Home Screen: a component's drawing in the colors of a scheme.
 ///
-/// To add one, add a case here and run `Tools/render-art.sh`, which exports its images.
-enum AppIcon: String, CaseIterable, Identifiable {
-    case toggle, gestures, text, stacks, tabs, colorPicker, slider, grid
-    case original
+/// To offer another drawing, add it to `components` and run `Tools/render-art.sh`, which exports its images.
+struct AppIcon: Identifiable, Hashable {
+    /// The drawing it uses. The original icon came before the drawings and has none.
+    let component: ComponentID?
+    /// The scheme it's drawn in. The original icon has its own colors.
+    let palette: Palette?
 
-    var id: String { rawValue }
+    static let components: [ComponentID] = [.toggle, .gestures, .text, .stacks, .tabs, .colorPicker, .slider, .grid]
+    /// The icon the app comes with.
+    static let standard = AppIcon(component: .toggle, palette: .standard)
+    static let original = AppIcon(component: nil, palette: nil)
+    static let all = Palette.all.flatMap(drawings) + [original]
+
+    /// Every drawing in one scheme.
+    static func drawings(in palette: Palette) -> [AppIcon] {
+        components.map { AppIcon(component: $0, palette: palette) }
+    }
 
     /// Its name in the asset catalog. Nil is the icon the app comes with.
     var assetName: String? {
-        self == .toggle ? nil : "AppIcon-\(rawValue)"
+        guard let component, let palette else { return "AppIcon-original" }
+        return self == .standard ? nil : "AppIcon-\(palette.id)-\(component.rawValue)"
     }
 
-    /// The drawing it uses. The original icon came before the drawings.
-    var component: ComponentID? {
-        ComponentID(rawValue: rawValue)
-    }
+    var id: String { assetName ?? "AppIcon" }
 
     var name: String {
-        switch self {
-        case .toggle: "Toggle"
-        case .gestures: "Gestures"
-        case .text: "Text"
-        case .stacks: "Stacks"
-        case .tabs: "TabView"
-        case .colorPicker: "ColorPicker"
-        case .slider: "Slider"
-        case .grid: "LazyVGrid"
-        case .original: "Original"
-        }
+        component.map { LessonLibrary.lesson($0).name } ?? "Original"
     }
 
+    /// The same drawing in another scheme. The original icon stays as it is.
+    func recolored(for palette: Palette) -> AppIcon {
+        component == nil ? self : AppIcon(component: component, palette: palette)
+    }
+}
+
+extension AppIcon {
     init(assetName: String?) {
-        self = Self.allCases.first { $0.assetName == assetName } ?? .toggle
+        self = Self.all.first { $0.assetName == assetName } ?? .standard
     }
 }

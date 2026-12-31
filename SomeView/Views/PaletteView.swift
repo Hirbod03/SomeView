@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Chooses the color scheme. The whole app changes right away, so the page is its own preview.
 struct PaletteView: View {
@@ -13,10 +14,35 @@ struct PaletteView: View {
             }
             .page()
         }
+        .safeAreaInset(edge: .bottom) { matchingIcon }
         .background(.bench)
         .navigationTitle("Color scheme")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection, trigger: Theme.shared.palette)
+        .iconErrorAlert()
+    }
+
+    /// Offers the app icon in the new colors. It doesn't change by itself, because
+    /// iOS shows a message every time, which would get in the way of trying schemes.
+    @ViewBuilder
+    private var matchingIcon: some View {
+        let current = HomeScreenIcon.shared.current
+        let icon = current.recolored(for: Theme.shared.palette)
+        if icon != current, UIApplication.shared.supportsAlternateIcons {
+            Button {
+                withAnimation { HomeScreenIcon.shared.choose(icon) }
+            } label: {
+                HStack(spacing: 12) {
+                    AppIconImage(icon: icon, size: 36)
+                    Text("Match the app icon").font(.headline)
+                }
+                .padding(.leading, 10)
+                .padding(.trailing, 18)
+                .padding(.vertical, 8)
+                .background(.regularMaterial, in: .rect(cornerRadius: 18))
+            }
+            .padding(.bottom, 8)
+        }
     }
 }
 

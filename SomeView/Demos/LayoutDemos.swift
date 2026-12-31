@@ -183,6 +183,8 @@ struct ListDemo: View {
                 }
             }
             .frame(height: 260)
+            // A plain list only colors its rows, and in dark mode the card around it isn't black.
+            .background(Color(.systemBackground))
             .clipShape(.rect(cornerRadius: 10))
         } settings: {
             SettingPicker(title: "Style", selection: $isGrouped, options: [("Plain", false), ("Inset grouped", true)])
