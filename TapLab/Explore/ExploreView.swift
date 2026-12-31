@@ -17,15 +17,17 @@ struct ExploreView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                CafeView()
-                    .environment(\.inspector, Inspector(isActive: mode == .inspect, inspect: inspect))
-                    .padding(4)
-                    .card()
-                    .page()
+                VStack(alignment: .leading, spacing: 20) {
+                    hint
+                    CafeView()
+                        .environment(\.inspector, Inspector(isActive: mode == .inspect, inspect: inspect))
+                        .padding(4)
+                        .card()
+                }
+                .page()
             }
             .background(.bench)
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) { hint }
             .navigationTitle("Explore")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -52,6 +54,8 @@ struct ExploreView: View {
         }
     }
 
+    /// Scrolls with the page. Pinned above the tab bar, it would need a backdrop,
+    /// which shows as a slab behind the bar's glass.
     private var hint: some View {
         let total = CafePart.allCases.count
         let text = switch mode {
@@ -59,18 +63,14 @@ struct ExploreView: View {
         case .inspect: "Tap any outlined part · \(foundCount) of \(total) found"
         case .use: "The screen works now. Switch to Inspect to see how it's built."
         }
-        return VStack(spacing: 8) {
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
             if mode == .inspect {
                 DotMeter(done: (0..<total).map { $0 < foundCount })
             }
-            Text(text)
-                .font(.footnote)
-                .multilineTextAlignment(.center)
         }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity)
-        .background(.bar)
     }
 
     private func inspect(_ part: CafePart) {
