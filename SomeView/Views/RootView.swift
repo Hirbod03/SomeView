@@ -1,10 +1,11 @@
 import SwiftUI
 
 struct RootView: View {
-    enum Tab: String { case basics, explore, components, practice }
+    enum Tab: String { case learn, practice, library }
 
-    /// Remembered, so the app reopens where you left it.
-    @AppStorage("tab") private var selection = Tab.basics
+    /// Remembered, so the app reopens where you left it. A tab from before 0.4
+    /// that's gone opens Learn.
+    @AppStorage("tab") private var selection = Tab.learn
 
     /// Not in the app's own init: that runs before UIKit has set the accent
     /// color, and would leave every tint blue.
@@ -15,18 +16,15 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            BasicsView { selection = .explore }
-                .tabItem { Label("Basics", systemImage: "book") }
-                .tag(Tab.basics)
-            ExploreView()
-                .tabItem { Label("Explore", systemImage: "hand.tap") }
-                .tag(Tab.explore)
-            CatalogView()
-                .tabItem { Label("Components", systemImage: "square.grid.2x2") }
-                .tag(Tab.components)
+            LearnView()
+                .tabItem { Label("Learn", systemImage: "book") }
+                .tag(Tab.learn)
             PracticeView()
                 .tabItem { Label("Practice", systemImage: "checkmark.seal") }
                 .tag(Tab.practice)
+            LibraryView()
+                .tabItem { Label("Library", systemImage: "square.grid.2x2") }
+                .tag(Tab.library)
         }
     }
 }

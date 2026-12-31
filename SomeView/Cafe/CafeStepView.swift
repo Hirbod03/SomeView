@@ -1,55 +1,54 @@
 import SwiftUI
 
 /// A real screen you can use as normal or take apart, piece by piece.
-struct ExploreView: View {
+struct CafeStepView: View {
     private enum Mode { case inspect, use }
 
     @Environment(ProgressStore.self) private var progress
+    let next: NextStep?
     @State private var mode = Mode.inspect
     @State private var inspectedPart: CafePart?
-    @State private var lessonToOpen: ComponentID?
-    @State private var path: [ComponentID] = []
-
-    private var foundCount: Int {
-        CafePart.allCases.filter { progress.isInspected($0.rawValue) }.count
-    }
+    /// Chosen in the sheet, and opened once it has closed.
+    @State private var pendingLesson: ComponentID?
+    @State private var openLesson: ComponentID?
 
     var body: some View {
-        NavigationStack(path: $path) {
-            Form {
-                Section { hint }
+        Form {
+            Section { hint }
+                .listRowBackground(Color.clear)
+                // Lines up with the rows below. Without it, the section's corners cut off the text.
+                .listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 0, trailing: 18))
+            CafeView()
+                .environment(\.inspector, Inspector(isActive: mode == .inspect, inspect: inspect))
+            if let next {
+                Section { NextStepButton(next: next) }
                     .listRowBackground(Color.clear)
-                    // Lines up with the rows below. Without it, the section's corners cut off the text.
                     .listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 0, trailing: 18))
-                CafeView()
-                    .environment(\.inspector, Inspector(isActive: mode == .inspect, inspect: inspect))
             }
-            .listSectionSpacing(.compact)
-            .onBench()
-            .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("Explore")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Picker("Mode", selection: $mode) {
-                        Text("Inspect").tag(Mode.inspect)
-                        Text("Use").tag(Mode.use)
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 200)
+        }
+        .listSectionSpacing(.compact)
+        .onBench()
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle("Take the café apart")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("Mode", selection: $mode) {
+                    Text("Inspect").tag(Mode.inspect)
+                    Text("Use").tag(Mode.use)
                 }
-                ToolbarItem(placement: .topBarTrailing) { SettingsButton() }
+                .pickerStyle(.segmented)
+                .frame(width: 200)
             }
-            .navigationDestination(for: ComponentID.self) { id in
-                LessonView(lesson: LessonLibrary.lesson(id))
+        }
+        // No next step here: Back returns to the café.
+        .navigationDestination(item: $openLesson) { StepView(.lesson($0)) }
+        .sheet(item: $inspectedPart, onDismiss: openPendingLesson) { part in
+            InspectorSheet(part: part) {
+                pendingLesson = part.component
+                inspectedPart = nil
             }
-            .sheet(item: $inspectedPart, onDismiss: openPendingLesson) { part in
-                InspectorSheet(part: part) {
-                    lessonToOpen = part.component
-                    inspectedPart = nil
-                }
-                .presentationDetents([.medium, .large])
-            }
+            .presentationDetents([.medium, .large])
         }
     }
 
@@ -57,6 +56,7 @@ struct ExploreView: View {
     /// which shows as a slab behind the bar's glass.
     private var hint: some View {
         let total = CafePart.allCases.count
+        let foundCount = progress.partsFound
         let text = switch mode {
         case .inspect where foundCount == total: "You've identified all \(total) components"
         case .inspect: "Tap any outlined part · \(foundCount) of \(total) found"
@@ -73,16 +73,14 @@ struct ExploreView: View {
     }
 
     private func inspect(_ part: CafePart) {
-        progress.markInspected(part.rawValue)
+        progress.markInspected(part)
         inspectedPart = part
     }
 
     /// Waits for the sheet to close, because pushing while it closes can be dropped.
     private func openPendingLesson() {
-        if let lessonToOpen {
-            path.append(lessonToOpen)
-        }
-        lessonToOpen = nil
+        openLesson = pendingLesson
+        pendingLesson = nil
     }
 }
 
@@ -120,5 +118,6 @@ private struct InspectorSheet: View {
 }
 
 #Preview {
-    ExploreView().environment(ProgressStore())
+    NavigationStack { CafeStepView(next: nil) }
+        .environment(ProgressStore())
 }

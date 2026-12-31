@@ -28,8 +28,8 @@ private enum LessonFilter: String, CaseIterable, Identifiable {
     }
 }
 
-/// The browsable list of every lesson.
-struct CatalogView: View {
+/// Everything in the app, to look up in any order.
+struct LibraryView: View {
     @Environment(ProgressStore.self) private var progress
     @State private var query = ""
     @State private var filter = LessonFilter.all
@@ -52,6 +52,41 @@ struct CatalogView: View {
         }
     }
 
+    private enum Guide { case chapters, lingo }
+
+    private static let pages = BasicsChapter.allCases.map(PathStep.chapter) + [.cafe]
+
+    private var isBrowsing: Bool {
+        filter == .all && query.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// Everything that isn't about one component.
+    private var guides: some View {
+        VStack(spacing: 0) {
+            NavigationLink(value: Guide.chapters) {
+                StepRow(title: "Chapters", summary: "How iOS and SwiftUI work, in \(BasicsChapter.allCases.count) short reads.") { guideSymbol("book") }
+            }
+            NavigationLink(value: PathStep.cafe) {
+                StepRow(title: "The café", summary: PathStep.cafe.summary) { guideSymbol("square.dashed") }
+            }
+            NavigationLink(value: Guide.lingo) {
+                StepRow(title: "iOS lingo", summary: "Common terms, in plain words.") { guideSymbol("text.magnifyingglass") }
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .card(padding: 0)
+    }
+
+    private func guideSymbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.headline)
+            // The space for it can't grow with the text.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .foregroundStyle(.tint)
+            .accessibilityHidden(true)
+    }
+
     private func isIncluded(_ lesson: Lesson) -> Bool {
         switch filter {
         case .all: true
@@ -63,12 +98,14 @@ struct CatalogView: View {
 
     var body: some View {
         let results = LessonLibrary.all.filter { isIncluded($0) && $0.matches(query) }
+        // The filters are about lessons, and without a search these have their own pages.
+        let searchesAll = filter == .all && !isBrowsing
+        let pages = searchesAll ? Self.pages.filter { $0.matches(query) } : []
+        let terms = searchesAll ? Glossary.groups(matching: query).flatMap(\.terms) : []
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 32) {
-                    if query.isEmpty && filter == .all {
-                        CatalogHeader()
-                    }
+                    if isBrowsing { guides }
                     ForEach(LessonCategory.allCases) { category in
                         let lessons = results.filter { $0.category == category }
                         if !lessons.isEmpty {
@@ -82,12 +119,18 @@ struct CatalogView: View {
                             }
                         }
                     }
+                    if !pages.isEmpty {
+                        LessonSection(title: "Chapters and the café") { StepList(steps: pages) }
+                    }
+                    if !terms.isEmpty {
+                        LessonSection(title: "iOS lingo") { TermList(terms: terms) }
+                    }
                 }
                 .page(maxWidth: 1000)
             }
             .background(.bench)
             .overlay {
-                if results.isEmpty {
+                if results.isEmpty && pages.isEmpty && terms.isEmpty {
                     if filter == .all {
                         ContentUnavailableView.search(text: query)
                     } else {
@@ -95,9 +138,15 @@ struct CatalogView: View {
                     }
                 }
             }
-            .navigationTitle(filter == .all ? "Components" : filter.rawValue)
-            .navigationDestination(for: ComponentID.self) { id in
-                LessonView(lesson: LessonLibrary.lesson(id))
+            .navigationTitle(filter == .all ? "Library" : filter.rawValue)
+            .navigationDestination(for: PathStep.self) { step in
+                StepView(step, next: \.nextInLibrary)
+            }
+            .navigationDestination(for: Guide.self) { guide in
+                switch guide {
+                case .chapters: ChapterListView()
+                case .lingo: GlossaryView()
+                }
             }
             .searchable(text: $query, prompt: "Try “switch” or “dropdown”")
             .toolbar {
@@ -121,50 +170,35 @@ struct CatalogView: View {
     }
 }
 
-/// Overall progress, and the lesson to open next.
-private struct CatalogHeader: View {
+/// Every chapter, in the order of the path.
+private struct ChapterListView: View {
+    var body: some View {
+        ScrollView {
+            StepList(steps: BasicsChapter.allCases.map(PathStep.chapter)).page()
+        }
+        .background(.bench)
+        .navigationTitle("Chapters")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct StepList: View {
     @Environment(ProgressStore.self) private var progress
+    let steps: [PathStep]
 
     var body: some View {
-        let mastered = LessonLibrary.all.map(progress.isMastered)
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("\(mastered.filter { $0 }.count) of \(mastered.count) mastered")
-                    .font(.subheadline)
-                DotMeter(done: mastered, next: LessonLibrary.all.firstIndex { $0.id == progress.suggestedLesson?.id })
-            }
-            if let lesson = progress.suggestedLesson {
-                NavigationLink(value: lesson.id) {
-                    suggestion(lesson)
+        VStack(spacing: 0) {
+            ForEach(steps) { step in
+                NavigationLink(value: step) {
+                    StepRow(title: step.title, summary: step.summary) {
+                        StepMarker(step: step, isFinished: progress.isFinished(step))
+                    }
                 }
                 .buttonStyle(.plain)
             }
         }
-    }
-
-    private func suggestion(_ lesson: Lesson) -> some View {
-        VStack(spacing: 0) {
-            Specimen(id: lesson.id, pigment: lesson.category.pigment)
-                .frame(height: 190)
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(progress.stepsDone(in: lesson) > 0 ? "Continue with" : "Start with")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Text(lesson.name)
-                        .font(.display(.title2))
-                }
-                Spacer()
-                Image(systemName: "arrow.right")
-                    .font(.title3.bold())
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
-            }
-            .padding(18)
-        }
-        .background(.surface)
-        .clipShape(.rect(cornerRadius: 24))
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, 16)
+        .card(padding: 0)
     }
 }
 
@@ -173,7 +207,7 @@ private struct LessonCard: View {
     let lesson: Lesson
 
     var body: some View {
-        NavigationLink(value: lesson.id) {
+        NavigationLink(value: PathStep.lesson(lesson.id)) {
             VStack(alignment: .leading, spacing: 0) {
                 Specimen(id: lesson.id, pigment: lesson.category.pigment)
                     .aspectRatio(4 / 3, contentMode: .fit)
@@ -234,6 +268,17 @@ private struct LessonCard: View {
     }
 }
 
+private struct TermList: View {
+    let terms: [GlossaryTerm]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(terms) { TermText(term: $0) }
+        }
+        .card()
+    }
+}
+
 #Preview {
-    CatalogView().environment(ProgressStore())
+    LibraryView().environment(ProgressStore())
 }

@@ -4,16 +4,16 @@
 ![Platform: iOS 17 or later](https://img.shields.io/badge/iOS-17%2B-2A49D0)
 ![Status: beta](https://img.shields.io/badge/status-beta-FF6A13)
 
-An iPhone and iPad app that teaches iOS components by letting you use them. Start with how iOS works, tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
+An iPhone and iPad app that teaches iOS components by letting you use them. Follow a path from how iOS works to apps with many screens: tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
 
 Built with SwiftUI, and named after `some View`, the type in the `var body: some View` line of every SwiftUI screen. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
 
 > [!NOTE]
 > SomeView is in beta, so lessons, screens and code can still change. It isn't on the App Store or TestFlight. For now, you build it yourself with Xcode.
 
-| Basics | Explore | Inspector | Components | Lesson | Practice |
+| Learn | The café | Inspector | Lesson | Practice | Library |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/images/basics.png" width="150" alt="The Basics chapters, with one switch turned on for each of the three finished"> | <img src="docs/images/explore.png" width="150" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="150" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/components.png" width="150" alt="The lessons as cards with a drawing of each component, and a suggested lesson at the top"> | <img src="docs/images/lesson.png" width="150" alt="The Button lesson showing a live button with a Reset button, its settings and its code"> | <img src="docs/images/practice.png" width="150" alt="The Practice screen with a topic to choose, one missed question to review and the last result"> |
+| <img src="docs/images/learn.png" width="150" alt="The Learn tab: the next step with a Continue button, and below it the stages of the path"> | <img src="docs/images/cafe.png" width="150" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="150" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/lesson.png" width="150" alt="The Button lesson showing a live button with a Reset button, its settings and its code"> | <img src="docs/images/practice.png" width="150" alt="The Practice screen with a topic to choose, one missed question to review and the last result"> | <img src="docs/images/library.png" width="150" alt="The Library: chapters, the café and iOS lingo at the top, then the lessons as cards with a drawing of each component"> |
 
 ## Contents
 
@@ -27,25 +27,29 @@ Built with SwiftUI, and named after `some View`, the type in the `var body: some
 
 ## What's in the app
 
-### Basics
+### Learn
 
-Nine short chapters on how iOS works, for people who can already program. Each has something to try, a key point to remember and a question.
+A path in four stages, for people who can already program but are new to iOS. The card at the top always offers the first step you haven't finished. Nothing is locked, so you can also open any step you like.
 
-| Part | Chapters |
-| --- | --- |
-| The big picture | Where your app lives; Swift, SwiftUI and other names; Screens are made of views; From a tap to pixels |
-| Into code | Describe, don't command; State drives the screen; How components talk; How views get their size; Shaping views with modifiers |
+| Stage | Read | Play with |
+| --- | --- | --- |
+| 1. How iOS works | Where your app lives; Swift, SwiftUI and other names; Screens are made of views; From a tap to pixels | The café, which you take apart |
+| 2. Describe a screen | Describe, don't command; How views get their size; Shaping views with modifiers | Text, Image & SF Symbols, Stacks, Button |
+| 3. Make it respond | State drives the screen; How components talk | Toggle, TextField, Picker, Stepper, Slider |
+| 4. Many screens | | List, NavigationStack, Sheet, Alerts & dialogs, TabView |
 
-There is also **iOS lingo**, a searchable list of common terms such as UIKit, HIG and TestFlight.
+The other six lessons are optional, under **Also useful**.
 
-### Explore
+The nine chapters are short. Each has something to try, a key point to remember and a question.
+
+### The café
 
 A small, working café order screen with two modes:
 
 - **Inspect** outlines 12 parts of the screen. Tap one to see which component it is, why it was chosen and the code behind it. From there you can open its full lesson.
 - **Use** turns the outlines off so the screen behaves normally. You can search, choose a drink and place a pretend order.
 
-### Components
+### Lessons
 
 There are 20 lessons in five groups:
 
@@ -65,11 +69,15 @@ Each lesson has:
 - the **key idea**, when to use the component and when to avoid it
 - a **question** to check you understood, which you can retry
 - **Apple's documentation**, which opens inside the app
-- a button to the **next lesson**
+- a button to the **next step**
 
-A lesson is mastered once its challenges are done and its question, or another one about it in Practice, is answered correctly. Search understands everyday names, so "dropdown" finds Menu and Picker.
+A lesson is mastered once its challenges are done and its question, or another one about it in Practice, is answered correctly.
 
-The top of the list suggests a lesson to start or continue. To keep a lesson handy, tap the bookmark on its page, or touch and hold it in the list. The filter button shows only saved, mastered or not yet mastered lessons. If a filter leaves nothing to show, a button takes you back to all lessons.
+### Library
+
+Everything in one place, to look up in any order: the lessons by group, the chapters, the café and **iOS lingo**, a list of common terms such as UIKit, HIG and TestFlight. One search covers it all and understands everyday names, so "dropdown" finds Menu and Picker.
+
+To keep a lesson handy, tap the bookmark on its page, or touch and hold it in the list. The filter button shows only saved, mastered or not yet mastered lessons. If a filter leaves nothing to show, a button takes you back to all lessons.
 
 ### Practice
 

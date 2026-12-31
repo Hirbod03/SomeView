@@ -46,7 +46,7 @@ struct Lesson: Identifiable {
         [question] + LessonLibrary.practiceQuestions(for: id)
     }
 
-    /// The lesson after this one, in the order the catalog lists them.
+    /// The lesson after this one, in the order the Library lists them.
     var next: Lesson? {
         let all = LessonLibrary.all
         guard let index = all.firstIndex(where: { $0.id == id }) else { return nil }
@@ -58,9 +58,16 @@ struct Lesson: Identifiable {
     }
 
     func matches(_ query: String) -> Bool {
+        Search.matches(query, in: [name, summary] + keywords)
+    }
+}
+
+enum Search {
+    /// Whether any of the texts contains the query. An empty query matches everything.
+    static func matches(_ query: String, in texts: [String]) -> Bool {
         let query = query.trimmingCharacters(in: .whitespaces).lowercased()
         guard !query.isEmpty else { return true }
-        return ([name, summary] + keywords).contains { $0.lowercased().contains(query) }
+        return texts.contains { $0.lowercased().contains(query) }
     }
 }
 

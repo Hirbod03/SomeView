@@ -44,20 +44,13 @@ struct ContentTests {
         #expect(lesson.docURL.host() == "developer.apple.com")
     }
 
-    @Test("Next lesson follows the order of the catalog, group by group")
+    @Test("Next lesson follows the order of the Library, group by group")
     func lessonOrder() {
         let catalog = LessonCategory.allCases.flatMap { category in
             LessonLibrary.all.filter { $0.category == category }
         }
         let visited = sequence(first: LessonLibrary.all[0], next: \.next).prefix(catalog.count + 1)
         #expect(visited.map(\.id) == catalog.map(\.id))
-    }
-
-    @Test("The two parts of Basics hold every chapter, in order")
-    func chapterOrder() {
-        #expect(BasicsChapter.bigPicture + BasicsChapter.intoCode == BasicsChapter.allCases)
-        let visited = sequence(first: BasicsChapter.allCases[0], next: \.next).prefix(BasicsChapter.allCases.count + 1)
-        #expect(Array(visited) == BasicsChapter.allCases)
     }
 
     private func expectAnswerable(_ question: some MultipleChoice, sourceLocation: SourceLocation = #_sourceLocation) {
@@ -79,6 +72,15 @@ struct SearchTests {
     @Test("Finds lessons by everyday names, however they're typed", arguments: ["dropdown", "DropDown", "  dropdown "])
     func everydayNames(query: String) {
         #expect(lessons(matching: query) == [.menu, .picker])
+    }
+
+    @Test("Finds chapters and the café by what they're about")
+    func steps() {
+        #expect(PathStep.chapter(.sharing).matches("binding"))
+        #expect(PathStep.chapter(.layout).matches("Spacer"))
+        #expect(PathStep.cafe.matches("cafe"))
+        #expect(PathStep.lesson(.menu).matches("dropdown"))
+        #expect(!PathStep.chapter(.system).matches("binding"))
     }
 
     @Test("An empty search shows every lesson", arguments: ["", "   "])
