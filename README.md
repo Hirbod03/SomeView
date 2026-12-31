@@ -65,13 +65,13 @@ Each lesson has:
 - **Apple's documentation**, which opens inside the app
 - a button to the **next lesson**
 
-A lesson is mastered once its challenges are done and its question is answered correctly. Search understands everyday names, so "dropdown" finds Menu and Picker.
+A lesson is mastered once its challenges are done and its question, or another one about it in Practice, is answered correctly. Search understands everyday names, so "dropdown" finds Menu and Picker.
 
 The top of the list suggests a lesson to start or continue. To keep a lesson handy, tap the bookmark on its page, or touch and hold it in the list. The filter button shows only saved, mastered or not yet mastered lessons. If a filter leaves nothing to show, a button takes you back to all lessons.
 
 ### Practice
 
-Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the lessons you missed. Correct answers count toward mastering a lesson.
+Practice has 80 questions: the one from each lesson, and three more per lesson that only come up here. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it.
 
 Questions you get wrong are kept for review until you answer them correctly.
 
@@ -120,13 +120,14 @@ With a free account, the app stops opening after 7 days. Run it from Xcode again
 TapLab/
 ├── TapLabApp.swift          App entry point; creates the shared ProgressStore
 ├── Models/
-│   ├── AppIcon.swift        The icons people can choose
-│   ├── BasicsChapter.swift  The 9 Basics chapters and their text
-│   ├── Glossary.swift       The terms on the iOS lingo page
-│   ├── Lesson.swift         ComponentID, LessonCategory, Lesson and Question
-│   ├── LessonLibrary.swift  The text of all 20 lessons
-│   ├── ProgressStore.swift  Progress, saved to UserDefaults
-│   └── QuizRound.swift      One round of practice questions
+│   ├── AppIcon.swift            The icons people can choose
+│   ├── BasicsChapter.swift      The 9 Basics chapters and their text
+│   ├── Glossary.swift           The terms on the iOS lingo page
+│   ├── Lesson.swift             ComponentID, LessonCategory, Lesson and Question
+│   ├── LessonLibrary.swift      The text of all 20 lessons
+│   ├── PracticeQuestions.swift  The 60 questions that only Practice asks
+│   ├── ProgressStore.swift      Progress, saved to UserDefaults
+│   └── QuizRound.swift          One round of practice questions
 ├── Views/                   Tabs, catalog, lesson page, practice, settings, app icon, question card, code block, web page
 ├── Design/
 │   ├── Theme.swift          Title font, cards, backgrounds and progress dots
@@ -173,7 +174,7 @@ To offer another icon, add a case to `AppIcon` that matches a `ComponentID`, the
 ## Add a component
 
 1. Add a case to `ComponentID` in `Models/Lesson.swift`.
-2. Write its lesson in `Models/LessonLibrary.swift`.
+2. Write its lesson in `Models/LessonLibrary.swift`, and more questions about it in `Models/PracticeQuestions.swift`.
 3. Build its demo with `DemoScaffold` and add it to `Demos/DemoView.swift`.
 4. Draw it in `Design/Specimen.swift`, with one point of contact.
 
@@ -186,6 +187,8 @@ The app was built with Xcode 27.3 and checked on simulators running iOS 27.3. Ve
 The new design and the icon picker were checked on an iPhone 17 in light mode, dark mode and an accessibility text size, and on an iPad (A16) in light mode. That covered every tab, a few lessons, a Basics chapter, the inspector, a round of Practice and changing the icon. It didn't cover all 20 lessons again.
 
 The latest conveniences were checked on both devices in light mode: reopening on the last tab, continuing a round after closing the app, Settings from every tab, wrapped code, reading Apple's documentation in the app, and the buttons that clear a filter.
+
+The 60 extra practice questions were checked without a simulator: the app builds, and a script confirmed that every question is complete and that progress saved by the previous version still loads. They haven't been seen on a device yet.
 
 Not checked yet: a physical iPhone or iPad (including the vibration after an answer), landscape, the dark and tinted Home Screen icons, and iOS 17, the oldest supported version. The repository has no automated tests.
 
