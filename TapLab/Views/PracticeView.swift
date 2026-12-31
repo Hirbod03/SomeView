@@ -137,6 +137,7 @@ struct PracticeView: View {
                     } label: {
                         Text(current.isLast ? "See results" : "Next question")
                             .frame(maxWidth: .infinity)
+                            .foregroundStyle(.surface)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)

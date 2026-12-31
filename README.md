@@ -9,7 +9,7 @@ Built with SwiftUI. There are no accounts, no analytics and no third-party packa
 
 | Basics | Explore | Inspector | Components | Lesson | Practice |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/images/basics.png" width="150" alt="The list of Basics chapters, with three finished"> | <img src="docs/images/explore.png" width="150" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="150" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/components.png" width="150" alt="The list of lessons, with a suggested lesson at the top and progress next to each one"> | <img src="docs/images/lesson.png" width="150" alt="The Button lesson showing a live button with a Reset button, its settings and its code"> | <img src="docs/images/practice.png" width="150" alt="The Practice screen with a topic to choose, one missed question to review and the last result"> |
+| <img src="docs/images/basics.png" width="150" alt="The Basics chapters, with one switch turned on for each of the three finished"> | <img src="docs/images/explore.png" width="150" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="150" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/components.png" width="150" alt="The lessons as cards with a drawing of each component, and a suggested lesson at the top"> | <img src="docs/images/lesson.png" width="150" alt="The Button lesson showing a live button with a Reset button, its settings and its code"> | <img src="docs/images/practice.png" width="150" alt="The Practice screen with a topic to choose, one missed question to review and the last result"> |
 
 ## Contents
 
@@ -80,6 +80,8 @@ Questions you get wrong are kept for review until you answer them correctly.
 Open Settings from the gear in Components. You can choose a light or dark appearance, pick an **app icon**, or start over with **Reset Progress**, which keeps your saved lessons.
 
 There are nine icons. Eight picture a component, and the ninth is the original one. The eight also have dark and tinted versions for the Home Screen.
+
+<img src="docs/images/app-icons.png" width="200" alt="The App icon page with nine icons to choose from">
 
 ## Requirements
 
@@ -177,9 +179,11 @@ The compiler reports an error until steps 2 to 4 are done. Call `complete(index)
 
 ## Testing status
 
-The app was built with Xcode 27.3 and checked on an iPhone 17 simulator running iOS 27.3. Version 0.1 was checked in full: the Basics chapters, all 20 demos and their challenges, Explore, Practice, search, and saving and resetting progress. Version 0.2 checks covered what changed: saved lessons, filters, lesson order, resetting demos, Practice and Settings. Most of those also ran on an iPad (A16) simulator.
+The app was built with Xcode 27.3 and checked on simulators running iOS 27.3. Version 0.1 was checked in full on an iPhone 17: the Basics chapters, all 20 demos and their challenges, Explore, Practice, search, and saving and resetting progress. Version 0.2 checks covered what changed: saved lessons, filters, lesson order, resetting demos, Practice and Settings.
 
-Only partly checked: dark mode and larger text sizes. Not checked yet: a physical iPhone or iPad, landscape, and iOS 17, the oldest supported version. The repository has no automated tests.
+The new design and the icon picker were checked on an iPhone 17 in light mode, dark mode and an accessibility text size, and on an iPad (A16) in light mode. That covered every tab, a few lessons, a Basics chapter, the inspector, a round of Practice and changing the icon. It didn't cover all 20 lessons again.
+
+Not checked yet: a physical iPhone or iPad, landscape, the dark and tinted Home Screen icons, and iOS 17, the oldest supported version. The repository has no automated tests.
 
 ## Troubleshooting
 

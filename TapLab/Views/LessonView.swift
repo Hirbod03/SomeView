@@ -65,6 +65,7 @@ private struct LessonPage: View {
                         Button { open(next) } label: {
                             Text("Next lesson")
                                 .frame(maxWidth: .infinity)
+                                .foregroundStyle(.surface)
                         }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
@@ -91,8 +92,9 @@ private struct LessonPage: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(lesson.name)
                     .font(.display(.title))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    // Shrinks a name like NavigationStack instead of breaking the word.
+                    .lineLimit(lesson.name.contains(" ") ? 2 : 1)
+                    .minimumScaleFactor(0.5)
                     .accessibilityAddTraits(.isHeader)
                 Text(lesson.summary)
                     .foregroundStyle(.secondary)

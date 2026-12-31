@@ -108,6 +108,7 @@ private struct InspectorSheet: View {
                 Button(action: openLesson) {
                     Text("Play with this component")
                         .frame(maxWidth: .infinity)
+                        .foregroundStyle(.surface)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)

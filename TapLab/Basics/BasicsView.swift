@@ -215,6 +215,7 @@ private struct ChapterView: View {
                     Button(action: onNext) {
                         Text(chapter.next == nil ? "Go to Explore" : "Next chapter")
                             .frame(maxWidth: .infinity)
+                            .foregroundStyle(.surface)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
