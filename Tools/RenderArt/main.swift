@@ -53,9 +53,9 @@ struct SpecimenSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Point of Contact").font(.system(size: 92, weight: .bold).width(.expanded))
+                Text("Point of Contact").font(.system(size: 92, weight: .bold, design: .serif))
                 Spacer()
-                Text("TapLab").font(.system(size: 30, weight: .medium).width(.expanded))
+                Text("TapLab").font(.system(size: 30, weight: .medium, design: .serif))
             }
             .padding(.bottom, 92)
             VStack(alignment: .leading, spacing: 58) {
@@ -78,7 +78,7 @@ struct SpecimenSheet: View {
             Specimen(id: lesson.id, pigment: lesson.category.pigment)
                 .frame(width: side, height: side)
             HStack(alignment: .firstTextBaseline) {
-                Text(lesson.name).font(.system(size: 25, weight: .semibold).width(.expanded))
+                Text(lesson.name).font(.system(size: 25, weight: .semibold, design: .serif))
                 Spacer()
                 Text(String(format: "%02d", index + 1)).font(.system(size: 22, design: .monospaced))
                     .opacity(0.6)
