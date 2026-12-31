@@ -32,31 +32,50 @@ struct DemoView: View {
     }
 }
 
+private struct ResetDemoKey: EnvironmentKey {
+    static let defaultValue: () -> Void = {}
+}
+
+extension EnvironmentValues {
+    /// Puts the current demo back to how it started. Finished challenges stay finished.
+    var resetDemo: () -> Void {
+        get { self[ResetDemoKey.self] }
+        set { self[ResetDemoKey.self] = newValue }
+    }
+}
+
 /// The shared frame around every demo: the live component, the value it
 /// controls, settings to change, and code that follows along.
 struct DemoScaffold<Stage: View, Settings: View>: View {
+    @Environment(\.resetDemo) private var resetDemo
     let state: String
     let code: String
     @ViewBuilder let stage: Stage
     @ViewBuilder let settings: Settings
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 18) {
             VStack(spacing: 0) {
                 stage
                     .frame(maxWidth: .infinity, minHeight: 130)
                     .padding(16)
                 Divider()
-                Text(state)
-                    .font(.footnote.monospaced())
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .accessibilityLabel("Current state: \(state)")
+                HStack {
+                    Text(state)
+                        .font(.footnote.monospaced())
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityLabel("Current state: \(state)")
+                    Button("Reset", systemImage: "arrow.counterclockwise", action: resetDemo)
+                        .font(.caption)
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Reset demo")
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: 14)
                     .strokeBorder(Color(.separator))
             }
 
@@ -66,6 +85,7 @@ struct DemoScaffold<Stage: View, Settings: View>: View {
 
             CodeBlock(code: code)
         }
+        .card(padding: 14)
     }
 }
 

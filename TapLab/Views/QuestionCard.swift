@@ -37,7 +37,7 @@ struct QuestionCard: View {
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity)
-                    .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+                    .background(.inset, in: .rect(cornerRadius: 12))
                     .overlay {
                         RoundedRectangle(cornerRadius: 12)
                             .strokeBorder(borderColor(for: choice), lineWidth: 2)
@@ -63,6 +63,9 @@ struct QuestionCard: View {
             }
         }
         .animation(.default, value: selection)
+        .sensoryFeedback(trigger: selection) { _, new in
+            new == nil ? nil : isCorrect ? .success : .error
+        }
     }
 
     /// When a retry is possible, don't give the right answer away.

@@ -19,10 +19,11 @@ struct ExploreView: View {
             ScrollView {
                 CafeView()
                     .environment(\.inspector, Inspector(isActive: mode == .inspect, inspect: inspect))
-                    .frame(maxWidth: 640)
-                    .padding(20)
-                    .frame(maxWidth: .infinity)
+                    .padding(4)
+                    .card()
+                    .page()
             }
+            .background(.bench)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) { hint }
             .navigationTitle("Explore")
@@ -36,6 +37,7 @@ struct ExploreView: View {
                     .pickerStyle(.segmented)
                     .frame(width: 200)
                 }
+                ToolbarItem(placement: .topBarTrailing) { SettingsButton() }
             }
             .navigationDestination(for: ComponentID.self) { id in
                 LessonView(lesson: LessonLibrary.lesson(id))
@@ -57,13 +59,18 @@ struct ExploreView: View {
         case .inspect: "Tap any outlined part · \(foundCount) of \(total) found"
         case .use: "The screen works now. Switch to Inspect to see how it's built."
         }
-        return Text(text)
-            .font(.footnote)
-            .multilineTextAlignment(.center)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity)
-            .background(.bar)
+        return VStack(spacing: 8) {
+            if mode == .inspect {
+                DotMeter(done: (0..<total).map { $0 < foundCount })
+            }
+            Text(text)
+                .font(.footnote)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
     }
 
     private func inspect(_ part: CafePart) {
@@ -89,12 +96,9 @@ private struct InspectorSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(spacing: 14) {
-                    Image(systemName: lesson.symbol)
-                        .font(.title)
-                        .foregroundStyle(lesson.category.color)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading) {
-                        Text(lesson.name).font(.title2.bold())
+                    SpecimenTile(lesson: lesson, size: 64)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(lesson.name).font(.display(.title2))
                         Text(lesson.summary).foregroundStyle(.secondary)
                     }
                 }
@@ -105,6 +109,7 @@ private struct InspectorSheet: View {
                 Button(action: openLesson) {
                     Text("Play with this component")
                         .frame(maxWidth: .infinity)
+                        .foregroundStyle(.surface)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)

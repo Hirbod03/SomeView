@@ -16,9 +16,11 @@ struct GlossaryView: View {
                     }
                     .padding(.vertical, 2)
                     .accessibilityElement(children: .combine)
+                    .listRowBackground(Color.surface)
                 }
             }
         }
+        .onBench()
         .overlay {
             if groups.isEmpty { ContentUnavailableView.search(text: query) }
         }

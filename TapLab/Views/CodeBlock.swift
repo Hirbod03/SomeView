@@ -3,7 +3,10 @@ import UIKit
 
 /// A SwiftUI snippet with a copy button.
 struct CodeBlock: View {
+    static let wrapKey = "wrapsCode"
+
     let code: String
+    @AppStorage(CodeBlock.wrapKey) private var wrapsCode = false
     @State private var didCopy = false
 
     var body: some View {
@@ -22,14 +25,27 @@ struct CodeBlock: View {
             }
             .padding([.horizontal, .top], 12)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                Text(code)
-                    .font(.footnote.monospaced())
-                    .fixedSize()
-                    .padding(12)
+            if wrapsCode {
+                text
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    text.fixedSize()
+                }
             }
         }
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+        .background(.inset, in: .rect(cornerRadius: 14))
         .onChange(of: code) { didCopy = false }
+        .task(id: didCopy) {
+            guard didCopy, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+            didCopy = false
+        }
+    }
+
+    private var text: some View {
+        Text(code)
+            .font(.footnote.monospaced())
+            .padding(12)
     }
 }
