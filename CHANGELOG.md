@@ -2,25 +2,33 @@
 
 The main changes in each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 0.3 - 2026-12-31
+
+The app is now called Some View. It used to be TapLab. Installed copies keep their progress.
 
 ### Added
 
-- 60 more practice questions, three for each lesson ([#4](https://github.com/Hirbod03/TapLab/pull/4))
+- Five color schemes to choose from in Settings: Iris, Fern, Carbon, Berry and Enamel ([#8](https://github.com/Hirbod03/SomeView/pull/8))
+- App icons in every color scheme, 41 in all, and a button that matches the icon to the scheme ([#8](https://github.com/Hirbod03/SomeView/pull/8))
+- 60 more practice questions, three for each lesson ([#4](https://github.com/Hirbod03/SomeView/pull/4))
 - A license, a contributing guide and issue forms
 
 ### Changed
 
-- Titles use New York, the system's serif font ([#5](https://github.com/Hirbod03/TapLab/pull/5))
+- Iris is the new default color scheme, so the app looks different after updating. The original look is now called Enamel
+- The default app icon is now in the Iris colors. If you chose another icon in 0.2, you may need to choose it again
+- Titles use New York, the system's serif font ([#5](https://github.com/Hirbod03/SomeView/pull/5))
 - Signing settings are read from `Config/`, so a personal team ID stays out of the project
 
 ### Fixed
 
-- The hint in Explore no longer sits behind the tab bar ([#4](https://github.com/Hirbod03/TapLab/pull/4))
+- Labels on filled buttons are easy to read in dark mode ([#8](https://github.com/Hirbod03/SomeView/pull/8))
+- The drink tiles in Explore and the plain style in the List demo match the cards around them in dark mode ([#8](https://github.com/Hirbod03/SomeView/pull/8))
+- The hint in Explore no longer sits behind the tab bar ([#4](https://github.com/Hirbod03/SomeView/pull/4))
 
 ## 0.2 - 2026-12-30
 
-See [#2](https://github.com/Hirbod03/TapLab/pull/2) for the full list.
+See [#2](https://github.com/Hirbod03/SomeView/pull/2) for the full list.
 
 ### Added
 
