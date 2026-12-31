@@ -71,7 +71,7 @@ extension LessonLibrary {
                     prompt: "You want a swipe from the left edge to open a side menu. What might go wrong?",
                     answer: "It competes with swiping to go back",
                     distractors: ["Edge swipes only work on iPad", "It stops buttons from working", "SwiftUI can't detect a swipe"],
-                    explanation: "iOS already uses that swipe for Back. Choose a gesture the system doesn't need, or show a button.")
+                    explanation: "iOS already uses that swipe for Back. Since iOS 26 it works across the whole screen, not only from the edge. Choose a gesture the system doesn't need, or show a button.")
             ]
 
         // MARK: Input
@@ -81,9 +81,9 @@ extension LessonLibrary {
                 Question(
                     lesson: id, number: 1,
                     prompt: "Which of these is a job for a toggle?",
-                    answer: "Allow notifications",
+                    answer: "Show captions",
                     distractors: ["Send feedback", "Choose a language", "Set the number of guests"],
-                    explanation: "Notifications are either allowed or not. Sending is a button, a language is a picker and a number of guests is a stepper."),
+                    explanation: "Captions are either on or off. Sending is a button, a language is a picker and a number of guests is a stepper."),
                 Question(
                     lesson: id, number: 2,
                     prompt: "Someone flips a toggle on a settings screen. When should the change apply?",
@@ -111,7 +111,7 @@ extension LessonLibrary {
                     prompt: "A slider should only stop at 0, 10, 20 and so on. What do you give it?",
                     answer: "A step of 10",
                     distractors: ["A width of 10", "Ten labels", "A range from 0 to 10"],
-                    explanation: "The step makes it snap, as in Slider(value: $volume, in: 0...100, step: 10)."),
+                    explanation: "The step makes it snap, as in Slider(value: $brightness, in: 0...100, step: 10)."),
                 Question(
                     lesson: id, number: 3,
                     prompt: "You add a slider for text size. What helps people most while they drag?",
@@ -126,8 +126,8 @@ extension LessonLibrary {
                     lesson: id, number: 1,
                     prompt: "Which value suits a stepper best?",
                     answer: "Seats at a restaurant",
-                    distractors: ["The price of a house", "A phone number", "The volume of a song"],
-                    explanation: "A table is for a small, exact number of people. Prices and phone numbers are quicker to type, and volume suits a slider."),
+                    distractors: ["The price of a house", "A phone number", "The brightness of a photo"],
+                    explanation: "A table is for a small, exact number of people. Prices and phone numbers are quicker to type, and brightness suits a slider."),
                 Question(
                     lesson: id, number: 2,
                     prompt: "An order form starts at 1, but most customers want about 250. Why is a stepper a poor fit?",
@@ -167,11 +167,12 @@ extension LessonLibrary {
         case .datePicker:
             return [
                 Question(
-                    lesson: id, number: 1,
-                    prompt: "A form asks for a date of birth. What gets people there fastest?",
-                    answer: "A DatePicker with wheels",
-                    distractors: ["A DatePicker with a calendar", "A stepper that counts back in days", "A slider from 1900 to today"],
-                    explanation: "The year has its own wheel, so going back decades is quick. A calendar works best for dates near today."),
+                    // Number 1 said that wheels reach a birth date fastest, which Apple contradicts.
+                    lesson: id, number: 4,
+                    prompt: "A form has several fields, and one of them is a date. Which DatePicker style takes the least room?",
+                    answer: "Compact",
+                    distractors: ["Graphical", "Wheel", "They all take the same room"],
+                    explanation: "It shows the date in a small button and opens a calendar when someone taps it. The other two are always open."),
                 Question(
                     lesson: id, number: 2,
                     prompt: "People set a daily reminder, so only the time matters. What should you use?",
@@ -353,11 +354,12 @@ extension LessonLibrary {
                     distractors: ["A longer swipe", "A red background on every row", "A sound when the list opens"],
                     explanation: "Swiping is a hidden gesture. An Edit button gives people a visible way to do the same thing."),
                 Question(
-                    lesson: id, number: 2,
+                    // Number 2 asked the same, but its answer was a List.
+                    lesson: id, number: 4,
                     prompt: "You're building a screen with a dozen settings. What is the simplest way to start?",
-                    answer: "A List",
+                    answer: "A Form",
                     distractors: ["A ZStack", "A LazyVGrid", "A TabView"],
-                    explanation: "List gives you scrolling, separators and the look people know from iOS. You only supply the rows."),
+                    explanation: "Form is made for groups of controls, and styles them the way people expect. On an iPhone it looks like a grouped List."),
                 Question(
                     lesson: id, number: 3,
                     prompt: "Someone deletes a row, but it's back when they reopen the app. What is missing?",

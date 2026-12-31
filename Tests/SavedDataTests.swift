@@ -52,6 +52,31 @@ struct SavedDataTests {
         #expect(progress.suggestedLesson?.id == LessonLibrary.all.first?.id)
     }
 
+    @Test("Keeps your place and score when a question before it is gone")
+    func removedEarlierQuestion() {
+        let progress = Phone(savedProgress: """
+        {"round": {"ids": ["datePicker.1", "button", "menu", "toggle"], "index": 2, "score": 1,
+                   "missed": ["button"], "hasAnswered": false}}
+        """).launch()
+
+        #expect(progress.round?.questions.map(\.id) == ["button", "menu", "toggle"])
+        #expect(progress.round?.current?.id == "menu")
+        #expect(progress.round?.score == 0)
+        #expect(progress.round?.missedQuestions.map(\.id) == ["button"])
+    }
+
+    @Test("Moves on when the current question is gone", arguments: [true, false])
+    func removedCurrentQuestion(hasAnswered: Bool) {
+        let progress = Phone(savedProgress: """
+        {"round": {"ids": ["button", "list.2", "menu"], "index": 1, "score": \(hasAnswered ? 2 : 1),
+                   "missed": [], "hasAnswered": \(hasAnswered)}}
+        """).launch()
+
+        #expect(progress.round?.current?.id == "menu")
+        #expect(progress.round?.hasAnswered == false)
+        #expect(progress.round?.score == 1)
+    }
+
     @Test("Starts over when the data is damaged, and can save again")
     func damagedData() {
         let phone = Phone(savedProgress: "{\"challenges\": [")

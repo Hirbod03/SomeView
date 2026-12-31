@@ -37,7 +37,7 @@ struct NavigationDemo: View {
                 VStack(spacing: 12) {
                     Text(verbatim: "path = \(path)")
                         .font(.footnote.monospaced())
-                    Text("Tap Back, or swipe right from the left edge.")
+                    Text("Tap Back, or swipe right.")
                         .foregroundStyle(.secondary)
                 }
                 .multilineTextAlignment(.center)
@@ -88,6 +88,10 @@ struct TabsDemo: View {
                 .foregroundStyle(.surface)
         } settings: {
             Toggle("Show a badge on Inbox", isOn: $showsBadge)
+            Text("Tab needs iOS 18. For iOS 17, give each view .tabItem and .tag instead.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .onChange(of: selection) {
             visited.insert(selection)
@@ -96,6 +100,7 @@ struct TabsDemo: View {
         .sheet(isPresented: $isPresented) { demo }
     }
 
+    /// Uses .tabItem, because the app runs on iOS 17. The code shows Tab, which replaces it.
     private var demo: some View {
         TabView(selection: $selection) {
             page("Home", symbol: "house", note: "Each tab is a place in the app.")
@@ -122,15 +127,18 @@ struct TabsDemo: View {
     private var code: String {
         """
         TabView(selection: $selection) {
-            HomeView()
-                .tabItem { Label("Home", systemImage: "house") }
-                .tag(Section.home)
-            InboxView()
-                .tabItem { Label("Inbox", systemImage: "tray") }\(showsBadge ? "\n        .badge(3)" : "")
-                .tag(Section.inbox)
-            ProfileView()
-                .tabItem { Label("Profile", systemImage: "person") }
-                .tag(Section.profile)
+            Tab("Home", systemImage: "house",
+                value: Section.home) {
+                HomeView()
+            }
+            Tab("Inbox", systemImage: "tray",
+                value: Section.inbox) {
+                InboxView()
+            }\(showsBadge ? "\n    .badge(3)" : "")
+            Tab("Profile", systemImage: "person",
+                value: Section.profile) {
+                ProfileView()
+            }
         }
         """
     }
@@ -169,22 +177,33 @@ struct SheetDemo: View {
         .sheet(isPresented: $isPresented) {
             if !closedWithButton { complete(0) }
         } content: {
-            VStack(spacing: 16) {
-                Text("This is a sheet").font(.title2.bold())
-                Text(height == .both
-                     ? "Drag the handle to resize it, or swipe down to close."
-                     : "Swipe down to close.")
-                    .foregroundStyle(.secondary)
-                Button("Done") {
-                    closedWithButton = true
-                    isPresented = false
+            NavigationStack {
+                VStack(spacing: 16) {
+                    Text("This is a sheet").font(.title2.bold())
+                    Text(height == .both
+                         ? "Drag the handle to resize it, or swipe down to close."
+                         : "Swipe down to close.")
+                        .foregroundStyle(.secondary)
+                }
+                .multilineTextAlignment(.center)
+                .padding()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel", action: close)
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done", action: close)
+                    }
                 }
             }
-            .multilineTextAlignment(.center)
-            .padding()
             .presentationDetents(detents)
             .presentationDragIndicator(.visible)
         }
+    }
+
+    private func close() {
+        closedWithButton = true
+        isPresented = false
     }
 
     private var code: String {
@@ -198,8 +217,21 @@ struct SheetDemo: View {
 
         Button("Show the sheet") { isPresented = true }
             .sheet(isPresented: $isPresented) {
-                DetailView()
-                    .presentationDetents([\(detentsCode)])
+                NavigationStack {
+                    DetailView()
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Cancel") { isPresented = false }
+                            }
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") {
+                                    save()
+                                    isPresented = false
+                                }
+                            }
+                        }
+                }
+                .presentationDetents([\(detentsCode)])
             }
         """
     }

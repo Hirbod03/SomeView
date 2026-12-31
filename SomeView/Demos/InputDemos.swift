@@ -215,6 +215,8 @@ struct TextFieldDemo: View {
         }
     }
 
+    private var label: String { isSecure ? "Password" : "Nickname" }
+
     private var state: String {
         let shown = isSecure ? String(repeating: "•", count: text.count) : text
         return "text = \"\(shown)\"" + (submitted.isEmpty ? "" : "  (submitted)")
@@ -223,15 +225,17 @@ struct TextFieldDemo: View {
     var body: some View {
         DemoScaffold(state: state, code: code) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(isSecure ? "Password" : "Nickname")
+                Text(label)
                     .font(.subheadline)
                 Group {
                     if isSecure {
-                        SecureField("Required", text: $text)
+                        SecureField(label, text: $text, prompt: Text("Required"))
                     } else {
-                        TextField("Required", text: $text)
+                        TextField(label, text: $text, prompt: Text("Required"))
                     }
                 }
+                // Without this, VoiceOver only gets the prompt.
+                .accessibilityLabel(label)
                 .textFieldStyle(.roundedBorder)
                 .keyboardType(keyboardType)
                 .autocorrectionDisabled()
@@ -252,6 +256,10 @@ struct TextFieldDemo: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             Toggle("Secure", isOn: $isSecure)
+            Text("iOS 27 has a newer style for this border, called .bordered. The one here works on older versions too.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
             if isFocused {
                 Button("Hide keyboard") { isFocused = false }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -274,8 +282,10 @@ struct TextFieldDemo: View {
         return """
         @State private var text = ""
 
-        Text("\(isSecure ? "Password" : "Nickname")")
-        \(isSecure ? "SecureField" : "TextField")("Required", text: $text)
+        Text("\(label)")
+        \(isSecure ? "SecureField" : "TextField")("\(label)", text: $text,
+                  prompt: Text("Required"))
+            .accessibilityLabel("\(label)")
             .textFieldStyle(.roundedBorder)\(keyboardLine)
             .onSubmit { save(text) }
         """

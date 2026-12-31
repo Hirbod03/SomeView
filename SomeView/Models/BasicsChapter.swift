@@ -70,7 +70,7 @@ extension BasicsChapter {
                         "If you know the web, it's a bit like JavaScript and React."],
                 tryThis: "Switch between the two to see which parts of this code come from where.",
                 details: ["UIKit is the older way to build interfaces, and many apps mix it with SwiftUI. You'll also see Objective-C, the language that came before Swift.",
-                          "Xcode is the Mac app you write all of this in. It includes the Simulator, a pretend iPhone for trying your app.",
+                          "Xcode is the Mac app you write all of this in. It includes the Simulator, a pretend iPhone for trying your app. Since Xcode 27, that opens in a window called Device Hub.",
                           "Finished apps are signed, to prove who made them. People can test them through TestFlight and download them from the App Store.",
                           "You don't need to memorize these. They're all explained under iOS lingo on the Basics page."],
                 takeaway: "Swift is the language. SwiftUI is the toolkit for screens. Xcode is where you use both.",
@@ -147,7 +147,7 @@ extension BasicsChapter {
                 intro: ["State is data that can change while the app runs: a count, some typed text, whether a switch is on.",
                         "Mark a property with @State and SwiftUI stores it and watches it. When it changes, SwiftUI runs body again and updates what's different."],
                 tryThis: "Tap the button and watch body run again.",
-                details: ["Running body again is cheap. It makes a new description, and SwiftUI compares it with the last one. Only real differences reach the screen.",
+                details: ["Each run makes a new description, and SwiftUI compares it with the last one. Only real differences reach the screen. But body can run often, so keep it quick and do slow work elsewhere.",
                           "An ordinary property wouldn't work here. Swift won't let body change it, because a view is only a description and gets thrown away."],
                 code: """
                 struct Counter: View {
@@ -171,27 +171,30 @@ extension BasicsChapter {
             BasicsContent(
                 title: "How components talk",
                 summary: "Passing data down, and changes back up.",
-                intro: ["Two components often need the same value. A slider sets the volume, and a label shows it.",
+                intro: ["Two components often need the same value. A slider sets a photo's brightness, and a label shows it.",
                         "Don't keep two copies, because they'd drift apart. Let the parent own the value and share it with its children."],
                 tryThis: "Drag the slider. The label is a different component, but it follows.",
                 details: ["Pass a plain value when the child only needs to read it. The child gets the latest one each time it changes.",
-                          "Pass a binding when the child also needs to change it. A binding is a two-way connection to the parent's value, and you make one with a dollar sign: $volume.",
+                          "Pass a binding when the child also needs to change it. A binding is a two-way connection to the parent's value, and you make one with a dollar sign: $brightness.",
                           "For a value that many views need, the environment hands it down the whole tree, so you don't pass it through every level."],
                 code: """
-                struct Player: View {
-                    @State private var volume = 40.0  // owns it
+                struct PhotoEditor: View {
+                    // Owns the value
+                    @State private var brightness = 40.0
 
                     var body: some View {
-                        VolumeLabel(volume: volume)     // reads
-                        VolumeSlider(volume: $volume)   // reads, writes
+                        // Reads it
+                        BrightnessLabel(brightness: brightness)
+                        // Reads and changes it
+                        BrightnessSlider(brightness: $brightness)
                     }
                 }
 
-                struct VolumeSlider: View {
-                    @Binding var volume: Double
+                struct BrightnessSlider: View {
+                    @Binding var brightness: Double
 
                     var body: some View {
-                        Slider(value: $volume, in: 0...100)
+                        Slider(value: $brightness, in: 0...100)
                     }
                 }
                 """,
@@ -213,11 +216,11 @@ extension BasicsChapter {
                           "So when a layout looks wrong, ask what space the view was offered and what size it chose."],
                 code: """
                 HStack {
-                    Text("Volume")    // as wide as its words
-                    Spacer()          // takes what's left over
+                    Text("Brightness")  // as wide as its words
+                    Spacer()            // takes what's left over
                     Text("40%")
                 }
-                .padding()            // a gap around the row
+                .padding()              // a gap around the row
                 """,
                 takeaway: "The parent offers, the child chooses, the parent places.",
                 check: .init(

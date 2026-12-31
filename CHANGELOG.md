@@ -2,6 +2,27 @@
 
 The main changes in each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.3.1 - Unreleased
+
+Corrections to the lessons, after checking them against Apple's documentation ([#11](https://github.com/Hirbod03/SomeView/pull/11)).
+
+### Changed
+
+- The TabView lesson shows `Tab`, which replaces `.tabItem` from iOS 18
+- The Sheet lesson has a Cancel button next to Done, and its code shows how to close the sheet
+- The TextField lesson gives the field a real label, which VoiceOver can read
+- The Button, Slider, List and Sheet lessons each have one more thing to watch out for
+
+### Fixed
+
+- A practice question said that wheels are the fastest way to choose a birth date. Another question about DatePicker replaces it
+- A practice question about a settings screen has `Form` as its answer, instead of a List
+- The Text lesson no longer says that a headline looks the same as plain text of size 17
+- Sliders are no longer shown setting the volume, because iOS has its own control for that
+- The Basics chapter about state says to keep `body` quick, instead of calling it cheap to run
+- Swiping back works across the whole screen since iOS 26, and the Simulator opens in Device Hub since Xcode 27
+- Updating in the middle of a practice round keeps your place and score, even if one of its questions is gone
+
 ## 0.3 - 2026-12-31
 
 The app is now called SomeView. It used to be TapLab. Installed copies keep their progress.

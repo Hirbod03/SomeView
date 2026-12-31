@@ -165,6 +165,7 @@ final class ProgressStore {
     /// Picks up a round that was open when the app closed. An answered question
     /// is done with, and results are only shown once.
     private func resumeRound() {
+        snapshot.round?.dropRemovedQuestions()
         guard let round = snapshot.round else { return }
         if round.current == nil {
             endRound()
