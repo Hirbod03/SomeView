@@ -4,7 +4,7 @@ The main changes in each version. The format follows [Keep a Changelog](https://
 
 ## 0.3 - 2026-12-31
 
-The app is now called Some View. It used to be TapLab. Installed copies keep their progress.
+The app is now called SomeView. It used to be TapLab. Installed copies keep their progress.
 
 ### Added
 

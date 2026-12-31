@@ -1,6 +1,6 @@
 # Point of Contact
 
-The design guide for Some View's drawings, colors and type.
+The design guide for SomeView's drawings, colors and type.
 
 ![All 20 component drawings on one sheet, in five colors](specimens.png)
 
