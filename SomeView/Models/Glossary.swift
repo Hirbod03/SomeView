@@ -31,7 +31,7 @@ enum Glossary {
         ]),
         GlossaryGroup(title: "Tools", terms: [
             .init("Xcode", "Apple's Mac app for writing, running and debugging apps."),
-            .init("Simulator", "A pretend iPhone or iPad on your Mac, for trying your app without a device."),
+            .init("Simulator", "A pretend iPhone or iPad on your Mac, for trying your app without a device. Since Xcode 27, it opens in a window called Device Hub."),
             .init("Preview", "A live picture of a view inside Xcode, next to its code."),
             .init("Swift package", "Shared code that you can add to a project. Swift Package Manager downloads it and keeps track of versions."),
             .init("Instruments", "A tool that comes with Xcode. It finds slow code and memory problems.")

@@ -371,11 +371,11 @@ private struct StateFigure: View {
 }
 
 private struct SharingFigure: View {
-    @State private var volume = 40.0
+    @State private var brightness = 40.0
 
     var body: some View {
         VStack(spacing: 10) {
-            box("Player (parent)", role: "owns volume = \(Int(volume))", color: .accentColor) { EmptyView() }
+            box("PhotoEditor (parent)", role: "owns brightness = \(Int(brightness))", color: .accentColor) { EmptyView() }
             HStack(spacing: 4) {
                 Image(systemName: "arrow.down")
                 Text("value").padding(.trailing, 28)
@@ -384,12 +384,12 @@ private struct SharingFigure: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
-            box("VolumeLabel (child)", role: "reads the value", color: .pink) {
-                Label("\(Int(volume))%", systemImage: volume < 1 ? "speaker.slash.fill" : "speaker.wave.2.fill")
+            box("BrightnessLabel (child)", role: "reads the value", color: .pink) {
+                Label("\(Int(brightness))%", systemImage: brightness < 50 ? "sun.min.fill" : "sun.max.fill")
                     .font(.title3.bold().monospacedDigit())
             }
-            box("VolumeSlider (child)", role: "reads and writes, through a binding", color: .orange) {
-                Slider(value: $volume, in: 0...100) { Text("Volume") }
+            box("BrightnessSlider (child)", role: "reads and writes, through a binding", color: .orange) {
+                Slider(value: $brightness, in: 0...100) { Text("Brightness") }
             }
         }
     }

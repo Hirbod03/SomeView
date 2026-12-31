@@ -21,7 +21,8 @@ enum LessonLibrary {
                 useWhen: ["Something should happen right now: save, send, add, delete.",
                           "One prominent button marks the main action on a screen."],
                 avoidWhen: ["You're switching a setting on or off. A toggle shows the current state.",
-                            "Several buttons on the screen are all prominent. Then none of them stands out."],
+                            "Several buttons on the screen are all prominent. Then none of them stands out.",
+                            "The area people can tap is smaller than 44 × 44 points. It's easy to miss."],
                 challenges: ["Tap the live button 3 times",
                              "Change its style to Prominent",
                              "Disable it and notice how it looks"],
@@ -102,10 +103,11 @@ enum LessonLibrary {
                 summary: "Picks a value from a range by dragging.",
                 keywords: ["range", "volume", "brightness", "drag"],
                 keyIdea: "Sliders are for “about this much”. They're quick and give live feedback, but they're hard to set to an exact number.",
-                useWhen: ["The feel matters more than the figure: volume, brightness, zoom.",
+                useWhen: ["The feel matters more than the figure: brightness, zoom, text size.",
                           "People can see or hear the result as they drag."],
                 avoidWhen: ["An exact value matters, such as a quantity or a price.",
-                            "The range is so wide that a tiny movement jumps many values."],
+                            "The range is so wide that a tiny movement jumps many values.",
+                            "You're setting the audio volume. iOS has its own volume view for that."],
                 challenges: ["Drag the slider all the way to 100",
                              "Turn on Snap to steps and land on exactly 50"],
                 question: Question(
@@ -164,7 +166,7 @@ enum LessonLibrary {
                 keyIdea: "It handles calendars, time zones and regional formats for you. That's why typing dates into a text field is rarely a good idea.",
                 useWhen: ["People schedule something, especially near today.",
                           "You can limit the range, such as no dates in the past."],
-                avoidWhen: ["You use the calendar style for a date far away, such as a birthday. Wheels get to a distant year faster.",
+                avoidWhen: ["Space is tight and you show the wheels or the full calendar. The compact style stays small until someone taps it.",
                             "An approximate answer is enough, such as “this week”."],
                 challenges: ["Pick a different day",
                              "Switch to the Graphical style"],
@@ -235,7 +237,7 @@ enum LessonLibrary {
                     prompt: "Why use .font(.headline) rather than .font(.system(size: 17))?",
                     answer: "It scales with the reader's text size setting",
                     distractors: ["It loads faster", "It's the only way to get bold text", "It works without a Text view"],
-                    explanation: "The two look alike at the default setting. Only the text style adapts when someone chooses larger text."),
+                    explanation: "Both are 17 points at the default setting, and headline is also semibold. Only the text style adapts when someone chooses larger text."),
                 docPath: "text")
 
         case .symbol:
@@ -323,13 +325,14 @@ enum LessonLibrary {
         case .list:
             return Lesson(
                 id: id, name: "List", category: .layout,
-                summary: "Shows scrolling rows, with swipe actions built in.",
+                summary: "Shows scrolling rows, and makes swipe actions easy to add.",
                 keywords: ["table", "rows", "swipe", "delete", "feed", "settings"],
-                keyIdea: "List gives you scrolling, separators, swipe to delete and good performance with long data. Settings, Mail and Reminders all use this pattern.",
+                keyIdea: "List gives you scrolling, separators and good performance with long data. Swipe to delete takes one more modifier, onDelete. Settings, Mail and Reminders all use this pattern.",
                 useWhen: ["People scan or manage many similar items.",
                           "You want standard row behaviour without building it."],
                 avoidWhen: ["Pictures matter more than words. Try a grid.",
-                            "Swiping is the only way to do something. It's a hidden gesture."],
+                            "Swiping is the only way to do something. It's a hidden gesture.",
+                            "The rows are controls, as on a settings screen. Form groups and styles those for you."],
                 challenges: ["Swipe a row left and delete it",
                              "Add a row"],
                 question: Question(
@@ -390,7 +393,8 @@ enum LessonLibrary {
                 useWhen: ["The task is self-contained: write a post, choose a filter.",
                           "Half height lets people still see what's behind it."],
                 avoidWhen: ["You'd open a sheet from a sheet from a sheet. People lose track.",
-                            "A stray swipe would throw away typed text. Confirm first."],
+                            "A stray swipe would throw away typed text. Confirm first.",
+                            "It has a Done button but no Cancel. People need a way out that doesn't save anything."],
                 challenges: ["Open the sheet, then swipe it down to close",
                              "Choose Half height and open it"],
                 question: Question(

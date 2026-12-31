@@ -29,6 +29,12 @@ struct ContentTests {
         }
     }
 
+    /// People may have these saved from an older version, with a different answer.
+    @Test("Retired question numbers aren't used again", arguments: ["datePicker.1", "list.2"])
+    func retiredQuestions(id: String) {
+        #expect(LessonLibrary.question(id) == nil)
+    }
+
     @Test("Every lesson is complete", arguments: LessonLibrary.all)
     func lessons(lesson: Lesson) {
         #expect(!lesson.challenges.isEmpty)
