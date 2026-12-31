@@ -1,11 +1,11 @@
-# TapLab (beta)
+# Some View (beta)
 
 > [!WARNING]
-> **TapLab is a work in progress.** This is an early beta (version 0.2). Lessons, screens and code can change at any time, and some things may be unfinished or broken. It isn't on the App Store or TestFlight, so for now you build it yourself with Xcode. See [Testing status](#testing-status) for what has and hasn't been checked.
+> **Some View is a work in progress.** This is an early beta (version 0.2). Lessons, screens and code can change at any time, and some things may be unfinished or broken. It isn't on the App Store or TestFlight, so for now you build it yourself with Xcode. See [Testing status](#testing-status) for what has and hasn't been checked.
 
 An iPhone and iPad app that teaches iOS components by letting you use them. Start with how iOS works, tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
 
-Built with SwiftUI. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
+Built with SwiftUI, and named after `some View`, the type in the `var body: some View` line of every SwiftUI screen. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
 
 | Basics | Explore | Inspector | Components | Lesson | Practice |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -20,6 +20,7 @@ Built with SwiftUI. There are no accounts, no analytics and no third-party packa
 - [How the code is organized](#how-the-code-is-organized)
 - [Design](#design)
 - [Add a component](#add-a-component)
+- [Add a color scheme](#add-a-color-scheme)
 - [Testing status](#testing-status)
 - [Troubleshooting](#troubleshooting)
 
@@ -79,11 +80,23 @@ If you close the app in the middle of a round, you continue where you stopped. *
 
 ### Settings
 
-Open Settings from the gear on any tab. You can choose a light or dark appearance, pick an **app icon**, wrap long lines of code, or start over with **Reset Progress**, which keeps your saved lessons.
+Open Settings from the gear on any tab. You can choose a light or dark appearance, a **color scheme** and an **app icon**, wrap long lines of code, or start over with **Reset Progress**, which keeps your saved lessons.
 
-There are nine icons. Eight picture a component, and the ninth is the original one. The eight also have dark and tinted versions for the Home Screen.
+There are five color schemes. Choosing one changes the whole app at once, and each works in light and dark mode. Standard controls keep their standard look, so switches stay green.
 
-<img src="docs/images/app-icons.png" width="200" alt="The App icon page with nine icons to choose from">
+| Scheme | Main color | Dot |
+| --- | --- | --- |
+| Iris (default) | Violet | Coral |
+| Fern | Green | Pink |
+| Carbon | Gray | Orange, the only bright color |
+| Berry | Wine red | Orange |
+| Enamel | Teal, the app's original look | Orange |
+
+There are nine icons. Eight picture a component in the colors of the scheme you're using, and the ninth is the original one. That makes 41 across all schemes. The eight also have dark and tinted versions for the Home Screen.
+
+Choosing a scheme doesn't change the icon on your Home Screen. A button on the **Color scheme** page matches the icon to the scheme.
+
+<img src="docs/images/color-schemes.png" width="200" alt="The Color scheme page with five schemes to choose from"> <img src="docs/images/app-icons.png" width="200" alt="The App icon page with nine icons to choose from">
 
 ## Requirements
 
@@ -92,21 +105,21 @@ There are nine icons. Eight picture a component, and the ninth is the original o
 
 ## Run it in the simulator
 
-1. Clone this repository and open `TapLab.xcodeproj`.
+1. Clone this repository and open `SomeView.xcodeproj`.
 2. Choose an iPhone or iPad simulator.
 3. Press Run (⌘R).
 
 Or build from the command line, using the name of a simulator you have installed:
 
 ```sh
-xcodebuild -project TapLab.xcodeproj -scheme TapLab \
+xcodebuild -project SomeView.xcodeproj -scheme SomeView \
   -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 ## Run it on your iPhone
 
 1. Sign in with your Apple Account in Xcode's settings. A free account works.
-2. Select the **TapLab** target, open **Signing & Capabilities** and choose your team.
+2. Select the **SomeView** target, open **Signing & Capabilities** and choose your team.
 3. Change the bundle identifier from `com.example.TapLab` to something unique.
 4. Connect your iPhone, unlock it and tap **Trust** if asked.
 5. Turn on **Settings → Privacy & Security → Developer Mode** on the iPhone, which restarts it.
@@ -117,8 +130,8 @@ With a free account, the app stops opening after 7 days. Run it from Xcode again
 ## How the code is organized
 
 ```
-TapLab/
-├── TapLabApp.swift          App entry point; creates the shared ProgressStore
+SomeView/
+├── SomeViewApp.swift        App entry point; creates the shared ProgressStore
 ├── Models/
 │   ├── AppIcon.swift            The icons people can choose
 │   ├── BasicsChapter.swift      The 9 Basics chapters and their text
@@ -128,10 +141,11 @@ TapLab/
 │   ├── PracticeQuestions.swift  The 60 questions that only Practice asks
 │   ├── ProgressStore.swift      Progress, saved to UserDefaults
 │   └── QuizRound.swift          One round of practice questions
-├── Views/                   Tabs, catalog, lesson page, practice, settings, app icon, question card, code block, web page
+├── Views/                   Tabs, catalog, lesson page, practice, settings, color scheme, app icon, question card, code block, web page
 ├── Design/
-│   ├── Theme.swift          Title font, cards, backgrounds and progress dots
-│   ├── Pigment.swift        The colors of each lesson group
+│   ├── Palette.swift        The five color schemes
+│   ├── Theme.swift          The scheme in use, title font, cards, backgrounds and progress dots
+│   ├── Pigment.swift        The set of colors a drawing is made with
 │   └── Specimen.swift       The drawing of each component
 ├── Basics/
 │   ├── BasicsView.swift     The chapter list and chapter page
@@ -145,7 +159,7 @@ TapLab/
 │   ├── CafeView.swift       The café screen
 │   ├── CafePart.swift       The 12 inspectable parts, with reasons and code
 │   └── Inspectable.swift    The .inspectable(_:) modifier
-└── Assets.xcassets          App icons and colors
+└── Assets.xcassets          App icons and the accent color
 Tools/
 └── render-art.sh            Exports the app icons from the drawings
 ```
@@ -155,13 +169,15 @@ A few things worth knowing:
 - **Demos report progress through a closure.** Each demo calls `complete(index)`, and the lesson page records it. Demos don't know about `ProgressStore`.
 - **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
 - **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
+- **Colors come from the scheme in use**, which is `Theme.shared.palette`. Views that read one of its colors are redrawn when the scheme changes. The accent color is set on the window, because `.tint(_:)` would also recolor switches.
 - **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Settings and the last open tab have their own keys.
+- **The old name is still in two places.** The app used to be called TapLab. The repository still is, and the bundle identifier hasn't changed so that installed copies keep their progress.
 
 ## Design
 
-![All 20 component drawings on one sheet, in five colors](docs/design/specimens.png)
+![All 20 component drawings on one sheet, with one color for each lesson group](docs/design/specimens.png)
 
-Every component has a flat drawing of itself with one orange dot, the point of contact. Each lesson group has its own color. In the app, orange marks what comes next. Buttons, pickers and other controls keep their standard look, because they're what the app teaches. The thinking behind it is in [Point of Contact](docs/design/point-of-contact.md).
+Every component has a flat drawing of itself with one bright dot, the point of contact. The color scheme decides the color of the dot and gives each lesson group its own color. In the app, the color of the dot also marks what comes next. Buttons, pickers and other controls keep their standard look, because they're what the app teaches. The thinking behind it is in [Point of Contact](docs/design/point-of-contact.md).
 
 The app icons are exported from the same drawings. After changing a drawing or a color, run:
 
@@ -169,7 +185,7 @@ The app icons are exported from the same drawings. After changing a drawing or a
 Tools/render-art.sh
 ```
 
-To offer another icon, add a case to `AppIcon` that matches a `ComponentID`, then run the script. Xcode includes the new icon automatically.
+To offer another component as an icon, add it to `Models/AppIcon.swift`, then run the script. It exports the icon in every color scheme, and Xcode includes the new images automatically.
 
 ## Add a component
 
@@ -178,7 +194,14 @@ To offer another icon, add a case to `AppIcon` that matches a `ComponentID`, the
 3. Build its demo with `DemoScaffold` and add it to `Demos/DemoView.swift`.
 4. Draw it in `Design/Specimen.swift`, with one point of contact.
 
-The compiler reports an error until steps 2 to 4 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`. New files in the `TapLab` folder are added to the project automatically.
+The compiler reports an error until steps 2 to 4 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`. New files in the `SomeView` folder are added to the project automatically.
+
+## Add a color scheme
+
+1. Describe it as a `Palette` in `Design/Palette.swift` and add it to `Palette.all`. Its `id` is saved when someone chooses the scheme, so don't change it later.
+2. Run `Tools/render-art.sh` to export its app icons.
+
+Check it in light and dark mode. If you make it the default by changing `Palette.standard`, give the `AccentColor` asset the same accent color.
 
 ## Testing status
 
