@@ -411,7 +411,7 @@ extension LessonLibrary {
                     prompt: "Your iPhone app has nine sections, each with its own tab. What is the main problem?",
                     answer: "They don't all fit in the tab bar",
                     distractors: ["The sections can't share any data", "Every tab needs its own app icon", "Only the first tab can scroll"],
-                    explanation: "An iPhone moves the extra tabs behind one called More, where people may miss them. Aim for 3 to 5.")
+                    explanation: "An iPhone moves the extra tabs behind one called More, where people may miss them. Keep tabs for the main sections.")
             ]
 
         case .sheet:
