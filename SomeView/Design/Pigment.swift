@@ -11,30 +11,19 @@ struct Pigment {
     var ink = Color.white
     /// The point of contact is the same on every field.
     var disc = Color.white
-    var dot = Color(hex: 0xFF6A13)
+    var dot = Color.clear
     /// The slices of the color wheel, which borrows from every other pigment.
-    var wheel = [0x9FDCD3, 0xD63C22, 0xF7B32B, 0x004750, 0x9FDCD3, 0x2A49D0, 0xF3A3BC, 0x004750].map(Color.init(hex:))
+    var wheel: [Color] = []
 }
 
 extension Pigment {
-    static let vermilion = Pigment(field: Color(hex: 0xD63C22), shade: Color(hex: 0xA82913), tint: Color(hex: 0xFFC4B0))
-    static let teal = Pigment(field: Color(hex: 0x00656F), shade: Color(hex: 0x004750), tint: Color(hex: 0x9FDCD3))
-    static let rose = Pigment(field: Color(hex: 0xF3A3BC), shade: Color(hex: 0xD9708F), tint: Color(hex: 0x7A1F45), ink: Color(hex: 0x5C1232))
-    static let cobalt = Pigment(field: Color(hex: 0x2A49D0), shade: Color(hex: 0x1B329C), tint: Color(hex: 0xB4C5FF))
-    static let marigold = Pigment(field: Color(hex: 0xF7B32B), shade: Color(hex: 0xD88C0A), tint: Color(hex: 0x6B3208), ink: Color(hex: 0x4F2404))
+    /// The palette adds the dot and the wheel, which its pigments share.
+    init(_ field: UInt32, shade: UInt32, tint: UInt32, ink: UInt32 = 0xFFFFFF) {
+        self.init(field: Color(hex: field), shade: Color(hex: shade), tint: Color(hex: tint), ink: Color(hex: ink))
+    }
 }
 
 extension LessonCategory {
-    var pigment: Pigment {
-        switch self {
-        case .actions: .vermilion
-        case .input: .teal
-        case .display: .rose
-        case .layout: .cobalt
-        case .navigation: .marigold
-        }
-    }
-
     /// For the dark version of an app icon.
     var darkPigment: Pigment {
         switch self {

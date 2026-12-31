@@ -38,6 +38,14 @@ struct SettingsView: View {
                     ForEach(Appearance.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                NavigationLink {
+                    PaletteView()
+                } label: {
+                    HStack(spacing: 14) {
+                        PaletteSwatch(palette: Theme.shared.palette)
+                        LabeledContent("Color scheme", value: Theme.shared.palette.name)
+                    }
+                }
                 if UIApplication.shared.supportsAlternateIcons {
                     NavigationLink {
                         AppIconView(selection: $icon)

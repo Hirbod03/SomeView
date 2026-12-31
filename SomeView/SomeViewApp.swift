@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct TapLabApp: App {
+struct SomeViewApp: App {
     @State private var progress = ProgressStore()
     @AppStorage(Appearance.key) private var appearance = Appearance.system
 

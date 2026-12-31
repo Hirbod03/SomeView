@@ -1,4 +1,4 @@
-# Contributing to TapLab
+# Contributing to Some View
 
 Thanks for helping. Fixes to lessons, new practice questions, bug reports and code are all welcome. By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
@@ -11,7 +11,7 @@ Thanks for helping. Fixes to lessons, new practice questions, bug reports and co
 
 ## Set up
 
-You need a Mac with Xcode 16 or later. Fork and clone the repository, open `TapLab.xcodeproj` and run it in a simulator. There are no packages to install.
+You need a Mac with Xcode 16 or later. Fork and clone the repository, open `SomeView.xcodeproj` and run it in a simulator. There are no packages to install.
 
 ### Build for your own device
 
@@ -19,7 +19,7 @@ Create `Config/Local.xcconfig` with your own values:
 
 ```
 DEVELOPMENT_TEAM = YOUR_TEAM_ID
-PRODUCT_BUNDLE_IDENTIFIER = com.yourname.TapLab
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.SomeView
 ```
 
 Git ignores this file, so your team ID stays out of your commits. If you choose a team under **Signing & Capabilities** instead, Xcode writes it into the project file. Undo that change before you commit.
@@ -33,11 +33,11 @@ security find-certificate -c "Apple Development" -p | openssl x509 -noout -subje
 ## How the code is organized
 
 ```
-TapLab/
-├── TapLabApp.swift   App entry point; creates the shared ProgressStore
+SomeView/
+├── SomeViewApp.swift App entry point; creates the shared ProgressStore
 ├── Models/           Lessons, chapters, questions, icons and saved progress
 ├── Views/            Tabs, catalog, lesson page, practice and settings
-├── Design/           Theme, colors and the drawing of each component
+├── Design/           Theme, color schemes and the drawing of each component
 ├── Basics/           The Basics chapters, their figures and the iOS lingo page
 ├── Demos/            The live demo of each component
 ├── Explore/          The café screen and its inspector
@@ -52,8 +52,10 @@ A few things worth knowing:
 - **Demos report progress through a closure.** Each demo calls `complete(index)`, and the lesson page records it. Demos don't know about `ProgressStore`.
 - **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
 - **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
+- **Colors come from the scheme in use**, which is `Theme.shared.palette`. Views that read one of its colors are redrawn when the scheme changes. The accent color is set on the window, because `.tint(_:)` would also recolor switches.
 - **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Progress saved by older versions has to keep loading.
-- **New files are picked up automatically.** Anything you add to the `TapLab` folder becomes part of the app.
+- **The old name is still in two places.** The app used to be called TapLab. The repository still is, and the bundle identifier hasn't changed, so installed copies keep their progress.
+- **New files are picked up automatically.** Anything you add to the `SomeView` folder becomes part of the app.
 
 ## Add a component
 
@@ -72,7 +74,14 @@ The app icons are exported from the drawings. After changing a drawing or a colo
 Tools/render-art.sh
 ```
 
-To offer another icon, add a case to `AppIcon` that matches a `ComponentID`, then run the script. Xcode includes the new icon automatically.
+To offer another icon, add a case to `AppIcon` that matches a `ComponentID`, then run the script. It exports the icon in every color scheme, and Xcode includes the new images automatically.
+
+## Add a color scheme
+
+1. Describe it as a `Palette` in `Design/Palette.swift` and add it to `Palette.all`. Its `id` is saved when someone chooses the scheme, so don't change it later.
+2. Run `Tools/render-art.sh` to export its app icons.
+
+Check it in light and dark mode. If you make it the default by changing `Palette.standard`, give the `AccentColor` asset the same accent color.
 
 ## Open a pull request
 

@@ -4,15 +4,61 @@ import UIKit
 // The app's look, on top of the system's. Buttons, pickers and the rest stay
 // standard, because they're what the app teaches.
 
+/// The color scheme in use. A view that reads one of its colors is redrawn when the scheme changes.
+@Observable
+final class Theme {
+    static let shared = Theme()
+    private static let key = "palette"
+
+    var palette: Palette {
+        didSet {
+            UserDefaults.standard.set(palette.id, forKey: Self.key)
+            tintWindows()
+        }
+    }
+
+    private init() {
+        let saved = UserDefaults.standard.string(forKey: Self.key)
+        palette = Palette.all.first { $0.id == saved } ?? .standard
+    }
+
+    /// Changes the accent color of the whole app. `tint(_:)` would also recolor
+    /// switches, which stay green because that's how people will meet them.
+    func tintWindows() {
+        let accent = UIColor(palette.accent)
+        UIWindow.appearance().tintColor = accent
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows { window.tintColor = accent }
+        }
+    }
+}
+
+extension UIColor {
+    /// Follows light and dark mode.
+    convenience init(_ shade: Palette.Shade) {
+        let light = UIColor(shade.light), dark = UIColor(shade.dark)
+        self.init { $0.userInterfaceStyle == .dark ? dark : light }
+    }
+}
+
 extension ShapeStyle where Self == Color {
     /// Behind everything.
-    static var bench: Color { Color(.bench) }
+    static var bench: Color { Color(UIColor(Theme.shared.palette.bench)) }
     /// Cards on the bench.
-    static var surface: Color { Color(.surface) }
+    static var surface: Color { Color(UIColor(Theme.shared.palette.surface)) }
     /// Areas within a card.
-    static var inset: Color { Color(.inset) }
-    /// The orange of the point of contact. It marks what comes next.
-    static var contact: Color { Color(hex: 0xFF6A13) }
+    static var inset: Color { Color(UIColor(Theme.shared.palette.inset)) }
+    /// The color of the point of contact. It marks what comes next.
+    static var contact: Color { Theme.shared.palette.dot }
+}
+
+extension LessonCategory {
+    var pigment: Pigment { Theme.shared.palette.pigment(for: self) }
+}
+
+extension Pigment {
+    /// The Basics share the color of the Input lessons.
+    static var basics: Pigment { LessonCategory.input.pigment }
 }
 
 extension Font {
@@ -54,7 +100,7 @@ extension View {
     }
 }
 
-enum Theme {
+extension Theme {
     /// SwiftUI has no way to set the font of a navigation title.
     static func styleNavigationTitles() {
         let size = UIFont.preferredFont(forTextStyle: .largeTitle).pointSize
@@ -76,7 +122,7 @@ struct SpecimenTile: View {
     }
 }
 
-/// Counts steps with one dot each. If one of them is next, it's orange.
+/// Counts steps with one dot each. If one of them is next, it has the color of the point of contact.
 struct DotMeter: View {
     let done: [Bool]
     var next: Int?

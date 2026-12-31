@@ -1,4 +1,4 @@
-# TapLab
+# Some View
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-00656F)](LICENSE)
 ![Platform: iOS 17 or later](https://img.shields.io/badge/iOS-17%2B-2A49D0)
@@ -6,10 +6,10 @@
 
 An iPhone and iPad app that teaches iOS components by letting you use them. Start with how iOS works, tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
 
-Built with SwiftUI. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
+Built with SwiftUI, and named after `some View`, the type in the `var body: some View` line of every SwiftUI screen. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
 
 > [!NOTE]
-> TapLab is in beta, so lessons, screens and code can still change. It isn't on the App Store or TestFlight. For now, you build it yourself with Xcode.
+> Some View is in beta, so lessons, screens and code can still change. It isn't on the App Store or TestFlight. For now, you build it yourself with Xcode.
 
 | Basics | Explore | Inspector | Components | Lesson | Practice |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -81,33 +81,45 @@ If you close the app in the middle of a round, you continue where you stopped. *
 
 ### Settings
 
-Open Settings from the gear on any tab. You can choose a light or dark appearance, pick an **app icon**, wrap long lines of code, or start over with **Reset Progress**, which keeps your saved lessons.
+Open Settings from the gear on any tab. You can choose a light or dark appearance, a **color scheme** and an **app icon**, wrap long lines of code, or start over with **Reset Progress**, which keeps your saved lessons.
 
-There are nine icons. Eight picture a component, and the ninth is the original one. The eight also have dark and tinted versions for the Home Screen.
+There are five color schemes. Choosing one changes the whole app at once, and each works in light and dark mode. Standard controls keep their standard look, so switches stay green.
 
-<img src="docs/images/app-icons.png" width="200" alt="The App icon page with nine icons to choose from">
+| Scheme | Main color | Dot |
+| --- | --- | --- |
+| Iris (default) | Violet | Coral |
+| Fern | Green | Pink |
+| Carbon | Gray | Orange, the only bright color |
+| Berry | Wine red | Orange |
+| Enamel | Teal, the app's original look | Orange |
+
+There are nine icons. Eight picture a component in the colors of the scheme you're using, and the ninth is the original one. That makes 41 across all schemes. The eight also have dark and tinted versions for the Home Screen.
+
+Choosing a scheme doesn't change the icon on your Home Screen. A button on the **Color scheme** page matches the icon to the scheme.
+
+<img src="docs/images/color-schemes.png" width="200" alt="The Color scheme page with five schemes to choose from"> <img src="docs/images/app-icons.png" width="200" alt="The App icon page with nine icons to choose from">
 
 ## Get started
 
-You need a Mac with Xcode 16 or later. TapLab runs on iOS 17 or later.
+You need a Mac with Xcode 16 or later. Some View runs on iOS 17 or later.
 
 ### In the simulator
 
-1. Clone this repository and open `TapLab.xcodeproj`.
+1. Clone this repository and open `SomeView.xcodeproj`.
 2. Choose an iPhone or iPad simulator.
 3. Press Run (⌘R).
 
 Or build from the command line, using the name of a simulator you have installed:
 
 ```sh
-xcodebuild -project TapLab.xcodeproj -scheme TapLab \
+xcodebuild -project SomeView.xcodeproj -scheme SomeView \
   -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
 ### On your iPhone
 
 1. Sign in with your Apple Account in Xcode's settings. A free account works.
-2. Select the **TapLab** target, open **Signing & Capabilities** and choose your team.
+2. Select the **SomeView** target, open **Signing & Capabilities** and choose your team.
 3. Change the bundle identifier from `com.example.TapLab` to something unique.
 4. Connect your iPhone, unlock it and tap **Trust** if asked.
 5. Turn on **Settings → Privacy & Security → Developer Mode** on the iPhone, which restarts it.
@@ -117,15 +129,15 @@ If you plan to contribute, [keep your signing settings in a local file](CONTRIBU
 
 ## Design
 
-![All 20 component drawings on one sheet, in five colors](docs/design/specimens.png)
+![All 20 component drawings on one sheet, with one color for each lesson group](docs/design/specimens.png)
 
-Every component has a flat drawing of itself with one orange dot, the point of contact. Each lesson group has its own color. Buttons, pickers and other controls keep their standard look, because they're what the app teaches. The [design guide](docs/design/point-of-contact.md) has the details.
+Every component has a flat drawing of itself with one bright dot, the point of contact. The color scheme sets the color of the dot and gives each lesson group its own color. Buttons, pickers and other controls keep their standard look, because they're what the app teaches. The [design guide](docs/design/point-of-contact.md) has the details.
 
 ## Project status
 
 The current version is 0.2. The [changelog](CHANGELOG.md) lists what's new.
 
-TapLab has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices, in landscape and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/TapLab/issues/new/choose).
+Some View has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices, in landscape and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/TapLab/issues/new/choose).
 
 ## Troubleshooting
 
@@ -137,8 +149,8 @@ TapLab has mostly been tested in the simulator on iOS 27. It has had little or n
 
 ## Contributing
 
-Bug reports, lesson fixes, new questions and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organized, how to add a component and what to check before a pull request. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and report security problems [privately](SECURITY.md).
+Bug reports, lesson fixes, new questions and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organized, how to add a component or a color scheme and what to check before a pull request. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and report security problems [privately](SECURITY.md).
 
 ## License
 
-TapLab is available under the [MIT License](LICENSE).
+Some View is available under the [MIT License](LICENSE).
