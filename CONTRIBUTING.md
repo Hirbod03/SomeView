@@ -52,7 +52,7 @@ A few things worth knowing:
 - **Demos report progress through a closure.** Each demo calls `complete(index)`, and the lesson page records it. Demos don't know about `ProgressStore`.
 - **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
 - **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
-- **Colors come from the scheme in use**, which is `Theme.shared.palette`. Views that read one of its colors are redrawn when the scheme changes. The accent color is set on the window, because `.tint(_:)` would also recolor switches.
+- **Colors come from the scheme in use**, which is `Theme.shared.palette`. Views that read one of its colors are redrawn when the scheme changes. The accent color is set on the window, because `.tint(_:)` would also recolor switches. Text on the accent color uses `.surface`, because white is hard to read on it in dark mode.
 - **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Progress saved by older versions has to keep loading.
 - **The bundle identifier still has the old name.** The app used to be called TapLab. Its identifier hasn't changed, so installed copies keep their progress.
 - **New files are picked up automatically.** Anything you add to the `SomeView` folder becomes part of the app.
@@ -74,11 +74,11 @@ The app icons are exported from the drawings. After changing a drawing or a colo
 Tools/render-art.sh
 ```
 
-To offer another icon, add a case to `AppIcon` that matches a `ComponentID`, then run the script. It exports the icon in every color scheme, and Xcode includes the new images automatically.
+To offer another icon, add its `ComponentID` to `AppIcon.components` in `Models/AppIcon.swift`, then run the script. It exports the icon in every color scheme and removes icons that are no longer listed. Xcode includes the new images automatically.
 
 ## Add a color scheme
 
-1. Describe it as a `Palette` in `Design/Palette.swift` and add it to `Palette.all`. Its `id` is saved when someone chooses the scheme, so don't change it later.
+1. Describe it as a `Palette` in `Design/Palette.swift` and add it to `Palette.all`. Its `id` is saved when someone chooses the scheme, so don't change it later. Its `darkPigments` are the colors of its dark app icons.
 2. Run `Tools/render-art.sh` to export its app icons.
 
 Check it in light and dark mode. If you make it the default by changing `Palette.standard`, give the `AccentColor` asset the same accent color.
