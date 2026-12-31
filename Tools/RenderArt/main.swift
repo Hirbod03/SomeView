@@ -15,18 +15,31 @@ func export(_ view: some View, to path: String) throws {
 
 // MARK: App icons
 
+let catalog = "SomeView/Assets.xcassets"
+
+/// Removes the icons that aren't on the list anymore. Xcode would include them in the app.
+func removeOldIcons() throws {
+    let current = Set(AppIcon.all.map { "\($0.id).appiconset" })
+    for folder in try FileManager.default.contentsOfDirectory(atPath: catalog)
+    where folder.hasSuffix(".appiconset") && !current.contains(folder) {
+        try FileManager.default.removeItem(atPath: "\(catalog)/\(folder)")
+        print("Removed \(folder)")
+    }
+}
+
 @MainActor
 func exportIcon(_ icon: AppIcon) throws {
-    guard let id = icon.component else { return }
-    let name = icon.assetName ?? "AppIcon"
-    let folder = "SomeView/Assets.xcassets/\(name).appiconset"
+    // The original icon isn't drawn, so its image stays as it is.
+    guard let id = icon.component, let palette = icon.palette else { return }
+    let name = icon.id
+    let folder = "\(catalog)/\(name).appiconset"
     let category = LessonLibrary.lesson(id).category
     try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
 
     var images: [[String: Any]] = []
     for (suffix, luminosity, pigment) in [
-        ("", nil, category.pigment),
-        ("-dark", "dark", category.darkPigment),
+        ("", nil, palette.pigment(for: category)),
+        ("-dark", "dark", palette.darkPigment(for: category)),
         ("-tinted", "tinted", Pigment.gray)
     ] {
         let file = "\(name)\(suffix).png"
@@ -46,6 +59,7 @@ func exportIcon(_ icon: AppIcon) throws {
 
 /// Every drawing on one page, in catalog order.
 struct SpecimenSheet: View {
+    private let palette = Palette.standard
     private let lessons = LessonLibrary.all
     private let side = 440.0
     private let gap = 40.0
@@ -66,16 +80,16 @@ struct SpecimenSheet: View {
                 }
             }
         }
-        .foregroundStyle(Color(hex: 0x0B2A2E))
+        .foregroundStyle(palette.accent.light.mix(with: .black, by: 0.6))
         .padding(120)
-        .background(Color(hex: 0xE9EEEE))
+        .background(palette.bench.light)
         .environment(\.colorScheme, .light)
     }
 
     private func specimen(_ index: Int) -> some View {
         let lesson = lessons[index]
         return VStack(alignment: .leading, spacing: 20) {
-            Specimen(id: lesson.id, pigment: lesson.category.pigment)
+            Specimen(id: lesson.id, pigment: palette.pigment(for: lesson.category))
                 .frame(width: side, height: side)
             HStack(alignment: .firstTextBaseline) {
                 Text(lesson.name).font(.system(size: 25, weight: .semibold, design: .serif))
@@ -89,6 +103,7 @@ struct SpecimenSheet: View {
 }
 
 try MainActor.assumeIsolated {
-    for icon in AppIcon.allCases { try exportIcon(icon) }
+    try removeOldIcons()
+    for icon in AppIcon.all { try exportIcon(icon) }
     try export(SpecimenSheet(), to: "docs/design/specimens.png")
 }
