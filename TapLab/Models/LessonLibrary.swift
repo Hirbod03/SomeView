@@ -3,6 +3,10 @@ import Foundation
 enum LessonLibrary {
     static let all: [Lesson] = ComponentID.allCases.map(lesson)
 
+    private static let questions = Dictionary(uniqueKeysWithValues: all.flatMap(\.questions).map { ($0.id, $0) })
+
+    static func question(_ id: Question.ID) -> Question? { questions[id] }
+
     static func lesson(_ id: ComponentID) -> Lesson {
         switch id {
 
@@ -22,7 +26,7 @@ enum LessonLibrary {
                              "Change its style to Prominent",
                              "Disable it and notice how it looks"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "A screen has Save, Share and Duplicate buttons. Saving is the main action. How should you style them?",
                     answer: "Make only Save prominent",
                     distractors: ["Make all three prominent", "Make Save destructive", "Disable Share and Duplicate"],
@@ -42,7 +46,7 @@ enum LessonLibrary {
                 challenges: ["Open the menu and choose an action",
                              "Turn on Primary action, then tap the button once"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Which action is the best candidate to move into a “more” menu?",
                     answer: "Duplicate, which is used now and then",
                     distractors: ["Send, in a messaging app", "Play, in a music app", "The only button on the screen"],
@@ -63,7 +67,7 @@ enum LessonLibrary {
                              "Switch to Long press and hold the card",
                              "Switch to Drag and move the card"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "The only way to delete a photo in your app is a long press. What is the main problem?",
                     answer: "Many people will never discover it",
                     distractors: ["iOS doesn't support long presses", "Long presses can't trigger deletion", "It uses too much memory"],
@@ -85,7 +89,7 @@ enum LessonLibrary {
                 challenges: ["Flip the toggle",
                              "Try the Button style"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Someone must choose between “Metric” and “Imperial”. Why is a toggle a poor fit?",
                     answer: "It wouldn't be clear what “off” means",
                     distractors: ["Toggles can't store the choice", "Toggles need three options", "Toggles only work in Settings"],
@@ -105,7 +109,7 @@ enum LessonLibrary {
                 challenges: ["Drag the slider all the way to 100",
                              "Turn on Snap to steps and land on exactly 50"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Which of these fits a slider best?",
                     answer: "Screen brightness",
                     distractors: ["Number of tickets", "Year of birth", "ZIP code"],
@@ -125,7 +129,7 @@ enum LessonLibrary {
                 challenges: ["Reach the upper limit of 10",
                              "Count by 2 and change the value"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Your stepper works, but testers can't tell what number they've chosen. Why?",
                     answer: "A stepper doesn't display its value unless you put it in the label",
                     distractors: ["Steppers need a slider beside them", "The range is too small", "Steppers only work with decimals"],
@@ -145,7 +149,7 @@ enum LessonLibrary {
                 challenges: ["Choose a different flavor",
                              "Try all three styles"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "What is the difference between a segmented control and a wheel in SwiftUI?",
                     answer: "They're both a Picker with a different style",
                     distractors: ["One is for text, the other for numbers", "The wheel allows several choices", "Segmented controls don't store a selection"],
@@ -165,7 +169,7 @@ enum LessonLibrary {
                 challenges: ["Pick a different day",
                              "Switch to the Graphical style"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "A booking app shouldn't accept past dates. What is the best approach?",
                     answer: "Give the DatePicker an allowed range starting today",
                     distractors: ["Show an error after each wrong choice", "Use a text field instead", "Hide the date picker in the evening"],
@@ -186,7 +190,7 @@ enum LessonLibrary {
                              "Switch to the Number keyboard",
                              "Turn on Secure"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "What goes wrong when the placeholder is a field's only label?",
                     answer: "It disappears once someone starts typing",
                     distractors: ["It gets submitted as the value", "It blocks the keyboard", "It only shows in dark mode"],
@@ -205,7 +209,7 @@ enum LessonLibrary {
                             "Color would be the only way to tell things apart. Add a name or an icon."],
                 challenges: ["Pick a new color"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Your app has 6 carefully chosen themes. What should people use to choose one?",
                     answer: "Six swatches, each with a name",
                     distractors: ["A ColorPicker", "A text field for hex codes", "Three sliders for red, green and blue"],
@@ -227,7 +231,7 @@ enum LessonLibrary {
                 challenges: ["Make it a Large Title",
                              "Limit it to 1 line and see what is cut"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Why use .font(.headline) rather than .font(.system(size: 17))?",
                     answer: "It scales with the reader's text size setting",
                     distractors: ["It loads faster", "It's the only way to get bold text", "It works without a Text view"],
@@ -247,7 +251,7 @@ enum LessonLibrary {
                 challenges: ["Tap the symbol to make it bounce",
                              "Switch to Multicolor"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "You put a symbol next to a headline. How do you make their sizes match?",
                     answer: "Give both the same font",
                     distractors: ["Export the symbol at three sizes", "Stretch it with a frame", "Symbols can't be resized"],
@@ -267,7 +271,7 @@ enum LessonLibrary {
                 challenges: ["Run the pretend download to the end",
                              "Switch to the Spinner"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "You're uploading 12 photos and know how many are done. What should you show?",
                     answer: "A progress bar",
                     distractors: ["A spinner", "An alert for each photo", "Nothing until it finishes"],
@@ -289,7 +293,7 @@ enum LessonLibrary {
                 challenges: ["See all three kinds of stack",
                              "Set the spacing to 0"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "An avatar has a small green “online” dot over its corner. Which stack does that?",
                     answer: "ZStack",
                     distractors: ["HStack", "VStack", "None, it must be one image"],
@@ -309,7 +313,7 @@ enum LessonLibrary {
                 challenges: ["Show 4 columns",
                              "Turn on Adaptive"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "What does an adaptive column do?",
                     answer: "Fits as many columns as the width allows",
                     distractors: ["Changes color in dark mode", "Resizes the text to fit", "Hides items that don't fit"],
@@ -329,7 +333,7 @@ enum LessonLibrary {
                 challenges: ["Swipe a row left and delete it",
                              "Add a row"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Which of these does List give you without building it yourself?",
                     answer: "Scrolling and row separators",
                     distractors: ["Syncing between devices", "A search engine", "Saving items to disk"],
@@ -351,7 +355,7 @@ enum LessonLibrary {
                 challenges: ["Open the demo and tap a planet",
                              "Go back to the list"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Someone taps an email in their inbox to read it. What should happen?",
                     answer: "Push the email onto a NavigationStack",
                     distractors: ["Switch to another tab", "Show it in an alert", "Open it in a menu"],
@@ -370,7 +374,7 @@ enum LessonLibrary {
                             "There are only steps in a sequence. Use a NavigationStack."],
                 challenges: ["Open the demo and visit all three tabs"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Which of these does NOT belong in a tab bar?",
                     answer: "Delete",
                     distractors: ["Search", "Library", "Profile"],
@@ -390,7 +394,7 @@ enum LessonLibrary {
                 challenges: ["Open the sheet, then swipe it down to close",
                              "Choose Half height and open it"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Someone is halfway through a message in a sheet and swipes down. What should the app do?",
                     answer: "Ask before throwing the draft away",
                     distractors: ["Close at once and lose the text", "Open a second sheet", "Never allow the sheet to close"],
@@ -410,7 +414,7 @@ enum LessonLibrary {
                 challenges: ["Show the alert and answer it",
                              "Show the dialog and choose an option"],
                 question: Question(
-                    id: id,
+                    lesson: id,
                     prompt: "Which message deserves an alert?",
                     answer: "“This will erase all your data”",
                     distractors: ["“Your profile was saved”", "“Welcome back!”", "“3 new articles”"],

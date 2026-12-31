@@ -65,12 +65,13 @@ final class ProgressStore {
         snapshot.challenges.contains("\(id.rawValue).\(index)")
     }
 
-    func passQuestion(_ id: ComponentID) {
-        insert(id.rawValue, into: \.questions)
-        remove(id.rawValue, from: \.missed)
+    /// Any of a lesson's questions counts toward mastering it.
+    func passQuestion(_ question: Question) {
+        insert(question.lesson.rawValue, into: \.questions)
+        remove(question.id, from: \.missed)
     }
 
-    /// Steps finished in a lesson: each challenge counts, plus the question.
+    /// Steps finished in a lesson: each challenge counts, plus answering a question.
     func stepsDone(in lesson: Lesson) -> Int {
         challengesDone(in: lesson) + (snapshot.questions.contains(lesson.id.rawValue) ? 1 : 0)
     }
@@ -126,7 +127,7 @@ final class ProgressStore {
 
     /// Questions answered wrong in Practice and not yet answered correctly since.
     var missedQuestions: [Question] {
-        LessonLibrary.all.filter { snapshot.missed.contains($0.id.rawValue) }.map(\.question)
+        LessonLibrary.all.flatMap(\.questions).filter { snapshot.missed.contains($0.id) }
     }
 
     func startRound(with pool: [Question], count: Int) {
@@ -138,9 +139,9 @@ final class ProgressStore {
         guard let round = snapshot.round, !round.hasAnswered, let question = round.current else { return }
         snapshot.round?.record(correct: correct)
         if correct {
-            passQuestion(question.id)
+            passQuestion(question)
         } else {
-            insert(question.id.rawValue, into: \.missed)
+            insert(question.id, into: \.missed)
         }
         save()
     }

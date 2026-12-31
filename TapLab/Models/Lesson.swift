@@ -36,9 +36,15 @@ struct Lesson: Identifiable {
     let avoidWhen: [String]
     /// Things to do in the live demo. The demo reports each one by its index.
     let challenges: [String]
+    /// The question on the lesson page.
     let question: Question
     /// Last path component of the page in Apple's SwiftUI documentation.
     let docPath: String
+
+    /// Everything Practice can ask about this lesson, including the question on its page.
+    var questions: [Question] {
+        [question] + LessonLibrary.practiceQuestions(for: id)
+    }
 
     /// The lesson after this one, in the order the catalog lists them.
     var next: Lesson? {
@@ -71,9 +77,15 @@ extension MultipleChoice {
 }
 
 struct Question: Identifiable, MultipleChoice {
-    let id: ComponentID
+    let lesson: ComponentID
+    /// Zero is the question on the lesson page. The others are only asked in Practice.
+    var number = 0
     let prompt: String
     let answer: String
     let distractors: [String]
     let explanation: String
+
+    /// Saved with the learner's progress, so a question has to keep its number.
+    /// The first one has none, because older versions saved just the lesson.
+    var id: String { number == 0 ? lesson.rawValue : "\(lesson.rawValue).\(number)" }
 }

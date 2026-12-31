@@ -15,7 +15,7 @@ struct PracticeView: View {
     }
 
     private var pool: [Question] {
-        LessonLibrary.all.filter { topic == nil || $0.category == topic }.map(\.question)
+        LessonLibrary.all.filter { topic == nil || $0.category == topic }.flatMap(\.questions)
     }
 
     var body: some View {
@@ -125,7 +125,13 @@ struct PracticeView: View {
                     Text("Question \(current.index + 1) of \(current.questions.count)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    DotMeter(done: current.questions.indices.map { $0 < current.index }, next: current.index)
+                    // More dots than this don't fit across an iPhone.
+                    if current.questions.count <= 30 {
+                        DotMeter(done: current.questions.indices.map { $0 < current.index }, next: current.index)
+                    } else {
+                        ProgressView(value: Double(current.index), total: Double(current.questions.count))
+                            .accessibilityHidden(true)
+                    }
                 }
                 QuestionCard(question: question, allowsRetry: false) { isCorrect in
                     progress.answerRound(correct: isCorrect)
@@ -151,13 +157,16 @@ struct PracticeView: View {
     }
 
     private func results(of finished: QuizRound) -> some View {
-        List {
+        let missed = finished.missedQuestions
+        // Two missed questions can belong to the same lesson.
+        let lessons = LessonLibrary.all.filter { lesson in missed.contains { $0.lesson == lesson.id } }
+        return List {
             Section {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("\(finished.score) of \(finished.questions.count)")
                         .font(.display(.largeTitle))
                     ScoreDots(round: finished)
-                    Text(finished.missed.isEmpty
+                    Text(missed.isEmpty
                          ? "You got every one right."
                          : "The lessons below cover what you missed.")
                         .foregroundStyle(.secondary)
@@ -165,11 +174,10 @@ struct PracticeView: View {
                 .padding(.vertical, 6)
             }
             .listRowBackground(Color.surface)
-            if !finished.missed.isEmpty {
+            if !missed.isEmpty {
                 Section("Worth another look") {
-                    ForEach(finished.missed) { id in
-                        let lesson = LessonLibrary.lesson(id)
-                        NavigationLink(value: id) {
+                    ForEach(lessons) { lesson in
+                        NavigationLink(value: lesson.id) {
                             HStack(spacing: 14) {
                                 SpecimenTile(lesson: lesson, size: 40)
                                 Text(lesson.name)
@@ -180,9 +188,9 @@ struct PracticeView: View {
                 .listRowBackground(Color.surface)
             }
             Section {
-                if !finished.missed.isEmpty {
+                if !missed.isEmpty {
                     Button("Retry what you missed") {
-                        start(with: finished.missed.map { LessonLibrary.lesson($0).question })
+                        start(with: missed)
                     }
                 }
                 Button("New round") { progress.endRound() }
@@ -225,13 +233,15 @@ private struct ScoreDots: View {
     let round: QuizRound
 
     var body: some View {
-        HStack(spacing: 6) {
+        let missed = Set(round.missedQuestions.map(\.id))
+        // A grid, so the dots of a long round wrap onto more lines.
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 14, maximum: 14), spacing: 6)], alignment: .leading, spacing: 6) {
             ForEach(round.questions) { question in
-                let isMissed = round.missed.contains(question.id)
+                let isMissed = missed.contains(question.id)
                 Circle()
                     .strokeBorder(isMissed ? Color.secondary : Color.accentColor, lineWidth: 2)
                     .background(isMissed ? .clear : Color.accentColor, in: .circle)
-                    .frame(maxWidth: 14, maxHeight: 14)
+                    .frame(width: 14, height: 14)
             }
         }
         .accessibilityHidden(true)
