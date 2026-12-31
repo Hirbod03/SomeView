@@ -1,7 +1,8 @@
 # macOS
 .DS_Store
 
-# Xcode
+# Xcode and Swift
+.build/
 DerivedData/
 build/
 xcuserdata/
