@@ -63,7 +63,7 @@ struct BasicsView: View {
             Text("\(finishedCount) of \(BasicsChapter.allCases.count) chapters finished")
                 .font(.subheadline.weight(.semibold))
         }
-        .card(.teal)
+        .card(.basics)
     }
 
     private func section(_ title: String, chapters: [BasicsChapter]) -> some View {
@@ -112,7 +112,7 @@ struct BasicsView: View {
     private static let markerSize = 34.0
     private static let rowPadding = 16.0
 
-    /// Filled in once the chapter is finished. The next chapter to read is orange.
+    /// Filled in once the chapter is finished. The next chapter to read has the color of the point of contact.
     private func number(of chapter: BasicsChapter) -> some View {
         let isFinished = progress.isFinished(chapter)
         let isNext = chapter == BasicsChapter.allCases.first { !progress.isFinished($0) }
@@ -155,11 +155,11 @@ private struct SwitchBoard: View {
         LazyVGrid(columns: Array(repeating: GridItem(spacing: 10), count: 3), spacing: 10) {
             ForEach(done.indices, id: \.self) { index in
                 Capsule()
-                    .fill(done[index] ? Pigment.teal.tint : Pigment.teal.shade)
+                    .fill(done[index] ? Pigment.basics.tint : Pigment.basics.shade)
                     .frame(height: 40)
                     .overlay(alignment: done[index] ? .trailing : .leading) {
                         Circle()
-                            .fill(done[index] || index == next ? Color.white : Pigment.teal.field)
+                            .fill(done[index] || index == next ? Color.white : Pigment.basics.field)
                             .overlay {
                                 if index == next {
                                     Circle().fill(Color.contact).padding(9)
@@ -202,7 +202,7 @@ private struct ChapterView: View {
                         CodeBlock(code: code).card(padding: 0)
                     }
                 }
-                KeyPoint(title: "Remember", text: content.takeaway, pigment: .teal)
+                KeyPoint(title: "Remember", text: content.takeaway, pigment: .basics)
                 LessonSection(title: "Check yourself") {
                     QuestionCard(question: content.check, allowsRetry: true) { isCorrect in
                         if isCorrect { progress.finishChapter(chapter) }

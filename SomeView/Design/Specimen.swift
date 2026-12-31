@@ -206,7 +206,7 @@ private struct Pen {
 #Preview {
     LazyVGrid(columns: Array(repeating: GridItem(), count: 4)) {
         ForEach(ComponentID.allCases) { id in
-            Specimen(id: id, pigment: .teal)
+            Specimen(id: id, pigment: LessonLibrary.lesson(id).category.pigment)
                 .aspectRatio(1, contentMode: .fit)
                 .clipShape(.rect(cornerRadius: 16))
         }

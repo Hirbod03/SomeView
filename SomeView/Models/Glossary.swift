@@ -58,7 +58,7 @@ enum Glossary {
         GlossaryGroup(title: "Building and sharing", terms: [
             .init("Target", "One thing that a project builds, such as the app, a widget or its tests."),
             .init("Deployment target", "The oldest iOS version your app runs on."),
-            .init("Bundle identifier", "Your app's unique name in the system, such as com.example.TapLab."),
+            .init("Bundle identifier", "Your app's unique name in the system, such as com.example.SomeView."),
             .init("Signing", "Proving who made an app. An iPhone won't run an app that isn't signed."),
             .init("Provisioning profile", "A file that says which app may run on which devices, and who signed it."),
             .init("IPA", "The file format for a packaged iOS app."),

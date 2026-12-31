@@ -1,0 +1,118 @@
+import SwiftUI
+
+/// A color scheme for the whole app.
+struct Palette: Identifiable, Hashable {
+    /// Saved when someone chooses the scheme, so it has to stay the same.
+    let id: String
+    let name: String
+    /// The point of contact. It marks what comes next.
+    let dot: Color
+    /// Behind everything.
+    let bench: Shade
+    /// Cards on the bench.
+    let surface: Shade
+    /// Areas within a card.
+    let inset: Shade
+    /// Buttons, links and whatever is selected.
+    let accent: Shade
+    /// The color of each lesson group.
+    let pigments: Pigments
+
+    static func == (a: Palette, b: Palette) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}
+
+extension Palette {
+    /// A color for light mode and one for dark mode.
+    struct Shade {
+        let light: Color
+        let dark: Color
+
+        init(_ light: UInt32, _ dark: UInt32) {
+            self.light = Color(hex: light)
+            self.dark = Color(hex: dark)
+        }
+    }
+
+    struct Pigments {
+        let actions, input, display, layout, navigation: Pigment
+    }
+
+    /// The colors to draw a lesson group with.
+    func pigment(for category: LessonCategory) -> Pigment {
+        var pigment = switch category {
+        case .actions: pigments.actions
+        case .input: pigments.input
+        case .display: pigments.display
+        case .layout: pigments.layout
+        case .navigation: pigments.navigation
+        }
+        pigment.dot = dot
+        pigment.wheel = [pigments.input.tint, pigments.actions.field, pigments.navigation.field, pigments.input.shade,
+                         pigments.input.tint, pigments.layout.field, pigments.display.field, pigments.input.shade]
+        return pigment
+    }
+}
+
+// MARK: The schemes
+
+extension Palette {
+    static let all = [iris, fern, carbon, berry, enamel]
+    /// What the app starts with. The AccentColor asset has to match its accent.
+    static let standard = iris
+
+    static let iris = Palette(
+        id: "iris", name: "Iris", dot: Color(hex: 0xFF4B33),
+        bench: Shade(0xECEBF4, 0x0E0C18), surface: Shade(0xFFFFFF, 0x1B1830),
+        inset: Shade(0xF2F1F9, 0x2A2645), accent: Shade(0x4B32C3, 0xA99BFF),
+        pigments: Pigments(
+            actions: Pigment(0xC4246B, shade: 0x941548, tint: 0xFFC0D6),
+            input: Pigment(0x4B32C3, shade: 0x33209A, tint: 0xCBBFFF),
+            display: Pigment(0xA9D3F5, shade: 0x6FAEDD, tint: 0x17396B, ink: 0x102C55),
+            layout: Pigment(0x0E5A4A, shade: 0x073F33, tint: 0x9FE0C6),
+            navigation: Pigment(0xF4D03F, shade: 0xD3AB12, tint: 0x4D3B00, ink: 0x3B2D00)))
+
+    static let fern = Palette(
+        id: "fern", name: "Fern", dot: Color(hex: 0xF0337F),
+        bench: Shade(0xEBEFE8, 0x0C120D), surface: Shade(0xFFFFFF, 0x182119),
+        inset: Shade(0xF1F4EE, 0x253127), accent: Shade(0x1F6140, 0x6FCB93),
+        pigments: Pigments(
+            actions: Pigment(0x6B2350, shade: 0x4B1437, tint: 0xF0B8DA),
+            input: Pigment(0x1F6140, shade: 0x124429, tint: 0xB5E0B0),
+            display: Pigment(0xC8B8F0, shade: 0x9F8AD8, tint: 0x3B2673, ink: 0x2C1A5C),
+            layout: Pigment(0x1F5FA8, shade: 0x134480, tint: 0xB5D8F7),
+            navigation: Pigment(0xC9DB4A, shade: 0xA3B729, tint: 0x35430A, ink: 0x2A3606)))
+
+    static let carbon = Palette(
+        id: "carbon", name: "Carbon", dot: Color(hex: 0xFF5A1F),
+        bench: Shade(0xEDEDEE, 0x0C0C0D), surface: Shade(0xFFFFFF, 0x1C1C1E),
+        inset: Shade(0xF3F3F4, 0x2C2C2E), accent: Shade(0x1C1C1E, 0xE6E6E8),
+        pigments: Pigments(
+            actions: Pigment(0x5E5E64, shade: 0x434348, tint: 0xE3E3E6),
+            input: Pigment(0x1F1F22, shade: 0x3D3D42, tint: 0xD9D9DC),
+            display: Pigment(0xD4D4D8, shade: 0xAFAFB6, tint: 0x2B2B2F, ink: 0x1C1C1E),
+            layout: Pigment(0x44505F, shade: 0x2F3946, tint: 0xCBD5E1),
+            navigation: Pigment(0xC9C4BC, shade: 0xA59F95, tint: 0x35312B, ink: 0x26231E)))
+
+    static let berry = Palette(
+        id: "berry", name: "Berry", dot: Color(hex: 0xFF6A13),
+        bench: Shade(0xF3ECEE, 0x150B0F), surface: Shade(0xFFFFFF, 0x24161B),
+        inset: Shade(0xF7F2F3, 0x372329), accent: Shade(0x8C1D46, 0xF58DB0),
+        pigments: Pigments(
+            actions: Pigment(0x23366F, shade: 0x162450, tint: 0xB9C8F5),
+            input: Pigment(0x8C1D46, shade: 0x65102F, tint: 0xFFBFD0),
+            display: Pigment(0xFFC08A, shade: 0xEE9A55, tint: 0x6E2C0B, ink: 0x552006),
+            layout: Pigment(0x5C6322, shade: 0x424812, tint: 0xDDE2A0),
+            navigation: Pigment(0xB4D4E4, shade: 0x7FB0C9, tint: 0x1C4256, ink: 0x123040)))
+
+    static let enamel = Palette(
+        id: "enamel", name: "Enamel", dot: Color(hex: 0xFF6A13),
+        bench: Shade(0xE9EEEE, 0x0B1315), surface: Shade(0xFFFFFF, 0x172225),
+        inset: Shade(0xEFF3F3, 0x223034), accent: Shade(0x006B75, 0x40C7CC),
+        pigments: Pigments(
+            actions: Pigment(0xD63C22, shade: 0xA82913, tint: 0xFFC4B0),
+            input: Pigment(0x00656F, shade: 0x004750, tint: 0x9FDCD3),
+            display: Pigment(0xF3A3BC, shade: 0xD9708F, tint: 0x7A1F45, ink: 0x5C1232),
+            layout: Pigment(0x2A49D0, shade: 0x1B329C, tint: 0xB4C5FF),
+            navigation: Pigment(0xF7B32B, shade: 0xD88C0A, tint: 0x6B3208, ink: 0x4F2404)))
+}
