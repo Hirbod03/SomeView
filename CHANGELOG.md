@@ -2,7 +2,7 @@
 
 The main changes in each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 0.3.1 - Unreleased
+## 0.3.1 - 2026-12-31
 
 Corrections to the lessons, after checking them against Apple's documentation ([#11](https://github.com/Hirbod03/SomeView/pull/11)).
 
