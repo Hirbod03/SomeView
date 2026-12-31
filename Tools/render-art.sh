@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 tool="$(mktemp -d)/render-art"
 xcrun swiftc -o "$tool" Tools/RenderArt/main.swift \
     TapLab/Design/Pigment.swift TapLab/Design/Specimen.swift \
-    TapLab/Models/AppIcon.swift TapLab/Models/Lesson.swift TapLab/Models/LessonLibrary.swift
+    TapLab/Models/AppIcon.swift TapLab/Models/Lesson.swift TapLab/Models/LessonLibrary.swift \
+    TapLab/Models/PracticeQuestions.swift
 "$tool"
 rm -r "$(dirname "$tool")"
