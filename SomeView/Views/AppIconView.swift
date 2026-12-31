@@ -16,18 +16,21 @@ final class HomeScreenIcon {
     /// one is chosen meanwhile, that one follows.
     func choose(_ icon: AppIcon) {
         current = icon
+        isShowingError = false
         guard !isChanging else { return }
         isChanging = true
         Task {
-            var actual = AppIcon(assetName: UIApplication.shared.alternateIconName)
-            while current != actual {
-                let target = current
+            // Compares names, because an earlier version of the app may have set one that's gone now.
+            var name = UIApplication.shared.alternateIconName
+            while current.assetName != name {
+                let target = current.assetName
                 do {
-                    try await UIApplication.shared.setAlternateIconName(target.assetName)
-                    actual = target
+                    try await UIApplication.shared.setAlternateIconName(target)
+                    name = target
                 } catch {
-                    current = actual
+                    current = AppIcon(assetName: name)
                     isShowingError = true
+                    break
                 }
             }
             isChanging = false
@@ -44,6 +47,8 @@ extension View {
         } message: {
             Text("iOS couldn't switch to that icon. Try again in a moment.")
         }
+        // An error from an earlier visit is old news.
+        .onAppear { homeScreen.isShowingError = false }
     }
 }
 
