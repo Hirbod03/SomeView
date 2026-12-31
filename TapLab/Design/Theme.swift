@@ -16,9 +16,9 @@ extension ShapeStyle where Self == Color {
 }
 
 extension Font {
-    /// The wide style used for titles. It grows with the reader's text size.
+    /// The serif style used for titles. It grows with the reader's text size.
     static func display(_ style: TextStyle) -> Font {
-        .system(style, weight: .bold).width(.expanded)
+        .system(style, design: .serif, weight: .bold)
     }
 }
 
@@ -58,9 +58,9 @@ enum Theme {
     /// SwiftUI has no way to set the font of a navigation title.
     static func styleNavigationTitles() {
         let size = UIFont.preferredFont(forTextStyle: .largeTitle).pointSize
-        UINavigationBar.appearance().largeTitleTextAttributes = [
-            .font: UIFont.systemFont(ofSize: size, weight: .bold, width: .expanded)
-        ]
+        let bold = UIFont.systemFont(ofSize: size, weight: .bold)
+        let serif = bold.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) }
+        UINavigationBar.appearance().largeTitleTextAttributes = [.font: serif ?? bold]
     }
 }
 
