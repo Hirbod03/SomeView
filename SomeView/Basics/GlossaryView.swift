@@ -8,15 +8,9 @@ struct GlossaryView: View {
         List(groups) { group in
             Section(group.title) {
                 ForEach(group.terms) { term in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(term.name).font(.headline)
-                        Text(term.meaning)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.vertical, 2)
-                    .accessibilityElement(children: .combine)
-                    .listRowBackground(Color.surface)
+                    TermText(term: term)
+                        .padding(.vertical, 2)
+                        .listRowBackground(Color.surface)
                 }
             }
         }
@@ -26,6 +20,21 @@ struct GlossaryView: View {
         }
         .navigationTitle("iOS lingo")
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search terms")
+    }
+}
+
+/// A term and what it means.
+struct TermText: View {
+    let term: GlossaryTerm
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(term.name).font(.headline)
+            Text(term.meaning)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

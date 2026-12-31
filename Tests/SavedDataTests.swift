@@ -12,9 +12,29 @@ struct SavedDataTests {
         """).launch()
 
         #expect(progress.isMastered(LessonLibrary.lesson(.toggle)))
-        #expect(progress.isInspected("searchField"))
         #expect(progress.roundsFinished == 0)
         #expect(progress.round == nil)
+    }
+
+    /// Everything 0.3.1 saves, from before there was a path.
+    @Test("Progress from 0.3.1 counts on the path")
+    func beforeThePath() {
+        let progress = Phone(savedProgress: """
+        {"basics": ["system", "names", "views", "frame", "describing", "state"],
+         "challenges": ["button.0"], "questions": ["button"], "saved": ["sheet"], "missed": ["menu.1"],
+         "inspected": ["title", "icon", "rewards", "search", "temperature", "drinks",
+                       "size", "quantity", "extraShot", "sweetness", "pickup", "order"],
+         "lastLesson": "menu", "roundsFinished": 2, "lastRound": {"score": 5, "total": 8}}
+        """).launch()
+
+        #expect(progress.isFinished(.cafe))
+        #expect(progress.isFinished(.chapter(.state)))
+        #expect(!progress.isFinished(.lesson(.button)))
+        // State is finished, but layout now comes before it.
+        #expect(progress.nextStep == .chapter(.layout))
+        #expect(progress.isSaved(.sheet))
+        #expect(progress.missedQuestions.map(\.id) == ["menu.1"])
+        #expect(progress.roundsFinished == 2)
     }
 
     @Test("Continues a round from when each lesson had one question")
@@ -49,7 +69,7 @@ struct SavedDataTests {
 
         #expect(progress.round == nil)
         #expect(progress.missedQuestions.isEmpty)
-        #expect(progress.suggestedLesson?.id == LessonLibrary.all.first?.id)
+        #expect(progress.nextStep == LearningPath.steps.first)
     }
 
     @Test("Keeps your place and score when a question before it is gone")
@@ -81,7 +101,7 @@ struct SavedDataTests {
     func damagedData() {
         let phone = Phone(savedProgress: "{\"challenges\": [")
         let progress = phone.launch()
-        #expect(progress.suggestedLesson?.id == LessonLibrary.all.first?.id)
+        #expect(progress.nextStep == LearningPath.steps.first)
 
         progress.toggleSaved(.list)
         #expect(phone.launch().isSaved(.list))

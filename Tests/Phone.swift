@@ -34,6 +34,14 @@ extension ProgressStore {
         passQuestion(lesson.question)
     }
 
+    func finish(_ step: PathStep) {
+        switch step {
+        case .chapter(let chapter): finishChapter(chapter)
+        case .lesson(let id): master(LessonLibrary.lesson(id))
+        case .cafe: CafePart.allCases.forEach(markInspected)
+        }
+    }
+
     /// Answers the current question and moves on.
     func play(correct: Bool) {
         answerRound(correct: correct)

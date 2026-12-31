@@ -58,7 +58,7 @@ extension LessonCategory {
 }
 
 extension Pigment {
-    /// The Basics share the color of the Input lessons.
+    /// The chapters share the color of the Input lessons.
     static var basics: Pigment { LessonCategory.input.pigment }
 }
 

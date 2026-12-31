@@ -42,7 +42,7 @@ private struct InspectableModifier: ViewModifier {
     }
 
     private var outline: some View {
-        let isFound = progress.isInspected(part.rawValue)
+        let isFound = progress.isInspected(part)
         return Button {
             inspector.inspect(part)
         } label: {

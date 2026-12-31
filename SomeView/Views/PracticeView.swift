@@ -49,8 +49,8 @@ struct PracticeView: View {
             } message: {
                 Text("It won't count as finished. Questions you missed are still kept for review.")
             }
-            .navigationDestination(for: ComponentID.self) { id in
-                LessonView(lesson: LessonLibrary.lesson(id))
+            .navigationDestination(for: PathStep.self) { step in
+                StepView(step, next: \.nextInLibrary)
             }
         }
     }
@@ -177,7 +177,7 @@ struct PracticeView: View {
             if !missed.isEmpty {
                 Section("Worth another look") {
                     ForEach(lessons) { lesson in
-                        NavigationLink(value: lesson.id) {
+                        NavigationLink(value: PathStep.lesson(lesson.id)) {
                             HStack(spacing: 14) {
                                 SpecimenTile(lesson: lesson, size: 40)
                                 Text(lesson.name)

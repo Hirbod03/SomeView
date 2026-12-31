@@ -3,7 +3,8 @@ import Foundation
 /// The short course on how iOS works, in reading order.
 enum BasicsChapter: String, CaseIterable, Identifiable {
     case system, names, views, frame
-    case describing, state, sharing, layout, modifiers
+    case describing, layout, modifiers
+    case state, sharing
 
     var id: String { rawValue }
     var number: Int { Self.allCases.firstIndex(of: self)! + 1 }
@@ -11,10 +12,6 @@ enum BasicsChapter: String, CaseIterable, Identifiable {
     var next: BasicsChapter? {
         Self.allCases.indices.contains(number) ? Self.allCases[number] : nil
     }
-
-    /// The first part is about ideas. The second introduces code in small pieces.
-    static let bigPicture: [BasicsChapter] = [.system, .names, .views, .frame]
-    static let intoCode: [BasicsChapter] = [.describing, .state, .sharing, .layout, .modifiers]
 }
 
 struct BasicsContent {
@@ -27,6 +24,8 @@ struct BasicsContent {
 
     let title: String
     let summary: String
+    /// Words from the chapter that people might search for.
+    let keywords: [String]
     /// Read before the interactive figure.
     let intro: [String]
     /// What to do with the figure.
@@ -49,6 +48,7 @@ extension BasicsChapter {
             BasicsContent(
                 title: "Where your app lives",
                 summary: "What iOS does, and what's left for you.",
+                keywords: ["system", "framework", "sandbox", "permission", "background"],
                 intro: ["iOS is an operating system. It shares one screen, one battery and one set of sensors between every app on the phone.",
                         "Your app never touches the hardware itself. It asks frameworks, which are libraries that ship with iOS, and they do the work."],
                 tryThis: "Tap each layer, from the top down.",
@@ -65,6 +65,7 @@ extension BasicsChapter {
             BasicsContent(
                 title: "Swift, SwiftUI and other names",
                 summary: "The words you'll hear all the time.",
+                keywords: ["Xcode", "UIKit", "Simulator", "TestFlight", "language"],
                 intro: ["Swift is a programming language, like Python or JavaScript. It gives you variables, functions and types.",
                         "SwiftUI is a framework written for Swift. It gives you things to put on screen, such as Text and Button. So you write Swift, and use SwiftUI.",
                         "If you know the web, it's a bit like JavaScript and React."],
@@ -72,7 +73,7 @@ extension BasicsChapter {
                 details: ["UIKit is the older way to build interfaces, and many apps mix it with SwiftUI. You'll also see Objective-C, the language that came before Swift.",
                           "Xcode is the Mac app you write all of this in. It includes the Simulator, a pretend iPhone for trying your app. Since Xcode 27, that opens in a window called Device Hub.",
                           "Finished apps are signed, to prove who made them. People can test them through TestFlight and download them from the App Store.",
-                          "You don't need to memorize these. They're all explained under iOS lingo on the Basics page."],
+                          "You don't need to memorize these. They're all explained under iOS lingo in the Library."],
                 takeaway: "Swift is the language. SwiftUI is the toolkit for screens. Xcode is where you use both.",
                 check: .init(
                     prompt: "You write a function that adds up prices, with nothing on screen. What are you using?",
@@ -84,6 +85,7 @@ extension BasicsChapter {
             BasicsContent(
                 title: "Screens are made of views",
                 summary: "What a component is, and how they nest.",
+                keywords: ["component", "tree", "parent", "child", "container"],
                 intro: ["Everything you see in an app is a view: each word, icon, button and row. “Component” is an everyday name for a view with a particular job, such as a toggle or a list.",
                         "Views contain other views. Some only arrange what's inside them and draw nothing themselves. Together they form a tree, like folders and files."],
                 tryThis: "Tap a view in the tree to find it on the contact card.",
@@ -100,6 +102,7 @@ extension BasicsChapter {
             BasicsContent(
                 title: "From a tap to pixels",
                 summary: "How iOS draws a screen, step by step.",
+                keywords: ["frame", "render", "refresh", "performance", "main thread"],
                 intro: ["The screen looks still, but it's ready to refresh many times a second: 60 on some iPhones, and up to 120 on others. Each refresh is called a frame.",
                         "When something changes, iOS and your app work through the same steps to prepare the next frame."],
                 tryThis: "Step through what happens when someone taps the heart.",
@@ -118,6 +121,7 @@ extension BasicsChapter {
             BasicsContent(
                 title: "Describe, don't command",
                 summary: "How SwiftUI code differs from step-by-step code.",
+                keywords: ["declarative", "body", "struct"],
                 intro: ["SwiftUI is Apple's framework for building interfaces in the Swift language. It's declarative: you describe what the screen should look like for the data you have now.",
                         "You don't write the steps to get there, such as “find the label, then change its text”. SwiftUI works those out."],
                 tryThis: "Change the number of items. The highlighted line is the one that applies.",
@@ -140,10 +144,53 @@ extension BasicsChapter {
                     distractors: ["Find the text view and set its text", "Delete the screen and draw it again", "Ask iOS to refresh the display"],
                     explanation: "The view describes the data. When the data changes, SwiftUI updates the text for you."))
 
+        case .layout:
+            BasicsContent(
+                title: "How views get their size",
+                summary: "A quick negotiation between parent and child.",
+                keywords: ["layout", "frame", "spacer", "width", "height"],
+                intro: ["iPhones and iPads come in many sizes, so you rarely give exact positions. Parents and children agree on sizes instead.",
+                        "First, the parent offers some space. Next, the child chooses its own size. Then the parent places the child."],
+                tryThis: "Change the space on offer, then compare how each view responds.",
+                details: ["Text takes only the room it needs and wraps when space is tight. A color takes everything it's offered. A view with a fixed frame ignores the offer.",
+                          "So when a layout looks wrong, ask what space the view was offered and what size it chose."],
+                code: """
+                HStack {
+                    Text("Brightness")  // as wide as its words
+                    Spacer()            // takes what's left over
+                    Text("40%")
+                }
+                .padding()              // a gap around the row
+                """,
+                takeaway: "The parent offers, the child chooses, the parent places.",
+                check: .init(
+                    prompt: "Who decides how big a Text view is?",
+                    answer: "The Text itself, based on the space it's offered",
+                    distractors: ["The parent, always", "The screen's resolution", "You, by setting its coordinates"],
+                    explanation: "A parent can offer more or less space, but the child has the final say on its size."))
+
+        case .modifiers:
+            BasicsContent(
+                title: "Shaping views with modifiers",
+                summary: "Reading the dotted lines in SwiftUI code.",
+                keywords: ["padding", "background", "order"],
+                intro: ["The lines that start with a dot are modifiers. Each one takes a view and returns a new view that wraps it, with one thing changed.",
+                        "Because each modifier wraps the result so far, their order matters."],
+                tryThis: "Swap the two modifiers and look at the blue area.",
+                details: ["Read modifiers from top to bottom, like layers of wrapping paper. A background covers whatever has been wrapped so far, including any padding already added.",
+                          "That's most of the grammar. Every component in this app is a view, with some data and a few modifiers."],
+                takeaway: "A modifier wraps a view. Read the chain from top to bottom.",
+                check: .init(
+                    prompt: "You want a colored background with a gap between its edge and the text. Which order works?",
+                    answer: "Padding first, then background",
+                    distractors: ["Background first, then padding", "Either order looks the same", "It can't be done with modifiers"],
+                    explanation: "Padding makes the view bigger, and then the background fills all of it."))
+
         case .state:
             BasicsContent(
                 title: "State drives the screen",
                 summary: "Why the screen updates by itself.",
+                keywords: ["@State", "update", "variable"],
                 intro: ["State is data that can change while the app runs: a count, some typed text, whether a switch is on.",
                         "Mark a property with @State and SwiftUI stores it and watches it. When it changes, SwiftUI runs body again and updates what's different."],
                 tryThis: "Tap the button and watch body run again.",
@@ -171,6 +218,7 @@ extension BasicsChapter {
             BasicsContent(
                 title: "How components talk",
                 summary: "Passing data down, and changes back up.",
+                keywords: ["@Binding", "binding", "environment", "share", "pass data"],
                 intro: ["Two components often need the same value. A slider sets a photo's brightness, and a label shows it.",
                         "Don't keep two copies, because they'd drift apart. Let the parent own the value and share it with its children."],
                 tryThis: "Drag the slider. The label is a different component, but it follows.",
@@ -204,46 +252,6 @@ extension BasicsChapter {
                     answer: "A binding: $name",
                     distractors: ["The plain value: name", "A copy that the child keeps in @State", "Nothing, children can see everything"],
                     explanation: "The child needs to write as well as read. With a copy, the parent would never hear about the edits."))
-
-        case .layout:
-            BasicsContent(
-                title: "How views get their size",
-                summary: "A quick negotiation between parent and child.",
-                intro: ["iPhones and iPads come in many sizes, so you rarely give exact positions. Parents and children agree on sizes instead.",
-                        "First, the parent offers some space. Next, the child chooses its own size. Then the parent places the child."],
-                tryThis: "Change the space on offer, then compare how each view responds.",
-                details: ["Text takes only the room it needs and wraps when space is tight. A color takes everything it's offered. A view with a fixed frame ignores the offer.",
-                          "So when a layout looks wrong, ask what space the view was offered and what size it chose."],
-                code: """
-                HStack {
-                    Text("Brightness")  // as wide as its words
-                    Spacer()            // takes what's left over
-                    Text("40%")
-                }
-                .padding()              // a gap around the row
-                """,
-                takeaway: "The parent offers, the child chooses, the parent places.",
-                check: .init(
-                    prompt: "Who decides how big a Text view is?",
-                    answer: "The Text itself, based on the space it's offered",
-                    distractors: ["The parent, always", "The screen's resolution", "You, by setting its coordinates"],
-                    explanation: "A parent can offer more or less space, but the child has the final say on its size."))
-
-        case .modifiers:
-            BasicsContent(
-                title: "Shaping views with modifiers",
-                summary: "Reading the dotted lines in SwiftUI code.",
-                intro: ["The lines that start with a dot are modifiers. Each one takes a view and returns a new view that wraps it, with one thing changed.",
-                        "Because each modifier wraps the result so far, their order matters."],
-                tryThis: "Swap the two modifiers and look at the blue area.",
-                details: ["Read modifiers from top to bottom, like layers of wrapping paper. A background covers whatever has been wrapped so far, including any padding already added.",
-                          "That's all the grammar you need. Every component in this app is a view, with some data and a few modifiers."],
-                takeaway: "A modifier wraps a view. Read the chain from top to bottom.",
-                check: .init(
-                    prompt: "You want a colored background with a gap between its edge and the text. Which order works?",
-                    answer: "Padding first, then background",
-                    distractors: ["Background first, then padding", "Either order looks the same", "It can't be done with modifiers"],
-                    explanation: "Padding makes the view bigger, and then the background fills all of it."))
         }
     }
 }

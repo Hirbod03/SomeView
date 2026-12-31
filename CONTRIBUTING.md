@@ -35,12 +35,13 @@ security find-certificate -c "Apple Development" -p | openssl x509 -noout -subje
 ```
 SomeView/
 ├── SomeViewApp.swift App entry point; creates the shared ProgressStore
-├── Models/           Lessons, chapters, questions, icons and saved progress
-├── Views/            Tabs, catalog, lesson page, practice and settings
+├── Models/           The path, lessons, chapters, questions, icons and saved progress
+├── Learn/            The Learn tab, and the page that shows any step of the path
+├── Views/            Tabs, Library, lesson page, practice and settings
 ├── Design/           Theme, color schemes and the drawing of each component
-├── Basics/           The Basics chapters, their figures and the iOS lingo page
+├── Basics/           The chapters, their figures and the iOS lingo page
 ├── Demos/            The live demo of each component
-├── Explore/          The café screen and its inspector
+├── Cafe/             The café screen and its inspector
 └── Assets.xcassets   App icons and colors
 Config/               Signing settings
 Tools/                Exports the app icons from the drawings
@@ -51,6 +52,7 @@ docs/                 Design guide and README images
 
 A few things worth knowing:
 
+- **The path is a list of steps.** `LearningPath` puts every chapter, every lesson and the café in order. A `PathStep` can be of any kind, and `StepView` shows it. A new kind of step needs a case in `PathStep`, and the compiler points to the rest.
 - **Demos report progress through a closure.** Each demo calls `complete(index)`, and the lesson page records it. Demos don't know about `ProgressStore`.
 - **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
 - **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
@@ -65,6 +67,7 @@ A few things worth knowing:
 2. Write its lesson in `Models/LessonLibrary.swift`, and more questions about it in `Models/PracticeQuestions.swift`.
 3. Build its demo with `DemoScaffold` and add it to `Demos/DemoView.swift`.
 4. Draw it in `Design/Specimen.swift`, following the [design guide](docs/design/point-of-contact.md).
+5. Add it to a stage in `Models/LearningPath.swift`, or to the optional steps. A test fails until you do.
 
 The compiler reports an error until steps 2 to 4 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`.
 

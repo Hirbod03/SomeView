@@ -1,24 +1,10 @@
 import SwiftUI
 
-/// Shows a lesson, and swaps in the next one so Back always leaves the lessons.
-struct LessonView: View {
-    @State private var lesson: Lesson
-
-    init(lesson: Lesson) {
-        _lesson = State(initialValue: lesson)
-    }
-
-    var body: some View {
-        LessonPage(lesson: lesson) { lesson = $0 }
-            .id(lesson.id)
-    }
-}
-
 /// One component: play with it, read about it, then check you understood it.
-private struct LessonPage: View {
+struct LessonView: View {
     @Environment(ProgressStore.self) private var progress
     let lesson: Lesson
-    let open: (Lesson) -> Void
+    let next: NextStep?
     /// A new value gives the demo a new identity, which resets its state.
     @State private var demoRun = 0
     @State private var isReadingDocs = false
@@ -56,20 +42,7 @@ private struct LessonPage: View {
 
                 Button("Read Apple's documentation", systemImage: "book") { isReadingDocs = true }
 
-                if let next = lesson.next {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Next: \(next.name)")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Button { open(next) } label: {
-                            Text("Next lesson")
-                                .frame(maxWidth: .infinity)
-                                .foregroundStyle(.surface)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                    }
-                }
+                if let next { NextStepButton(next: next) }
             }
             .page()
         }
@@ -85,7 +58,6 @@ private struct LessonPage: View {
         .fullScreenCover(isPresented: $isReadingDocs) {
             SafariView(url: lesson.docURL).ignoresSafeArea()
         }
-        .onAppear { progress.openLesson(lesson.id) }
     }
 
     private var header: some View {
@@ -196,7 +168,7 @@ private struct BulletList: View {
 
 #Preview {
     NavigationStack {
-        LessonView(lesson: LessonLibrary.lesson(.button))
+        LessonView(lesson: LessonLibrary.lesson(.button), next: nil)
     }
     .environment(ProgressStore())
 }

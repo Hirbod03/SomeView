@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A small but working café order screen, as the sections of a Form. It's the specimen in the Explore tab.
+/// A small but working café order screen, as the sections of a Form. It's the screen that a step of the path takes apart.
 struct CafeView: View {
     private struct Drink: Identifiable {
         let name: String

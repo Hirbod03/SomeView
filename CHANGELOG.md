@@ -4,12 +4,21 @@ The main changes in each version. The format follows [Keep a Changelog](https://
 
 ## 0.4 - Unreleased
 
+### Added
+
+- The Learn tab, a path in four stages through the chapters, the café and the lessons. It shows what to do next, with one button to start or continue. Nothing is locked, and six lessons are optional
+- The Library tab, with every lesson, chapter and term in one place. One search covers them all
+
 ### Changed
 
+- Three tabs replace four: Learn, Practice and Library. The café used to be the Explore tab, and is now a step on the path and a page in the Library. Progress carries over
+- The chapters about layout and modifiers come before the ones about state and sharing data
+- Lessons opened from the path lead to the next step on it, and ones opened from the café lead back there
 - The café in Explore follows Apple's guidelines. It's a form now, placing an order confirms it on the screen instead of in an alert, and size is a picker
 
 ### Fixed
 
+- Opening a lesson no longer changes which one the app suggests next. The first unfinished step always comes first
 - Searching for a drink in the café no longer leaves one selected that you can't see
 - The Button demo calls its first style Borderless, which is what its code uses. It said Plain, which is another style
 - The Menu demo no longer has Clear All in a menu for adding things

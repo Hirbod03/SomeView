@@ -10,10 +10,12 @@ body:
     attributes:
       label: Where is it?
       options:
-        - Basics
-        - Explore
-        - Components (a lesson or demo)
+        - Learn (the path)
+        - A chapter
+        - A lesson or demo
+        - The café
         - Practice
+        - Library
         - Settings
         - Building or running the app
         - Somewhere else

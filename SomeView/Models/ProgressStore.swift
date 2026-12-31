@@ -16,7 +16,6 @@ final class ProgressStore {
         var basics: Set<String> = []
         var saved: Set<String> = []
         var missed: Set<String> = []
-        var lastLesson: String?
         var roundsFinished = 0
         var lastRound: RoundResult?
         var round: QuizRound?
@@ -32,7 +31,6 @@ final class ProgressStore {
             basics = try container.decodeIfPresent(Set<String>.self, forKey: .basics) ?? []
             saved = try container.decodeIfPresent(Set<String>.self, forKey: .saved) ?? []
             missed = try container.decodeIfPresent(Set<String>.self, forKey: .missed) ?? []
-            lastLesson = try container.decodeIfPresent(String.self, forKey: .lastLesson)
             roundsFinished = try container.decodeIfPresent(Int.self, forKey: .roundsFinished) ?? 0
             lastRound = try container.decodeIfPresent(RoundResult.self, forKey: .lastRound)
             // A round this version can't read isn't worth losing the rest over.
@@ -102,20 +100,26 @@ final class ProgressStore {
         }
     }
 
-    // MARK: Picking up where you left off
+    // MARK: The path
 
-    func openLesson(_ id: ComponentID) {
-        guard snapshot.lastLesson != id.rawValue else { return }
-        snapshot.lastLesson = id.rawValue
-        save()
+    func isFinished(_ step: PathStep) -> Bool {
+        switch step {
+        case .chapter(let chapter): isFinished(chapter)
+        case .lesson(let id): isMastered(LessonLibrary.lesson(id))
+        case .cafe: partsFound == CafePart.allCases.count
+        }
     }
 
-    /// The last lesson opened, or the next unmastered one after it.
-    /// Nil once every lesson is mastered.
-    var suggestedLesson: Lesson? {
-        let all = LessonLibrary.all
-        let start = all.firstIndex { $0.id.rawValue == snapshot.lastLesson } ?? 0
-        return (all[start...] + all[..<start]).first { !isMastered($0) }
+    /// The first step that isn't finished, however many later ones are. Opening
+    /// another step doesn't change it. Nil once the whole path is finished.
+    var nextStep: PathStep? {
+        LearningPath.steps.first { !isFinished($0) }
+    }
+
+    /// False until the learner has done something in a chapter, a lesson or the café.
+    var hasStarted: Bool {
+        !(snapshot.basics.isEmpty && snapshot.challenges.isEmpty
+          && snapshot.questions.isEmpty && snapshot.inspected.isEmpty)
     }
 
     // MARK: Practice
@@ -174,7 +178,7 @@ final class ProgressStore {
         }
     }
 
-    // MARK: Basics
+    // MARK: Chapters
 
     func finishChapter(_ chapter: BasicsChapter) {
         insert(chapter.rawValue, into: \.basics)
@@ -184,14 +188,18 @@ final class ProgressStore {
         snapshot.basics.contains(chapter.rawValue)
     }
 
-    // MARK: Inspector
+    // MARK: The café
 
-    func markInspected(_ part: String) {
-        insert(part, into: \.inspected)
+    func markInspected(_ part: CafePart) {
+        insert(part.rawValue, into: \.inspected)
     }
 
-    func isInspected(_ part: String) -> Bool {
-        snapshot.inspected.contains(part)
+    func isInspected(_ part: CafePart) -> Bool {
+        snapshot.inspected.contains(part.rawValue)
+    }
+
+    var partsFound: Int {
+        CafePart.allCases.filter(isInspected).count
     }
 
     // MARK: Storage
