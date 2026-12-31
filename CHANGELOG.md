@@ -2,7 +2,7 @@
 
 The main changes in each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 0.3 - Unreleased
+## 0.3 - 2026-12-31
 
 The app is now called Some View. It used to be TapLab. Installed copies keep their progress.
 
@@ -16,7 +16,7 @@ The app is now called Some View. It used to be TapLab. Installed copies keep the
 ### Changed
 
 - Iris is the new default color scheme, so the app looks different after updating. The original look is now called Enamel
-- The default app icon is now in the Iris colors. If you chose another icon in 0.2, other than the original one, you need to choose it again
+- The default app icon is now in the Iris colors. If you chose another icon in 0.2, you may need to choose it again
 - Titles use New York, the system's serif font ([#5](https://github.com/Hirbod03/SomeView/pull/5))
 - Signing settings are read from `Config/`, so a personal team ID stays out of the project
 
