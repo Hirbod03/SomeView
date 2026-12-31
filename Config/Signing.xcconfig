@@ -1,0 +1,11 @@
+// Signing settings for the app. Don't put your own here.
+//
+// To build for a device, create Config/Local.xcconfig, which Git ignores:
+//
+//     DEVELOPMENT_TEAM = YOUR_TEAM_ID
+//     PRODUCT_BUNDLE_IDENTIFIER = com.yourname.TapLab
+
+DEVELOPMENT_TEAM =
+PRODUCT_BUNDLE_IDENTIFIER = com.example.TapLab
+
+#include? "Local.xcconfig"
