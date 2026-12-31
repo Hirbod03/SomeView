@@ -1,0 +1,50 @@
+name: Bug or mistake
+description: Something is broken, or a lesson says something wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public, so leave out personal details such as your team ID or email address.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is it?
+      options:
+        - Basics
+        - Explore
+        - Components (a lesson or demo)
+        - Practice
+        - Settings
+        - Building or running the app
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong?
+      description: What happened, and what you expected. For a mistake in a lesson, quote the text and link to a source if you have one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Components
+        2. Tap Menu
+        3. ...
+  - type: input
+    id: device
+    attributes:
+      label: Device and iOS version
+      placeholder: iPhone 17 simulator, iOS 27.3
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit
+      placeholder: "0.2"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs

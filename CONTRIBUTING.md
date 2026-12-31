@@ -1,0 +1,86 @@
+# Contributing to TapLab
+
+Thanks for helping. Fixes to lessons, new practice questions, bug reports and code are all welcome. By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Before you start
+
+- **Found a bug or a mistake in a lesson?** [Open an issue](https://github.com/Hirbod03/TapLab/issues/new/choose).
+- **Want to add a component or change how something works?** Open an issue first, so we can agree on it before you spend time on it.
+- **Small fix?** Go straight to a pull request.
+- **Security problem?** Report it [privately](SECURITY.md).
+
+## Set up
+
+You need a Mac with Xcode 16 or later. Fork and clone the repository, open `TapLab.xcodeproj` and run it in a simulator. There are no packages to install.
+
+### Build for your own device
+
+Create `Config/Local.xcconfig` with your own values:
+
+```
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.TapLab
+```
+
+Git ignores this file, so your team ID stays out of your commits. If you choose a team under **Signing & Capabilities** instead, Xcode writes it into the project file. Undo that change before you commit.
+
+Your team ID is the `OU` value this prints, once Xcode has created a development certificate for you:
+
+```sh
+security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
+```
+
+## How the code is organized
+
+```
+TapLab/
+├── TapLabApp.swift   App entry point; creates the shared ProgressStore
+├── Models/           Lessons, chapters, questions, icons and saved progress
+├── Views/            Tabs, catalog, lesson page, practice and settings
+├── Design/           Theme, colors and the drawing of each component
+├── Basics/           The Basics chapters, their figures and the iOS lingo page
+├── Demos/            The live demo of each component
+├── Explore/          The café screen and its inspector
+└── Assets.xcassets   App icons and colors
+Config/               Signing settings
+Tools/                Exports the app icons from the drawings
+docs/                 Design guide and README images
+```
+
+A few things worth knowing:
+
+- **Demos report progress through a closure.** Each demo calls `complete(index)`, and the lesson page records it. Demos don't know about `ProgressStore`.
+- **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
+- **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
+- **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Progress saved by older versions has to keep loading.
+- **New files are picked up automatically.** Anything you add to the `TapLab` folder becomes part of the app.
+
+## Add a component
+
+1. Add a case to `ComponentID` in `Models/Lesson.swift`.
+2. Write its lesson in `Models/LessonLibrary.swift`, and more questions about it in `Models/PracticeQuestions.swift`.
+3. Build its demo with `DemoScaffold` and add it to `Demos/DemoView.swift`.
+4. Draw it in `Design/Specimen.swift`, following the [design guide](docs/design/point-of-contact.md).
+
+The compiler reports an error until steps 2 to 4 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`.
+
+## Change a drawing or an app icon
+
+The app icons are exported from the drawings. After changing a drawing or a color, run:
+
+```sh
+Tools/render-art.sh
+```
+
+To offer another icon, add a case to `AppIcon` that matches a `ComponentID`, then run the script. Xcode includes the new icon automatically.
+
+## Open a pull request
+
+- Keep it to one change, and say why it's needed.
+- Match the style of the code around it. Don't add third-party packages.
+- Keep standard controls looking standard, because they're what the app teaches.
+- Write lesson text in plain words, for someone who can program but is new to iOS.
+- There are no automated tests, so say what you checked and on which device and iOS version. For visual changes, look at dark mode and a large text size, and add screenshots.
+- Check that your team ID, bundle identifier and other personal details aren't in the diff.
+
+Contributions are released under the [MIT License](LICENSE).

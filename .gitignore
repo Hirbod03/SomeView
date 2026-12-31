@@ -1,4 +1,27 @@
+# macOS
 .DS_Store
-xcuserdata/
+
+# Xcode
 DerivedData/
 build/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+*.ipa
+*.dSYM/
+*.dSYM.zip
+
+# Your own signing settings and certificates
+Config/Local.xcconfig
+*.mobileprovision
+*.p12
+*.cer
+
+# Secrets
+.env
+.env.*
+
+# Editors and tools
+.claude/
+.vscode/
+.idea/

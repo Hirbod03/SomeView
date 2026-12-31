@@ -1,11 +1,15 @@
-# TapLab (beta)
+# TapLab
 
-> [!WARNING]
-> **TapLab is a work in progress.** This is an early beta (version 0.2). Lessons, screens and code can change at any time, and some things may be unfinished or broken. It isn't on the App Store or TestFlight, so for now you build it yourself with Xcode. See [Testing status](#testing-status) for what has and hasn't been checked.
+[![License: MIT](https://img.shields.io/badge/license-MIT-00656F)](LICENSE)
+![Platform: iOS 17 or later](https://img.shields.io/badge/iOS-17%2B-2A49D0)
+![Status: beta](https://img.shields.io/badge/status-beta-FF6A13)
 
 An iPhone and iPad app that teaches iOS components by letting you use them. Start with how iOS works, tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
 
 Built with SwiftUI. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
+
+> [!NOTE]
+> TapLab is in beta, so lessons, screens and code can still change. It isn't on the App Store or TestFlight. For now, you build it yourself with Xcode.
 
 | Basics | Explore | Inspector | Components | Lesson | Practice |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -14,14 +18,12 @@ Built with SwiftUI. There are no accounts, no analytics and no third-party packa
 ## Contents
 
 - [What's in the app](#whats-in-the-app)
-- [Requirements](#requirements)
-- [Run it in the simulator](#run-it-in-the-simulator)
-- [Run it on your iPhone](#run-it-on-your-iphone)
-- [How the code is organized](#how-the-code-is-organized)
+- [Get started](#get-started)
 - [Design](#design)
-- [Add a component](#add-a-component)
-- [Testing status](#testing-status)
+- [Project status](#project-status)
 - [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## What's in the app
 
@@ -85,12 +87,11 @@ There are nine icons. Eight picture a component, and the ninth is the original o
 
 <img src="docs/images/app-icons.png" width="200" alt="The App icon page with nine icons to choose from">
 
-## Requirements
+## Get started
 
-- A Mac with Xcode 16 or later
-- iOS 17 or later on the simulator or device
+You need a Mac with Xcode 16 or later. TapLab runs on iOS 17 or later.
 
-## Run it in the simulator
+### In the simulator
 
 1. Clone this repository and open `TapLab.xcodeproj`.
 2. Choose an iPhone or iPad simulator.
@@ -103,7 +104,7 @@ xcodebuild -project TapLab.xcodeproj -scheme TapLab \
   -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
-## Run it on your iPhone
+### On your iPhone
 
 1. Sign in with your Apple Account in Xcode's settings. A free account works.
 2. Select the **TapLab** target, open **Signing & Capabilities** and choose your team.
@@ -112,85 +113,19 @@ xcodebuild -project TapLab.xcodeproj -scheme TapLab \
 5. Turn on **Settings → Privacy & Security → Developer Mode** on the iPhone, which restarts it.
 6. Choose your iPhone in Xcode and press Run (⌘R).
 
-With a free account, the app stops opening after 7 days. Run it from Xcode again to renew it.
-
-## How the code is organized
-
-```
-TapLab/
-├── TapLabApp.swift          App entry point; creates the shared ProgressStore
-├── Models/
-│   ├── AppIcon.swift            The icons people can choose
-│   ├── BasicsChapter.swift      The 9 Basics chapters and their text
-│   ├── Glossary.swift           The terms on the iOS lingo page
-│   ├── Lesson.swift             ComponentID, LessonCategory, Lesson and Question
-│   ├── LessonLibrary.swift      The text of all 20 lessons
-│   ├── PracticeQuestions.swift  The 60 questions that only Practice asks
-│   ├── ProgressStore.swift      Progress, saved to UserDefaults
-│   └── QuizRound.swift          One round of practice questions
-├── Views/                   Tabs, catalog, lesson page, practice, settings, app icon, question card, code block, web page
-├── Design/
-│   ├── Theme.swift          Title font, cards, backgrounds and progress dots
-│   ├── Pigment.swift        The colors of each lesson group
-│   └── Specimen.swift       The drawing of each component
-├── Basics/
-│   ├── BasicsView.swift     The chapter list and chapter page
-│   ├── ChapterFigure.swift  The interactive figure in each chapter
-│   └── GlossaryView.swift   The iOS lingo page
-├── Demos/
-│   ├── DemoView.swift       Picks the demo for a component; holds DemoScaffold
-│   └── *Demos.swift         The live demos, grouped like the lessons
-├── Explore/
-│   ├── ExploreView.swift    Inspect and Use modes, and the inspector panel
-│   ├── CafeView.swift       The café screen
-│   ├── CafePart.swift       The 12 inspectable parts, with reasons and code
-│   └── Inspectable.swift    The .inspectable(_:) modifier
-└── Assets.xcassets          App icons and colors
-Tools/
-└── render-art.sh            Exports the app icons from the drawings
-```
-
-A few things worth knowing:
-
-- **Demos report progress through a closure.** Each demo calls `complete(index)`, and the lesson page records it. Demos don't know about `ProgressStore`.
-- **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
-- **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
-- **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Settings and the last open tab have their own keys.
+If you plan to contribute, [keep your signing settings in a local file](CONTRIBUTING.md#build-for-your-own-device) instead of steps 2 and 3, so they stay out of your commits.
 
 ## Design
 
 ![All 20 component drawings on one sheet, in five colors](docs/design/specimens.png)
 
-Every component has a flat drawing of itself with one orange dot, the point of contact. Each lesson group has its own color. In the app, orange marks what comes next. Buttons, pickers and other controls keep their standard look, because they're what the app teaches. The thinking behind it is in [Point of Contact](docs/design/point-of-contact.md).
+Every component has a flat drawing of itself with one orange dot, the point of contact. Each lesson group has its own color. Buttons, pickers and other controls keep their standard look, because they're what the app teaches. The [design guide](docs/design/point-of-contact.md) has the details.
 
-The app icons are exported from the same drawings. After changing a drawing or a color, run:
+## Project status
 
-```sh
-Tools/render-art.sh
-```
+The current version is 0.2. The [changelog](CHANGELOG.md) lists what's new.
 
-To offer another icon, add a case to `AppIcon` that matches a `ComponentID`, then run the script. Xcode includes the new icon automatically.
-
-## Add a component
-
-1. Add a case to `ComponentID` in `Models/Lesson.swift`.
-2. Write its lesson in `Models/LessonLibrary.swift`, and more questions about it in `Models/PracticeQuestions.swift`.
-3. Build its demo with `DemoScaffold` and add it to `Demos/DemoView.swift`.
-4. Draw it in `Design/Specimen.swift`, with one point of contact.
-
-The compiler reports an error until steps 2 to 4 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`. New files in the `TapLab` folder are added to the project automatically.
-
-## Testing status
-
-The app was built with Xcode 27.3 and checked on simulators running iOS 27.3. Version 0.1 was checked in full on an iPhone 17: the Basics chapters, all 20 demos and their challenges, Explore, Practice, search, and saving and resetting progress. Version 0.2 checks covered what changed: saved lessons, filters, lesson order, resetting demos, Practice and Settings.
-
-The new design and the icon picker were checked on an iPhone 17 in light mode, dark mode and an accessibility text size, and on an iPad (A16) in light mode. That covered every tab, a few lessons, a Basics chapter, the inspector, a round of Practice and changing the icon. It didn't cover all 20 lessons again.
-
-The latest conveniences were checked on both devices in light mode: reopening on the last tab, continuing a round after closing the app, Settings from every tab, wrapped code, reading Apple's documentation in the app, and the buttons that clear a filter.
-
-The 60 extra practice questions were checked without a simulator: the app builds, and a script confirmed that every question is complete and that progress saved by the previous version still loads. They haven't been seen on a device yet.
-
-Not checked yet: a physical iPhone or iPad (including the vibration after an answer), landscape, the dark and tinted Home Screen icons, and iOS 17, the oldest supported version. The repository has no automated tests.
+TapLab has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices, in landscape and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/TapLab/issues/new/choose).
 
 ## Troubleshooting
 
@@ -199,3 +134,11 @@ Not checked yet: a physical iPhone or iPad (including the vibration after an ans
 | "No Accounts" or "No profiles for 'com.example.TapLab' were found" | Sign in to Xcode, choose your team and use a unique bundle identifier. |
 | Your iPhone is listed as unavailable | Unlock it, reconnect the cable, tap Trust and check that Developer Mode is on. |
 | The app no longer opens on your iPhone | A build from a free account lasts 7 days. Run it from Xcode again. |
+
+## Contributing
+
+Bug reports, lesson fixes, new questions and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is organized, how to add a component and what to check before a pull request. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and report security problems [privately](SECURITY.md).
+
+## License
+
+TapLab is available under the [MIT License](LICENSE).
