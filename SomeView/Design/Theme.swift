@@ -44,7 +44,8 @@ extension UIColor {
 extension ShapeStyle where Self == Color {
     /// Behind everything.
     static var bench: Color { Color(UIColor(Theme.shared.palette.bench)) }
-    /// Cards on the bench.
+    /// Cards on the bench. It's also for text on the accent color, because white
+    /// can't be read on the pale accents of dark mode.
     static var surface: Color { Color(UIColor(Theme.shared.palette.surface)) }
     /// Areas within a card.
     static var inset: Color { Color(UIColor(Theme.shared.palette.inset)) }

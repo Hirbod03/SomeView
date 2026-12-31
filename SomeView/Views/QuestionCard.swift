@@ -56,7 +56,9 @@ struct QuestionCard: View {
                             .foregroundStyle(.secondary)
                     }
                     if !isCorrect && allowsRetry {
+                        // Bordered, because an accent color can be as gray as the text around it.
                         Button("Try again") { selection = nil }
+                            .buttonStyle(.bordered)
                     }
                 }
                 .padding(.top, 4)
