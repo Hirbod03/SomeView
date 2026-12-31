@@ -49,7 +49,7 @@ private struct LessonPage: View {
                 }
                 LessonSection(title: "Check yourself") {
                     QuestionCard(question: lesson.question, allowsRetry: true) { isCorrect in
-                        if isCorrect { progress.passQuestion(lesson.id) }
+                        if isCorrect { progress.passQuestion(lesson.question) }
                     }
                     .card()
                 }
