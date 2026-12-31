@@ -20,6 +20,7 @@ Built with SwiftUI. There are no accounts, no analytics and no third-party packa
 - [How the code is organized](#how-the-code-is-organized)
 - [Design](#design)
 - [Add a component](#add-a-component)
+- [Run the tests](#run-the-tests)
 - [Testing status](#testing-status)
 - [Troubleshooting](#troubleshooting)
 
@@ -148,6 +149,9 @@ TapLab/
 └── Assets.xcassets          App icons and colors
 Tools/
 └── render-art.sh            Exports the app icons from the drawings
+Tests/                       Tests of everything in Models
+Package.swift                Lets the tests run without a simulator; the app doesn't use it
+.github/workflows/ci.yml     Runs the tests and builds the app on GitHub
 ```
 
 A few things worth knowing:
@@ -180,6 +184,18 @@ To offer another icon, add a case to `AppIcon` that matches a `ComponentID`, the
 
 The compiler reports an error until steps 2 to 4 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`. New files in the `TapLab` folder are added to the project automatically.
 
+Then run the tests. They catch mistakes the compiler can't, such as two questions with the same number.
+
+## Run the tests
+
+```sh
+swift test
+```
+
+This takes a few seconds and doesn't need a simulator. The tests call the code in `TapLab/Models` directly: lesson progress, practice rounds, progress saved by older versions, search, and the content of every lesson and question. Keep that folder free of SwiftUI and UIKit, so it still runs on a Mac.
+
+GitHub runs the same tests and builds the app for every pull request and every change to `master`.
+
 ## Testing status
 
 The app was built with Xcode 27.3 and checked on simulators running iOS 27.3. Version 0.1 was checked in full on an iPhone 17: the Basics chapters, all 20 demos and their challenges, Explore, Practice, search, and saving and resetting progress. Version 0.2 checks covered what changed: saved lessons, filters, lesson order, resetting demos, Practice and Settings.
@@ -190,7 +206,7 @@ The latest conveniences were checked on both devices in light mode: reopening on
 
 The 60 extra practice questions were checked without a simulator: the app builds, and a script confirmed that every question is complete and that progress saved by the previous version still loads. They haven't been seen on a device yet.
 
-Not checked yet: a physical iPhone or iPad (including the vibration after an answer), landscape, the dark and tinted Home Screen icons, and iOS 17, the oldest supported version. The repository has no automated tests.
+Not checked yet: a physical iPhone or iPad (including the vibration after an answer), landscape, the dark and tinted Home Screen icons, and iOS 17, the oldest supported version. The automated tests don't cover the screens, so whether using a demo completes its challenges still has to be checked by hand.
 
 ## Troubleshooting
 
