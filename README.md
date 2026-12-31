@@ -1,4 +1,4 @@
-# Some View
+# SomeView
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-00656F)](LICENSE)
 ![Platform: iOS 17 or later](https://img.shields.io/badge/iOS-17%2B-2A49D0)
@@ -9,7 +9,7 @@ An iPhone and iPad app that teaches iOS components by letting you use them. Star
 Built with SwiftUI, and named after `some View`, the type in the `var body: some View` line of every SwiftUI screen. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
 
 > [!NOTE]
-> Some View is in beta, so lessons, screens and code can still change. It isn't on the App Store or TestFlight. For now, you build it yourself with Xcode.
+> SomeView is in beta, so lessons, screens and code can still change. It isn't on the App Store or TestFlight. For now, you build it yourself with Xcode.
 
 | Basics | Explore | Inspector | Components | Lesson | Practice |
 | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -101,7 +101,7 @@ Choosing a scheme doesn't change the icon on your Home Screen. A button on the *
 
 ## Get started
 
-You need a Mac with Xcode 16 or later. Some View runs on iOS 17 or later.
+You need a Mac with Xcode 16 or later. SomeView runs on iOS 17 or later.
 
 ### In the simulator
 
@@ -137,7 +137,7 @@ Every component has a flat drawing of itself with one bright dot, the point of c
 
 The current version is 0.3. The [changelog](CHANGELOG.md) lists what's new.
 
-Some View has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices, in landscape and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/SomeView/issues/new/choose).
+SomeView has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices, in landscape and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/SomeView/issues/new/choose).
 
 ## Troubleshooting
 
@@ -153,4 +153,4 @@ Bug reports, lesson fixes, new questions and code are welcome. [CONTRIBUTING.md]
 
 ## License
 
-Some View is available under the [MIT License](LICENSE).
+SomeView is available under the [MIT License](LICENSE).

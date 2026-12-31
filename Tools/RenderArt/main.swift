@@ -69,7 +69,7 @@ struct SpecimenSheet: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Point of Contact").font(.system(size: 92, weight: .bold, design: .serif))
                 Spacer()
-                Text("Some View").font(.system(size: 30, weight: .medium, design: .serif))
+                Text("SomeView").font(.system(size: 30, weight: .medium, design: .serif))
             }
             .padding(.bottom, 92)
             VStack(alignment: .leading, spacing: 58) {

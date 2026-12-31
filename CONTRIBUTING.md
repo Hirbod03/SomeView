@@ -1,4 +1,4 @@
-# Contributing to Some View
+# Contributing to SomeView
 
 Thanks for helping. Fixes to lessons, new practice questions, bug reports and code are all welcome. By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
