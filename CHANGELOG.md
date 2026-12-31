@@ -2,6 +2,20 @@
 
 The main changes in each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.4 - Unreleased
+
+### Changed
+
+- The café in Explore follows Apple's guidelines. It's a form now, placing an order confirms it on the screen instead of in an alert, and size is a picker
+
+### Fixed
+
+- Searching for a drink in the café no longer leaves one selected that you can't see
+- The Button demo calls its first style Borderless, which is what its code uses. It said Plain, which is another style
+- The Menu demo no longer has Clear All in a menu for adding things
+- The ProgressView demo says what it's waiting for, instead of only "Loading"
+- The TabView lesson and one of its practice questions no longer say that an app should have 3 to 5 tabs
+
 ## 0.3.1 - 2026-12-31
 
 Corrections to the lessons, after checking them against Apple's documentation ([#11](https://github.com/Hirbod03/SomeView/pull/11)).

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ButtonDemo: View {
-    private enum Style { case plain, bordered, prominent }
+    private enum Style { case borderless, bordered, prominent }
 
     let complete: (Int) -> Void
     @State private var taps = 0
@@ -16,7 +16,7 @@ struct ButtonDemo: View {
                 .disabled(isDisabled)
         } settings: {
             SettingPicker(title: "Style", selection: $style, options: [
-                ("Plain", .plain), ("Bordered", .bordered), ("Prominent", .prominent)
+                ("Borderless", .borderless), ("Bordered", .bordered), ("Prominent", .prominent)
             ])
             Toggle("Destructive role", isOn: $isDestructive)
             Toggle("Disabled", isOn: $isDisabled)
@@ -32,7 +32,7 @@ struct ButtonDemo: View {
             taps += 1
         }
         switch style {
-        case .plain: button.buttonStyle(.borderless)
+        case .borderless: button.buttonStyle(.borderless)
         case .bordered: button.buttonStyle(.bordered)
         case .prominent:
             let prominent = button.buttonStyle(.borderedProminent)
@@ -49,7 +49,7 @@ struct ButtonDemo: View {
     private var code: String {
         let title = isDestructive ? "\"Delete\", role: .destructive" : "\"Tap me\""
         let styleName = switch style {
-        case .plain: "borderless"
+        case .borderless: "borderless"
         case .bordered: "bordered"
         case .prominent: "borderedProminent"
         }
@@ -100,8 +100,7 @@ struct MenuDemo: View {
     private var items: some View {
         Button("Take Photo", systemImage: "camera") { choose("Take Photo") }
         Button("Choose File", systemImage: "folder") { choose("Choose File") }
-        Divider()
-        Button("Clear All", systemImage: "trash", role: .destructive) { choose("Clear All") }
+        Button("Scan Document", systemImage: "doc.viewfinder") { choose("Scan Document") }
     }
 
     private func choose(_ action: String) {
@@ -114,9 +113,7 @@ struct MenuDemo: View {
         Menu {
             Button("Take Photo", systemImage: "camera") { }
             Button("Choose File", systemImage: "folder") { }
-            Divider()
-            Button("Clear All", systemImage: "trash",
-                   role: .destructive) { }
+            Button("Scan Document", systemImage: "doc.viewfinder") { }
         } label: {
             Label("Add", systemImage: "plus")
         }

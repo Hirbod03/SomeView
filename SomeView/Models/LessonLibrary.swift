@@ -249,7 +249,8 @@ enum LessonLibrary {
                 useWhen: ["A familiar icon speeds up recognition, such as a trash can.",
                           "You want icons that match the system without drawing them."],
                 avoidWhen: ["The meaning isn't widely known. Add a text label.",
-                            "The image carries information but has no accessibility label. VoiceOver users would miss it."],
+                            "The image carries information but has no accessibility label. VoiceOver users would miss it.",
+                            "You're making an app icon or a logo. Apple doesn't allow SF Symbols in those."],
                 challenges: ["Tap the symbol to make it bounce",
                              "Switch to Multicolor"],
                 question: Question(
@@ -371,7 +372,7 @@ enum LessonLibrary {
                 summary: "Switches between an app's main sections.",
                 keywords: ["tab bar", "sections", "bottom bar", "badge"],
                 keyIdea: "Tabs are places, not actions. Each one keeps its own position, so people can leave and come back.",
-                useWhen: ["An app has roughly 3 to 5 sections of equal importance.",
+                useWhen: ["An app has a few sections of equal importance, and they all fit in the tab bar.",
                           "People move between the sections often."],
                 avoidWhen: ["The item performs an action, such as Compose. That's a button.",
                             "There are only steps in a sequence. Use a NavigationStack."],

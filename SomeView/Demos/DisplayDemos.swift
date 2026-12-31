@@ -115,7 +115,7 @@ struct ProgressDemo: View {
     var body: some View {
         DemoScaffold(state: isSpinner ? "no value: amount unknown" : "fraction = \(fraction.formatted(.percent.precision(.fractionLength(0))))", code: code) {
             if isSpinner {
-                ProgressView("Loading…")
+                ProgressView("Fetching your photos…")
                     .controlSize(.large)
             } else {
                 ProgressView("Downloading…", value: fraction)
@@ -151,7 +151,7 @@ struct ProgressDemo: View {
 
     private var code: String {
         isSpinner
-            ? "ProgressView(\"Loading…\")"
+            ? "ProgressView(\"Fetching your photos…\")"
             : """
             @State private var fraction = 0.0  // 0 to 1
 

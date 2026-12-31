@@ -16,17 +16,16 @@ struct ExploreView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    hint
-                    CafeView()
-                        .environment(\.inspector, Inspector(isActive: mode == .inspect, inspect: inspect))
-                        .padding(4)
-                        .card()
-                }
-                .page()
+            Form {
+                Section { hint }
+                    .listRowBackground(Color.clear)
+                    // Lines up with the rows below. Without it, the section's corners cut off the text.
+                    .listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 0, trailing: 18))
+                CafeView()
+                    .environment(\.inspector, Inspector(isActive: mode == .inspect, inspect: inspect))
             }
-            .background(.bench)
+            .listSectionSpacing(.compact)
+            .onBench()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Explore")
             .navigationBarTitleDisplayMode(.inline)
