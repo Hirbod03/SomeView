@@ -2,15 +2,19 @@
 
 The main changes in each version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 0.3 - Unreleased
+
+The app is now called Some View. It used to be TapLab. Installed copies keep their progress.
 
 ### Added
 
+- Five color schemes to choose from in Settings: Iris, Fern, Carbon, Berry and Enamel
 - 60 more practice questions, three for each lesson ([#4](https://github.com/Hirbod03/TapLab/pull/4))
 - A license, a contributing guide and issue forms
 
 ### Changed
 
+- Iris is the new default color scheme, so the app looks different after updating. The original look is now called Enamel
 - Titles use New York, the system's serif font ([#5](https://github.com/Hirbod03/TapLab/pull/5))
 - Signing settings are read from `Config/`, so a personal team ID stays out of the project
 
