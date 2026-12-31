@@ -143,7 +143,7 @@ struct CafeView: View {
                 Text(drink.name).font(.subheadline)
             }
             .frame(maxWidth: .infinity, minHeight: 90)
-            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+            .background(.inset, in: .rect(cornerRadius: 12))
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
                     .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
