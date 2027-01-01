@@ -25,7 +25,7 @@ enum LessonLibrary {
                             "The area people can tap is smaller than 44 × 44 points. It's easy to miss."],
                 challenges: ["Tap the live button 3 times",
                              "Change its style to Prominent",
-                             "Disable it and notice how it looks"],
+                             "Predict what tapping it does while it's disabled, then try it"],
                 question: Question(
                     lesson: id,
                     prompt: "A screen has Save, Share and Duplicate buttons. Saving is the main action. How should you style them?",
@@ -49,7 +49,7 @@ enum LessonLibrary {
                 question: Question(
                     lesson: id,
                     prompt: "Which action is the best candidate to move into a “more” menu?",
-                    answer: "Duplicate, which is used now and then",
+                    answer: "Duplicate, in a photo app",
                     distractors: ["Send, in a messaging app", "Play, in a music app", "The only button on the screen"],
                     explanation: "Menus suit secondary actions. Hiding a core action adds a tap to the thing people do most."),
                 docPath: "menu")
@@ -87,13 +87,13 @@ enum LessonLibrary {
                           "The change takes effect immediately."],
                 avoidWhen: ["The two options aren't opposites, such as List and Grid. Use a segmented picker.",
                             "It starts an action, such as Send. That's a button."],
-                challenges: ["Flip the toggle",
+                challenges: ["Predict what the switch does when code changes isOn, then try it",
                              "Try the Button style"],
                 question: Question(
                     lesson: id,
                     prompt: "Someone must choose between “Metric” and “Imperial”. Why is a toggle a poor fit?",
                     answer: "It wouldn't be clear what “off” means",
-                    distractors: ["Toggles can't store the choice", "Toggles need three options", "Toggles only work in Settings"],
+                    distractors: ["A toggle can't store which one they chose", "A toggle needs at least three options", "A toggle only works in the Settings app"],
                     explanation: "Toggles suit on/off. A segmented picker shows both options by name."),
                 docPath: "toggle")
 
@@ -133,8 +133,8 @@ enum LessonLibrary {
                 question: Question(
                     lesson: id,
                     prompt: "Your stepper works, but testers can't tell what number they've chosen. Why?",
-                    answer: "A stepper doesn't display its value unless you put it in the label",
-                    distractors: ["Steppers need a slider beside them", "The range is too small", "Steppers only work with decimals"],
+                    answer: "A stepper doesn't show its value by itself",
+                    distractors: ["A stepper needs a slider beside it to show numbers", "The range is too small for the number to appear", "A stepper only works with decimals"],
                     explanation: "The control only draws − and +. Include the value in the label, as in “Guests: 3”."),
                 docPath: "stepper")
 
@@ -153,7 +153,7 @@ enum LessonLibrary {
                 question: Question(
                     lesson: id,
                     prompt: "What is the difference between a segmented control and a wheel in SwiftUI?",
-                    answer: "They're both a Picker with a different style",
+                    answer: "Only the style: both are a Picker",
                     distractors: ["One is for text, the other for numbers", "The wheel allows several choices", "Segmented controls don't store a selection"],
                     explanation: "The selection and options stay the same. Only pickerStyle changes."),
                 docPath: "picker")
@@ -173,8 +173,8 @@ enum LessonLibrary {
                 question: Question(
                     lesson: id,
                     prompt: "A booking app shouldn't accept past dates. What is the best approach?",
-                    answer: "Give the DatePicker an allowed range starting today",
-                    distractors: ["Show an error after each wrong choice", "Use a text field instead", "Hide the date picker in the evening"],
+                    answer: "Give the DatePicker a range that starts today",
+                    distractors: ["Show an error message after each wrong choice", "Use a text field and check what people type", "Hide the date picker in the evening, when the day is over"],
                     explanation: "Preventing a mistake beats reporting it. Dates outside the range can't be selected."),
                 docPath: "datepicker")
 
@@ -189,13 +189,13 @@ enum LessonLibrary {
                 avoidWhen: ["There's a known set of answers. Use a picker.",
                             "The placeholder is the only label. It vanishes as soon as someone types."],
                 challenges: ["Type something and press return",
-                             "Switch to the Number keyboard",
+                             "Predict whether the Number keyboard keeps letters out, then try it",
                              "Turn on Secure"],
                 question: Question(
                     lesson: id,
                     prompt: "What goes wrong when the placeholder is a field's only label?",
                     answer: "It disappears once someone starts typing",
-                    distractors: ["It gets submitted as the value", "It blocks the keyboard", "It only shows in dark mode"],
+                    distractors: ["It gets submitted as the value if the field is empty", "It keeps the keyboard from opening", "It only shows in dark mode"],
                     explanation: "When people check a filled-in form, they can't tell what each field was for. Keep a visible label."),
                 docPath: "textfield")
 
@@ -230,13 +230,13 @@ enum LessonLibrary {
                           "Text styles set the hierarchy, so the eye knows where to start."],
                 avoidWhen: ["Fixed point sizes ignore the reader's text size setting.",
                             "A one-line limit would cut off something important, especially in longer languages."],
-                challenges: ["Make it a Large Title",
+                challenges: ["Make the text look like the picture",
                              "Limit it to 1 line and see what is cut"],
                 question: Question(
                     lesson: id,
                     prompt: "Why use .font(.headline) rather than .font(.system(size: 17))?",
-                    answer: "It scales with the reader's text size setting",
-                    distractors: ["It loads faster", "It's the only way to get bold text", "It works without a Text view"],
+                    answer: "It follows the reader's text size",
+                    distractors: ["It loads faster than a font with a fixed size", "It's the only way to get bold text", "It works without a Text view"],
                     explanation: "Both are 17 points at the default setting, and headline is also semibold. Only the text style adapts when someone chooses larger text."),
                 docPath: "text")
 
@@ -294,7 +294,7 @@ enum LessonLibrary {
                 avoidWhen: ["You have hundreds of items. A plain stack builds them all at once, so use a List or a lazy stack.",
                             "You're lining up both rows and columns. That's a grid."],
                 challenges: ["See all three kinds of stack",
-                             "Set the spacing to 0"],
+                             "Rebuild the arrangement in the picture"],
                 question: Question(
                     lesson: id,
                     prompt: "An avatar has a small green “online” dot over its corner. Which stack does that?",
@@ -319,7 +319,7 @@ enum LessonLibrary {
                     lesson: id,
                     prompt: "What does an adaptive column do?",
                     answer: "Fits as many columns as the width allows",
-                    distractors: ["Changes color in dark mode", "Resizes the text to fit", "Hides items that don't fit"],
+                    distractors: ["Changes its color in dark mode", "Resizes the text until every item fits", "Hides the items that don't fit on the screen"],
                     explanation: "You give a minimum item width, and the grid chooses the number of columns."),
                 docPath: "lazyvgrid")
 
@@ -334,13 +334,13 @@ enum LessonLibrary {
                 avoidWhen: ["Pictures matter more than words. Try a grid.",
                             "Swiping is the only way to do something. It's a hidden gesture.",
                             "The rows are controls, as on a settings screen. Form groups and styles those for you."],
-                challenges: ["Swipe a row left and delete it",
+                challenges: ["Predict what deleting the second row does to the array, then try it",
                              "Add a row"],
                 question: Question(
                     lesson: id,
                     prompt: "Which of these does List give you without building it yourself?",
                     answer: "Scrolling and row separators",
-                    distractors: ["Syncing between devices", "A search engine", "Saving items to disk"],
+                    distractors: ["Syncing the rows between devices", "A search engine for the rows", "Saving the items to disk"],
                     explanation: "List handles how rows are shown and handled. Storing the data is still your job."),
                 docPath: "list")
 
@@ -402,7 +402,7 @@ enum LessonLibrary {
                     lesson: id,
                     prompt: "Someone is halfway through a message in a sheet and swipes down. What should the app do?",
                     answer: "Ask before throwing the draft away",
-                    distractors: ["Close at once and lose the text", "Open a second sheet", "Never allow the sheet to close"],
+                    distractors: ["Close at once, even if the text is lost", "Open a second sheet on top of it", "Never allow the sheet to close"],
                     explanation: "Swiping down is easy to do by accident. Protect work, but keep a way out."),
                 docPath: "view/sheet(ispresented:ondismiss:content:)")
 
@@ -422,7 +422,7 @@ enum LessonLibrary {
                     lesson: id,
                     prompt: "Which message deserves an alert?",
                     answer: "“This will erase all your data”",
-                    distractors: ["“Your profile was saved”", "“Welcome back!”", "“3 new articles”"],
+                    distractors: ["“Your profile picture was saved”", "“Welcome back!”", "“3 new articles are ready to read”"],
                     explanation: "Erasing data is serious and permanent. The others can wait quietly on the screen."),
                 docPath: "view/alert(_:ispresented:actions:message:)")
         }
