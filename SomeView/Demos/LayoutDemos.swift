@@ -83,7 +83,13 @@ struct StacksDemo: View {
         RoundedRectangle(cornerRadius: 8)
             .fill(color)
             .frame(width: size, height: isFlat ? size * 0.75 : size)
-            .overlay { Text(label).bold().foregroundStyle(.white) }
+            .overlay {
+                // The block can't grow with the text.
+                Text(label)
+                    .bold()
+                    .foregroundStyle(.white)
+                    .minimumScaleFactor(0.3)
+            }
     }
 
     private func positionName(_ position: Position) -> String {
