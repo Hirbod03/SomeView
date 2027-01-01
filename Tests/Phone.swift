@@ -39,6 +39,8 @@ extension ProgressStore {
         case .chapter(let chapter): finishChapter(chapter)
         case .lesson(let id): master(LessonLibrary.lesson(id))
         case .cafe: CafePart.allCases.forEach(markInspected)
+        case .build(let project):
+            project.content.steps.indices.forEach { setBuildStep($0, of: project, done: true) }
         }
     }
 

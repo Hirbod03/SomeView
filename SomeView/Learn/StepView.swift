@@ -21,6 +21,7 @@ struct StepView: View {
             case .chapter(let chapter): ChapterView(chapter: chapter, next: next)
             case .lesson(let id): LessonView(lesson: LessonLibrary.lesson(id), next: next)
             case .cafe: CafeStepView(next: next)
+            case .build(let project): BuildView(project: project, next: next)
             }
         }
         // A new page, which starts at the top.
@@ -43,6 +44,7 @@ struct NextStepButton: View {
         case .read: "Next chapter"
         case .play: "Next lesson"
         case .takeApart: "Open the café"
+        case .build: "Start building"
         }
     }
 

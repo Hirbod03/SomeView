@@ -15,12 +15,18 @@ struct ChapterFigure: View {
         case .sharing: SharingFigure()
         case .layout: LayoutFigure()
         case .modifiers: ModifierFigure()
+        case .anatomy: AnatomyFigure()
+        case .structs: StructsFigure()
+        case .optionals: OptionalsFigure()
+        case .lists: ListsFigure()
+        case .forms: FormsFigure()
+        case .owners: OwnersFigure()
         }
     }
 }
 
 /// A line of explanation under a figure.
-private struct Caption: View {
+struct Caption: View {
     let text: String
 
     init(_ text: String) { self.text = text }

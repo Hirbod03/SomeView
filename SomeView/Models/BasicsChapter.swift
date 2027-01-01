@@ -3,8 +3,9 @@ import Foundation
 /// The short course on how iOS works, in reading order.
 enum BasicsChapter: String, CaseIterable, Identifiable {
     case system, names, views, frame
-    case describing, layout, modifiers
-    case state, sharing
+    case describing, layout, modifiers, anatomy
+    case state, sharing, structs, optionals
+    case lists, forms, owners
 
     var id: String { rawValue }
     var number: Int { Self.allCases.firstIndex(of: self)! + 1 }
@@ -252,6 +253,15 @@ extension BasicsChapter {
                     answer: "A binding: $name",
                     distractors: ["The plain value: name", "A copy that the child keeps in @State", "Nothing, children can see everything"],
                     explanation: "The child needs to write as well as read. With a copy, the parent would never hear about the edits."))
+
+        // MARK: Toward an app of your own, each in a file in Models/Chapters
+
+        case .anatomy: .anatomy
+        case .structs: .structs
+        case .optionals: .optionals
+        case .lists: .lists
+        case .forms: .forms
+        case .owners: .owners
         }
     }
 }

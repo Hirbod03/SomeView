@@ -8,11 +8,13 @@ enum PathStep: Hashable, Identifiable {
     case chapter(BasicsChapter)
     case lesson(ComponentID)
     case cafe
+    case build(BuildProject)
 
     enum Kind: String {
         case read = "Read"
         case play = "Play"
         case takeApart = "Take apart"
+        case build = "Build"
     }
 
     var id: Self { self }
@@ -22,6 +24,7 @@ enum PathStep: Hashable, Identifiable {
         case .chapter: .read
         case .lesson: .play
         case .cafe: .takeApart
+        case .build: .build
         }
     }
 
@@ -30,6 +33,7 @@ enum PathStep: Hashable, Identifiable {
         case .chapter(let chapter): chapter.content.title
         case .lesson(let id): LessonLibrary.lesson(id).name
         case .cafe: "Take the café apart"
+        case .build(let project): project.content.title
         }
     }
 
@@ -38,6 +42,7 @@ enum PathStep: Hashable, Identifiable {
         case .chapter(let chapter): chapter.content.summary
         case .lesson(let id): LessonLibrary.lesson(id).summary
         case .cafe: "Find out what a real screen is made of."
+        case .build(let project): project.content.summary
         }
     }
 
@@ -47,15 +52,17 @@ enum PathStep: Hashable, Identifiable {
         case .chapter: .toggle
         case .lesson(let id): id
         case .cafe: .gestures
+        case .build(let project): project.picture
         }
     }
 
-    /// The next chapter or lesson in the Library, which has its own order.
+    /// The next step of the same kind in the Library, which has its own order.
     var nextInLibrary: PathStep? {
         switch self {
         case .chapter(let chapter): chapter.next.map(PathStep.chapter)
         case .lesson(let id): LessonLibrary.lesson(id).next.map { .lesson($0.id) }
         case .cafe: nil
+        case .build(let project): project.next.map(PathStep.build)
         }
     }
 
@@ -64,6 +71,7 @@ enum PathStep: Hashable, Identifiable {
         case .chapter(let chapter): Search.matches(query, in: [title, summary] + chapter.content.keywords)
         case .lesson(let id): LessonLibrary.lesson(id).matches(query)
         case .cafe: Search.matches(query, in: [title, summary, "cafe", "inspect", "explore", "order", "example"])
+        case .build(let project): Search.matches(query, in: [title, summary, "Xcode"] + project.content.keywords)
         }
     }
 }
@@ -83,15 +91,20 @@ enum LearningPath {
             .cafe
         ]),
         PathStage(title: "Describe a screen", steps: [
-            .chapter(.describing), .chapter(.layout), .chapter(.modifiers),
-            .lesson(.text), .lesson(.symbol), .lesson(.stacks), .lesson(.button)
+            .chapter(.describing), .chapter(.layout), .chapter(.modifiers), .chapter(.anatomy),
+            .lesson(.text), .lesson(.symbol), .lesson(.stacks), .lesson(.button),
+            .build(.profileCard)
         ]),
         PathStage(title: "Make it respond", steps: [
-            .chapter(.state), .chapter(.sharing),
-            .lesson(.toggle), .lesson(.textField), .lesson(.picker), .lesson(.stepper), .lesson(.slider)
+            .chapter(.state), .chapter(.sharing), .chapter(.structs), .chapter(.optionals),
+            .lesson(.toggle), .lesson(.textField), .lesson(.picker), .lesson(.stepper), .lesson(.slider),
+            .build(.coffeeLogStart)
         ]),
         PathStage(title: "Many screens", steps: [
-            .lesson(.list), .lesson(.navigation), .lesson(.sheet), .lesson(.alert), .lesson(.tabs)
+            .lesson(.list), .chapter(.lists), .lesson(.navigation),
+            .lesson(.sheet), .chapter(.forms), .lesson(.alert),
+            .chapter(.owners), .lesson(.tabs),
+            .build(.coffeeLog)
         ])
     ]
 

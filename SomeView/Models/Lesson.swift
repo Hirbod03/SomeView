@@ -53,6 +53,9 @@ struct Lesson: Identifiable {
         return all.indices.contains(index + 1) ? all[index + 1] : nil
     }
 
+    /// The component in a complete file, ready for Xcode.
+    var sample: Sample { Sample("Lessons/\(id.rawValue)/ContentView.swift") }
+
     var docURL: URL {
         URL(string: "https://developer.apple.com/documentation/swiftui/\(docPath)")!
     }

@@ -14,6 +14,8 @@ final class ProgressStore {
         var questions: Set<String> = []
         var inspected: Set<String> = []
         var basics: Set<String> = []
+        /// Steps of the builds that the learner has checked off.
+        var builds: Set<String> = []
         var saved: Set<String> = []
         var missed: Set<String> = []
         var roundsFinished = 0
@@ -29,6 +31,7 @@ final class ProgressStore {
             questions = try container.decodeIfPresent(Set<String>.self, forKey: .questions) ?? []
             inspected = try container.decodeIfPresent(Set<String>.self, forKey: .inspected) ?? []
             basics = try container.decodeIfPresent(Set<String>.self, forKey: .basics) ?? []
+            builds = try container.decodeIfPresent(Set<String>.self, forKey: .builds) ?? []
             saved = try container.decodeIfPresent(Set<String>.self, forKey: .saved) ?? []
             missed = try container.decodeIfPresent(Set<String>.self, forKey: .missed) ?? []
             roundsFinished = try container.decodeIfPresent(Int.self, forKey: .roundsFinished) ?? 0
@@ -107,6 +110,7 @@ final class ProgressStore {
         case .chapter(let chapter): isFinished(chapter)
         case .lesson(let id): isMastered(LessonLibrary.lesson(id))
         case .cafe: partsFound == CafePart.allCases.count
+        case .build(let project): isFinished(project)
         }
     }
 
@@ -116,10 +120,10 @@ final class ProgressStore {
         LearningPath.steps.first { !isFinished($0) }
     }
 
-    /// False until the learner has done something in a chapter, a lesson or the café.
+    /// False until the learner has done something in any kind of step.
     var hasStarted: Bool {
         !(snapshot.basics.isEmpty && snapshot.challenges.isEmpty
-          && snapshot.questions.isEmpty && snapshot.inspected.isEmpty)
+          && snapshot.questions.isEmpty && snapshot.inspected.isEmpty && snapshot.builds.isEmpty)
     }
 
     // MARK: Practice
@@ -186,6 +190,22 @@ final class ProgressStore {
 
     func isFinished(_ chapter: BasicsChapter) -> Bool {
         snapshot.basics.contains(chapter.rawValue)
+    }
+
+    // MARK: Builds
+
+    /// The learner checks these off, because the app can't see what's in Xcode.
+    func setBuildStep(_ index: Int, of project: BuildProject, done: Bool) {
+        let id = "\(project.rawValue).\(index)"
+        if done { insert(id, into: \.builds) } else { remove(id, from: \.builds) }
+    }
+
+    func isBuildStepDone(_ index: Int, of project: BuildProject) -> Bool {
+        snapshot.builds.contains("\(project.rawValue).\(index)")
+    }
+
+    func isFinished(_ project: BuildProject) -> Bool {
+        project.content.steps.indices.allSatisfy { isBuildStepDone($0, of: project) }
     }
 
     // MARK: The café

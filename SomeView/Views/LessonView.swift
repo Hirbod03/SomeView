@@ -22,6 +22,8 @@ struct LessonView: View {
                 .id(demoRun)
                 .environment(\.resetDemo) { demoRun += 1 }
 
+                WholeFileButton(files: [lesson.sample])
+
                 challenges
 
                 KeyPoint(title: "The key idea", text: lesson.keyIdea, pigment: lesson.category.pigment)

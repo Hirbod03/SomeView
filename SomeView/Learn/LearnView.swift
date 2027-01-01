@@ -160,6 +160,7 @@ struct StepMarker: View {
         case .read: "book"
         case .play: "hand.tap"
         case .takeApart: "square.dashed"
+        case .build: "hammer"
         }
     }
 
