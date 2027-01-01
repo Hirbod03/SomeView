@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Mixed questions, so you have to recall which component fits.
+/// Mixed questions from the chapters and lessons, so you have to recall the answers.
 struct PracticeView: View {
     @Environment(ProgressStore.self) private var progress
     /// Nil means every topic.
-    @AppStorage("practiceTopic") private var topic: LessonCategory?
+    @AppStorage("practiceTopic") private var topic: PracticeTopic?
     @AppStorage("practiceLength") private var length = Length.standard
     @State private var isConfirmingEnd = false
 
@@ -15,7 +15,7 @@ struct PracticeView: View {
     }
 
     private var pool: [Question] {
-        LessonLibrary.all.filter { topic == nil || $0.category == topic }.flatMap(\.questions)
+        topic?.questions ?? Question.all
     }
 
     var body: some View {
@@ -64,9 +64,9 @@ struct PracticeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     SpecimenStrip(topic: topic)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Which component fits?")
+                        Text("Check what you know")
                             .font(.display(.title2))
-                        Text("Questions about choosing the right component. You can start before you've done any lessons.")
+                        Text("Questions about how iOS works, how screens are built and which component fits. You can start before doing any lessons.")
                             .foregroundStyle(.secondary)
                     }
                     .padding(18)
@@ -76,9 +76,9 @@ struct PracticeView: View {
             .listRowBackground(Color.surface)
             Section {
                 Picker("Topic", selection: $topic) {
-                    Text("Everything").tag(LessonCategory?.none)
-                    ForEach(LessonCategory.allCases) { category in
-                        Text(category.rawValue).tag(LessonCategory?.some(category))
+                    Text("Everything").tag(PracticeTopic?.none)
+                    ForEach(PracticeTopic.allCases, id: \.self) { topic in
+                        Text(topic.rawValue).tag(PracticeTopic?.some(topic))
                     }
                 }
                 // A topic this small is always asked in full.
@@ -158,8 +158,6 @@ struct PracticeView: View {
 
     private func results(of finished: QuizRound) -> some View {
         let missed = finished.missedQuestions
-        // Two missed questions can belong to the same lesson.
-        let lessons = LessonLibrary.all.filter { lesson in missed.contains { $0.lesson == lesson.id } }
         return List {
             Section {
                 VStack(alignment: .leading, spacing: 10) {
@@ -168,7 +166,7 @@ struct PracticeView: View {
                     ScoreDots(round: finished)
                     Text(missed.isEmpty
                          ? "You got every one right."
-                         : "The lessons below cover what you missed.")
+                         : "The pages below cover what you missed.")
                         .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 6)
@@ -176,11 +174,11 @@ struct PracticeView: View {
             .listRowBackground(Color.surface)
             if !missed.isEmpty {
                 Section("Worth another look") {
-                    ForEach(lessons) { lesson in
-                        NavigationLink(value: PathStep.lesson(lesson.id)) {
+                    ForEach(finished.pagesToReview) { page in
+                        NavigationLink(value: page) {
                             HStack(spacing: 14) {
-                                SpecimenTile(lesson: lesson, size: 40)
-                                Text(lesson.name)
+                                picture(of: page)
+                                Text(page.title)
                             }
                         }
                     }
@@ -200,18 +198,36 @@ struct PracticeView: View {
         .onBench()
     }
 
+    /// Chapters have no drawing of their own.
+    @ViewBuilder
+    private func picture(of page: PathStep) -> some View {
+        if case .lesson(let id) = page {
+            SpecimenTile(lesson: LessonLibrary.lesson(id), size: 40)
+        } else {
+            Image(systemName: "book")
+                .font(.headline)
+                // The tile can't grow with the text.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .foregroundStyle(Pigment.basics.ink)
+                .frame(width: 40, height: 40)
+                .background(Pigment.basics.field, in: .rect(cornerRadius: 9))
+                .accessibilityHidden(true)
+        }
+    }
+
     private func start(with questions: [Question]) {
         progress.startRound(with: questions, count: questions.count)
     }
 }
 
-/// The components a round can ask about, or one from each topic.
+/// The components a round can ask about, or one from each group of lessons. For the
+/// chapters, those are all in the color of the chapters.
 private struct SpecimenStrip: View {
-    let topic: LessonCategory?
+    let topic: PracticeTopic?
 
     private var lessons: [Lesson] {
-        if let topic {
-            return Array(LessonLibrary.all.filter { $0.category == topic }.prefix(5))
+        if case .lessons(let category) = topic {
+            return Array(LessonLibrary.all.filter { $0.category == category }.prefix(5))
         }
         return LessonCategory.allCases.compactMap { category in
             LessonLibrary.all.first { $0.category == category }
@@ -221,7 +237,7 @@ private struct SpecimenStrip: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(lessons) { lesson in
-                Specimen(id: lesson.id, pigment: lesson.category.pigment)
+                Specimen(id: lesson.id, pigment: topic == .chapters ? .basics : lesson.category.pigment)
             }
         }
         .frame(height: 84)

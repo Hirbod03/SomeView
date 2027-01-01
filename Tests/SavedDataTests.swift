@@ -45,8 +45,80 @@ struct SavedDataTests {
         """).launch()
 
         #expect(progress.round?.current?.id == LessonLibrary.lesson(.menu).question.id)
-        #expect(progress.round?.missedQuestions.map(\.lesson) == [.button])
+        #expect(progress.round?.missedQuestions.map(\.step) == [.lesson(.button)])
         #expect(progress.missedQuestions.map(\.id) == [LessonLibrary.lesson(.button).question.id])
+    }
+
+    /// Everything 0.3.1 saves, closed after answering the second of four questions wrong.
+    @Test("Continues a round from 0.3.1")
+    func roundFromBeforeThePath() {
+        let progress = Phone(savedProgress: """
+        {"basics": ["system"], "challenges": ["button.0"], "questions": ["button"], "saved": ["sheet"],
+         "missed": ["button.3", "slider"], "inspected": ["title"], "lastLesson": "button", "roundsFinished": 2,
+         "lastRound": {"score": 5, "total": 8},
+         "round": {"ids": ["button", "button.3", "menu.1", "toggle"], "index": 1, "score": 1,
+                   "missed": ["button.3"], "hasAnswered": true}}
+        """).launch()
+
+        #expect(progress.round?.questions.map(\.id) == ["button", "button.3", "menu.1", "toggle"])
+        #expect(progress.round?.current?.id == "menu.1")
+        #expect(progress.round?.score == 1)
+        #expect(progress.round?.pagesToReview == [.lesson(.button)])
+        #expect(progress.missedQuestions.map(\.id) == ["button.3", "slider"])
+        #expect(progress.isFinished(.system))
+
+        progress.play(correct: true)
+        progress.play(correct: true)
+        #expect(progress.lastRound == .init(score: 3, total: 4))
+        #expect(progress.roundsFinished == 3)
+    }
+
+    /// Everything that's saved since there's a path, before chapters were part of Practice.
+    @Test("Continues a round from before chapters were part of Practice")
+    func roundWithoutChapters() {
+        let progress = Phone(savedProgress: """
+        {"basics": ["system", "layout"], "builds": ["profileCard.0"], "challenges": ["list.1"], "questions": ["menu"],
+         "saved": [], "missed": ["list"], "inspected": ["rewards"], "roundsFinished": 0,
+         "round": {"ids": ["menu", "list", "sheet.2"], "index": 2, "score": 1, "missed": ["list"], "hasAnswered": false}}
+        """).launch()
+
+        #expect(progress.round?.current?.id == "sheet.2")
+        #expect(progress.round?.pagesToReview == [.lesson(.list)])
+        #expect(progress.missedQuestions.map(\.id) == ["list"])
+        #expect(progress.isBuildStepDone(0, of: .profileCard))
+        #expect(progress.isFinished(.layout))
+    }
+
+    @Test("Continues a round that mixes chapters and lessons")
+    func roundWithChapters() {
+        let progress = Phone(savedProgress: """
+        {"missed": ["chapter.sharing", "chapter.hologram"],
+         "round": {"ids": ["chapter.sharing", "chapter.hologram", "chapter.views", "list"], "index": 2, "score": 0,
+                   "missed": ["chapter.sharing", "chapter.hologram"], "hasAnswered": false}}
+        """).launch()
+
+        #expect(progress.round?.questions.map(\.id) == ["chapter.sharing", "chapter.views", "list"])
+        #expect(progress.round?.current?.step == .chapter(.views))
+        #expect(progress.round?.score == 0)
+        #expect(progress.round?.pagesToReview == [.chapter(.sharing)])
+        #expect(progress.missedQuestions.map(\.id) == ["chapter.sharing"])
+    }
+
+    /// Saved apart from the progress, under `practiceTopic`.
+    @Test("Finds the topic chosen in an older version", arguments: [
+        ("Actions", LessonCategory.actions), ("Input", .input), ("Display", .display),
+        ("Layout", .layout), ("Getting around", .navigation)
+    ])
+    func practiceTopic(saved: String, category: LessonCategory) {
+        #expect(PracticeTopic(rawValue: saved) == .lessons(category))
+    }
+
+    @Test("Finds every topic again by what's saved, and nothing for a topic that's gone")
+    func topicsRoundTrip() {
+        for topic in PracticeTopic.allCases {
+            #expect(PracticeTopic(rawValue: topic.rawValue) == topic)
+        }
+        #expect(PracticeTopic(rawValue: "Holograms") == nil)
     }
 
     @Test("A round it can't read doesn't take the rest with it")

@@ -13,10 +13,18 @@ enum BasicsChapter: String, CaseIterable, Identifiable {
     var next: BasicsChapter? {
         Self.allCases.indices.contains(number) ? Self.allCases[number] : nil
     }
+
+    /// Asked at the end of the chapter, and in Practice.
+    var question: Question {
+        let check = content.check
+        return Question(source: .chapter(self), prompt: check.prompt, answer: check.answer,
+                        distractors: check.distractors, explanation: check.explanation)
+    }
 }
 
 struct BasicsContent {
-    struct Check: MultipleChoice {
+    /// Becomes a `Question` once it's known which chapter it belongs to.
+    struct Check {
         let prompt: String
         let answer: String
         let distractors: [String]

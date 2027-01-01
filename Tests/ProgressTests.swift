@@ -15,7 +15,7 @@ struct ProgressTests {
             #expect(progress.stepsDone(in: lesson) == index + 1)
             #expect(!progress.isMastered(lesson))
         }
-        progress.passQuestion(lesson.question)
+        progress.answer(lesson.question, correct: true)
 
         #expect(progress.stepsDone(in: lesson) == progress.stepsTotal(in: lesson))
         #expect(progress.isMastered(lesson))
@@ -26,10 +26,10 @@ struct ProgressTests {
         let progress = phone.launch()
         let lesson = LessonLibrary.lesson(.slider)
 
-        progress.passQuestion(lesson.questions[2])
+        progress.answer(lesson.questions[2], correct: true)
         #expect(progress.stepsDone(in: lesson) == 1)
 
-        progress.passQuestion(lesson.questions[0])
+        progress.answer(lesson.questions[0], correct: true)
         #expect(progress.stepsDone(in: lesson) == 1)
     }
 

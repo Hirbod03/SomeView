@@ -37,7 +37,7 @@ struct LessonView: View {
                 }
                 LessonSection(title: "Check yourself") {
                     QuestionCard(question: lesson.question, allowsRetry: true) { isCorrect in
-                        if isCorrect { progress.passQuestion(lesson.question) }
+                        progress.answer(lesson.question, correct: isCorrect)
                     }
                     .card()
                 }
