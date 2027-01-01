@@ -16,6 +16,7 @@ struct ContentView: View {
         Form {
             Section("Name (required)") {
                 TextField("Name", text: $name, prompt: Text("Flat white"))
+                    .accessibilityLabel("Name")
             }
 
             Section {

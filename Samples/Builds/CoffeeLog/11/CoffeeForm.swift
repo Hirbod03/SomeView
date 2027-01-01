@@ -25,6 +25,7 @@ struct CoffeeForm: View {
             Form {
                 Section("Name (required)") {
                     TextField("Name", text: $draft.name, prompt: Text("Flat white"))
+                        .accessibilityLabel("Name")
                 }
 
                 Section {
@@ -44,6 +45,7 @@ struct CoffeeForm: View {
 
                 Section("Notes") {
                     TextField("Notes", text: $draft.notes, prompt: Text("Nutty and sweet"), axis: .vertical)
+                        .accessibilityLabel("Notes")
                 }
             }
             .navigationTitle(title)

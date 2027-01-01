@@ -38,6 +38,8 @@ private struct FinishedApp<Picture: View, Content: View>: View {
         VStack(spacing: 16) {
             // The real views, only smaller and out of reach.
             picture
+                .contentMargins(.horizontal, 20, for: .scrollContent)
+                .contentMargins(.top, 20, for: .scrollContent)
                 .frame(width: Self.size.width, height: Self.size.height)
                 .dynamicTypeSize(.large)
                 .clipShape(.rect(cornerRadius: 44))
@@ -49,8 +51,9 @@ private struct FinishedApp<Picture: View, Content: View>: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
 
-            Button("Open the finished app") { isOpen = true }
+            Button("Open the app") { isOpen = true }
                 .buttonStyle(.bordered)
+                .buttonBorderShape(.roundedRectangle)
                 .controlSize(.large)
         }
         .frame(maxWidth: .infinity)
@@ -162,6 +165,7 @@ private struct CoffeeFields: View {
     var body: some View {
         Section("Name (required)") {
             TextField("Name", text: $name, prompt: Text("Flat white"))
+                .accessibilityLabel("Name")
         }
 
         Section {
@@ -355,6 +359,7 @@ private struct CoffeeForm: View {
 
                 Section("Notes") {
                     TextField("Notes", text: $draft.notes, prompt: Text("Nutty and sweet"), axis: .vertical)
+                        .accessibilityLabel("Notes")
                 }
             }
             .navigationTitle(title)
