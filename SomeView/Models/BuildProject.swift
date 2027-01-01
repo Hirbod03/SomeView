@@ -6,9 +6,10 @@ enum BuildProject: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    var number: Int { Self.allCases.firstIndex(of: self)! + 1 }
+
     var next: BuildProject? {
-        let index = Self.allCases.firstIndex(of: self)! + 1
-        return Self.allCases.indices.contains(index) ? Self.allCases[index] : nil
+        Self.allCases.indices.contains(number) ? Self.allCases[number] : nil
     }
 
     /// The component whose drawing stands for this build.
@@ -53,6 +54,8 @@ struct BuildContent {
     let keywords: [String]
     /// What the learner is going to make, and what it's for.
     let brief: [String]
+    /// What to have ready. Only the first build needs it.
+    var beforeYouStart: String?
     /// Saved progress refers to these by index, so add new ones at the end.
     let steps: [Step]
     /// Ideas to go on with, for after the last step.
