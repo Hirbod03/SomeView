@@ -62,7 +62,8 @@ private struct InspectableModifier: ViewModifier {
         }
         .buttonStyle(.plain)
         .padding(-6)
-        .accessibilityLabel("Inspect \(LessonLibrary.lesson(part.component).name)")
-        .accessibilityValue(isFound ? "Found" : "Not found yet")
+        .accessibilityLabel(part.label)
+        .accessibilityValue(isFound ? "Found: \(LessonLibrary.lesson(part.component).name)" : "Not found yet")
+        .accessibilityHint("Shows which component this is")
     }
 }

@@ -56,6 +56,15 @@ struct ContentTests {
         let visited = sequence(first: LessonLibrary.all[0], next: \.next).prefix(catalog.count + 1)
         #expect(visited.map(\.id) == catalog.map(\.id))
     }
+
+    /// VoiceOver reads the label before the part is found.
+    @Test("A part of the café doesn't give away its component", arguments: CafePart.allCases)
+    func cafeLabels(part: CafePart) {
+        for lesson in LessonLibrary.all {
+            #expect(!part.label.localizedCaseInsensitiveContains(lesson.name))
+        }
+        #expect(CafePart.allCases.filter { $0.label == part.label } == [part])
+    }
 }
 
 @Suite("Search")

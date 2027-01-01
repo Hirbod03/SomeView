@@ -27,6 +27,24 @@ enum CafePart: String, CaseIterable, Identifiable {
         }
     }
 
+    /// What the part is for. VoiceOver reads it, so it can't give away the component.
+    var label: String {
+        switch self {
+        case .title: "Greeting"
+        case .icon: "Coffee cup"
+        case .lastOrder: "Your last order"
+        case .search: "Drink search"
+        case .temperature: "Hot or iced"
+        case .drinks: "Drinks"
+        case .size: "Size"
+        case .quantity: "Quantity"
+        case .extraShot: "Extra shot"
+        case .sweetness: "Sweetness"
+        case .pickup: "Pickup time"
+        case .order: "Place order"
+        }
+    }
+
     /// Why this component was chosen for this job.
     var reason: String {
         switch self {

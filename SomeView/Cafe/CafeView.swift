@@ -30,6 +30,8 @@ struct CafeView: View {
     @State private var earliestPickup = Date.now
     /// What was ordered, until someone starts a new order.
     @State private var placedOrder: String?
+    /// Grows with the text, so the name of a drink fits on its tile.
+    @ScaledMetric(relativeTo: .subheadline) private var tileWidth = 100.0
 
     private var visibleDrinks: [Drink] {
         let query = search.trimmingCharacters(in: .whitespaces)
@@ -168,7 +170,7 @@ struct CafeView: View {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, minHeight: 90)
         } else {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 12)], spacing: 12) {
                 ForEach(visibleDrinks) { drink in
                     tile(for: drink)
                 }
