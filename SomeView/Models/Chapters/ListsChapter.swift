@@ -12,7 +12,7 @@ extension BasicsContent {
                   "With Identifiable, each coffee brings its own id. A UUID is a long random value, so in practice no two are the same. It's made once, when the coffee is created, and stays the same when you rename the coffee or move it.",
                   "Searching and sorting only change what's shown, so leave your array as it is. filter and sorted both return a new array. Work out what to show from your coffees and the search text, and give the list that.",
                   "Take care when you delete from a list that's filtered or sorted. onDelete gives you positions among the rows on screen, and those are different from the positions in your array. Use them to look up ids, then remove the coffees with those ids.",
-                  "The searchable modifier adds the search field. It needs a NavigationStack around the list, which is what the next lesson is about."],
+                  "The searchable modifier adds the search field. It needs a NavigationStack around the list, which has a lesson of its own."],
         code: """
         struct CoffeeList: View {
             @State private var coffees = [

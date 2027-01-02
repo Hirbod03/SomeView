@@ -11,7 +11,7 @@ extension BasicsContent {
         details: ["Save hands the draft back. The form doesn't know about your list. Whoever opens the form gives it a closure, and Save calls that closure with the draft.",
                   "Cancel only closes the sheet. The draft goes with it. The list never heard about the changes, so there's nothing to undo.",
                   "Save stays disabled until the draft is valid. Here that means a name that isn't only spaces. Say on the form what's missing, because a gray button doesn't explain itself.",
-                  "Swiping the sheet down does the same as Cancel, and it's easy to do by accident. interactiveDismissDisabled turns the swipe off while there are unsaved changes. Cancel still works, so nobody gets stuck. If there's a lot to lose, let Cancel ask first. The next lesson, Alerts & dialogs, shows how.",
+                  "Swiping the sheet down does the same as Cancel, and it's easy to do by accident. interactiveDismissDisabled turns the swipe off while there are unsaved changes. Cancel still works, so nobody gets stuck. If there's a lot to lose, let Cancel ask first. The lesson Alerts & dialogs shows how.",
                   "The same form adds and edits. To add, open it with an empty coffee. To edit, open it with one from the list. A copy keeps its id, so when a coffee comes back, its id tells you whether to replace one or add one."],
         code: """
         struct CoffeeForm: View {
