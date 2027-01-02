@@ -67,7 +67,7 @@ extension BasicsContent {
                         Button(coffee.name) { editing = coffee }
                     }
                     Button("Add a coffee") {
-                        editing = Coffee(name: "", rating: 3, brew: .filter)
+                        editing = Coffee(name: "", rating: 3, brew: .pourOver)
                     }
                 }
                 .sheet(item: $editing) { coffee in

@@ -1,7 +1,9 @@
 import SwiftUI
 
 private enum Brew: String, CaseIterable {
-    case espresso, filter, moka
+    case espresso = "Espresso"
+    case pourOver = "Pour-over"
+    case frenchPress = "French press"
 }
 
 private struct Coffee: Identifiable, Hashable {
@@ -32,7 +34,7 @@ struct FormsFigure: View {
                 }
             }
             Button("Add a coffee", systemImage: "plus") {
-                open(Coffee(name: "", rating: 3, brew: .filter))
+                open(Coffee(name: "", rating: 3, brew: .pourOver))
             }
             .buttonStyle(.bordered)
             Toggle("Protect unsaved changes", isOn: $isProtected)
@@ -120,7 +122,7 @@ private struct CoffeeForm: View {
                     TextField("Name", text: $draft.name)
                     Picker("Brew", selection: $draft.brew) {
                         ForEach(Brew.allCases, id: \.self) { brew in
-                            Text(brew.rawValue.capitalized)
+                            Text(brew.rawValue)
                         }
                     }
                     Stepper("Rating: \(draft.rating)", value: $draft.rating, in: 1...5)

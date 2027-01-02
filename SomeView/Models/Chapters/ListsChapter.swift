@@ -16,7 +16,7 @@ extension BasicsContent {
         code: """
         struct CoffeeList: View {
             @State private var coffees = [
-                Coffee(name: "Latte", rating: 2, brew: .filter),
+                Coffee(name: "Latte", rating: 2, brew: .pourOver),
                 Coffee(name: "Latte", rating: 5, brew: .espresso)
             ]
             @State private var search = ""
