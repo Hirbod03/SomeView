@@ -121,7 +121,7 @@ struct PracticeView: View {
     private var review: some View {
         let missed = progress.missedQuestions
         let due = progress.dueQuestions(on: today)
-        let waiting = missed + due
+        let waiting = progress.waitingQuestions(on: today)
         if !waiting.isEmpty {
             let count = min(waiting.count, Self.longestReview)
             Section {

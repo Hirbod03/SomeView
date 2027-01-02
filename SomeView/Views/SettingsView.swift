@@ -64,6 +64,7 @@ struct SettingsView: View {
                 Text("When this is off, swipe sideways to read the rest of a line.")
             }
             .listRowBackground(Color.surface)
+            ReminderSection()
             BackupSection()
             Section {
                 Button("Reset Progress", role: .destructive) { isConfirmingReset = true }

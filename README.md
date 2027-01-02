@@ -104,6 +104,8 @@ If you close the app in the middle of a round, you continue where you stopped. *
 
 Open Settings from the gear on any tab. You can choose a light or dark appearance, a **color scheme** and an **app icon**, wrap long lines of code, or start over with **Reset Progress**, which keeps your saved lessons.
 
+**Remind me to review** sends one notification on the day that questions come back, at a time you choose. It's off until you turn it on, and you don't get another one before you've opened the app again. It's made on your iPhone, without a server.
+
 **Back up progress** makes a file that you can save or send to another device. **Restore from a backup** adds what's in it to your progress, and never removes any. Settings aren't part of a backup.
 
 There are five color schemes. Choosing one changes the whole app at once, and each works in light and dark mode. Standard controls keep their standard look, so switches stay green.

@@ -172,6 +172,11 @@ final class ProgressStore {
             .map(\.0)
     }
 
+    /// Everything to review: the missed questions, then the ones that are due again.
+    func waitingQuestions(on date: Date) -> [Question] {
+        missedQuestions + dueQuestions(on: date)
+    }
+
     /// The next day after this one on which a question comes back.
     func nextReview(after date: Date) -> Date? {
         Question.all.compactMap { snapshot.reviews[$0.id] }.filter { !$0.isDue(on: date) }.map(\.due).min()
