@@ -1,11 +1,11 @@
 import Foundation
 
-// The coffee log is one app in three builds, and its files are numbered through both of them.
+// The coffee log is one app in four builds, and its files are numbered through all of them.
 //
 // Folder n of Samples/Builds/CoffeeLog holds the files of the nth step that has any. The
 // first step of coffeeLogStart is done on paper and has none, so its steps 2 to 6 are in
 // folders 1 to 5. coffeeLog goes on from there: its steps 1 to 9 are in folders 6 to 14.
-// coffeeLogSaving has folders 15 to 19.
+// coffeeLogSaving has folders 15 to 19, and coffeeLogPhotos 20 to 24.
 
 extension BuildContent {
     static let coffeeLogStart = BuildContent(
@@ -270,6 +270,73 @@ extension BuildContent {
                  "Put the app on your own iPhone and use it for a week, now that it remembers.",
                  "Look at what's in the file. Print its path, and open it on your Mac while the app runs in the Simulator.",
                  "Read about SwiftData in Apple's documentation, and decide if this app needs it. With a few hundred coffees, a file is fine."])
+
+    static let coffeeLogPhotos = BuildContent(
+        title: "Add photos to the coffee log",
+        summary: "Choose, shrink, save and clean up photos.",
+        keywords: ["coffee", "log", "photo", "picture", "image", "PhotosPicker", "AsyncImage", "JPEG", "file", "app"],
+        brief: ["A coffee log is nicer with pictures. Each coffee can now have a photo from the library, in the form, on its page and in the list.",
+                "Photos are different from everything you've saved so far. One photo from an iPhone can be larger than a thousand coffees, so it needs some care: make it smaller, give it a file of its own, and delete the file when nobody needs it anymore.",
+                "At the end, put the app on your own iPhone. That's where your photos are."],
+        beforeYouStart: "Open your coffee log as it was after “Save the coffee log”. If you don't have it, start a new project and copy the newest version of each file from the steps of the first three coffee log builds.",
+        steps: [
+            .init(
+                title: "Choose a photo",
+                instructions: ["Add a section to the form with a button that opens the photo library. Show the photo that was chosen above the button.",
+                               "Loading a photo takes time. It might even have to come from iCloud first. What should the form show while it loads, and what if someone taps Save too early?",
+                               "The form is already long, so give the section a view of its own."],
+                hints: ["The view for this is PhotosPicker. It's in a framework of its own, so the file needs import PhotosUI. You don't have to ask for permission, because your app only gets what people choose.",
+                        "The picker gives you a PhotosPickerItem, which is only a reference. In onChange(of: choice), start a Task that gets the photo: let data = try? await item.loadTransferable(type: Data.self), and then UIImage(data:).",
+                        "The form has @State private var newPhoto: UIImage? and @State private var isLoadingPhoto = false. The section gets both as bindings. Save is disabled as long as isLoadingPhoto is true, and the form has changes if newPhoto isn't nil.",
+                        "Image(uiImage: photo), then .resizable() and .scaledToFit(), then .frame(maxWidth: .infinity, maxHeight: 240) shows all of it."],
+                check: "Run the app in the Simulator, which has a few photos to choose from. The photo appears in the form. When you save, it's gone, because a coffee has no place for it yet.",
+                files: [sample(20, "PhotoSection"), sample(20, "CoffeeForm")]),
+            .init(
+                title: "Make it smaller",
+                instructions: ["Print the size of the photo you've chosen. Then work out how many of its pixels an iPhone can show at once.",
+                               "Shrink each photo before the form keeps it, so that its longer side has 1200 pixels at most. A photo that's already smaller should stay as it is."],
+                hints: ["photo.size has the width and the height. The scale you need is 1200 divided by the larger one, but never more than 1.",
+                        "UIImage can do the work: await byPreparingThumbnail(ofSize:) makes a smaller copy, without blocking the screen.",
+                        "An extension keeps it apart from the view: extension UIImage { func shrunk() async -> UIImage? }. Call it in the same Task, right after UIImage(data:)."],
+                check: "Print the size again. The longer side is now 1200, and the photo in the form looks the same. Take the print out again.",
+                files: [sample(21, "PhotoSection")]),
+            .init(
+                title: "Save each photo in its own file",
+                instructions: ["The store writes all coffees to one file after every change. Find out why a photo shouldn't be in there. What would happen with 200 coffees when someone fixes a typo?",
+                               "Save each photo as a file in a folder of its own, and let the coffee remember only the file's name. Then show the photo on the coffee's page, and in the form when someone edits it.",
+                               "Saving a photo can fail too, and the store already has a way to tell people."],
+                hints: ["Add var photo: String? to Coffee. It's an optional, so the coffees you've already logged still load. Save only the name and not the whole path, because the path to your app's folder can change with an update.",
+                        "The form turns the photo into data with newPhoto?.jpegData(compressionQuality: 0.8), and hands it over together with the coffee. So onSave becomes (Coffee, Data?) -> Void.",
+                        "In the store, a private function setPhoto creates the folder with FileManager.default.createDirectory(at:withIntermediateDirectories:), writes the data to a file with a new UUID as its name, puts the name into the coffee and calls save(). If one of these fails, set problem to a new case, .photoUnsaved.",
+                        "AsyncImage(url:) also loads files from the device. Let the store work out the URL: func photoURL(of coffee: Coffee) -> URL?."],
+                check: "Log a coffee with a photo, and open its page. Run the app again, and the photo is still there. The coffees from before have no photo, and nothing else about them has changed.",
+                files: [sample(22, "Coffee"), sample(22, "CoffeeStore"), sample(22, "PhotoSection"), sample(22, "SavedPhoto"), sample(22, "CoffeeForm"), sample(22, "CoffeeDetail"), sample(22, "ContentView")]),
+            .init(
+                title: "Show it in the list",
+                instructions: ["Show a small, square photo at the start of a row. Rows without a photo look as they did.",
+                               "Photos come in all shapes, and the square has to be full. Which scaling do you need here?",
+                               "What should VoiceOver say about it?"],
+                hints: ["The row can't ask the store, so hand it the URL: CoffeeRow(coffee: coffee, photo: store.photoURL(of: coffee)).",
+                        "Use .resizable() and .scaledToFill() on the image. Outside of AsyncImage, .frame(width: 64, height: 64) and .clipShape(.rect(cornerRadius: 10)) cut off the rest.",
+                        "The name is right next to the photo, so .accessibilityHidden(true) is fine here. On the coffee's page, the photo is content and has a label."],
+                check: "The list shows the photos, all as squares of the same size. Scroll up and down, and try it with very large text.",
+                files: [sample(23, "CoffeeRow"), sample(23, "ContentView")]),
+            .init(
+                title: "Clean up",
+                instructions: ["Let people remove a photo in the form.",
+                               "If a photo is removed or replaced, or its coffee is deleted, its file is still there. Nobody sees it, and it takes up room forever. Delete it.",
+                               "It sounds easy to delete every file that no coffee uses. Think about the day when the log can't be read and the app starts with an empty list. What would that do?"],
+                hints: ["To remove a photo, set newPhoto and draft.photo to nil. The store sees the difference between the old and the new coffee when the form is saved.",
+                        "Only delete the photos of coffees that have just changed or gone. In update, remember coffees[index].photo before you replace the coffee. In delete, collect the names first: coffees.filter { ids.contains($0.id) }.compactMap(\\.photo).",
+                        "Save the coffees first, and delete the files after that. If saving fails, the file still has the old coffees, and they need their photos. So leave early if problem is .unsaved.",
+                        "FileManager.default.removeItem(at:) deletes a file. Here, try? is fine: if it fails, one file too many is left, and there's nothing that people could do about it."],
+                check: "Print photoFolder in the store, and open that folder on your Mac. Add, replace and remove a few photos, then delete a coffee. There's always exactly one file for each photo in the log.",
+                files: [sample(24, "CoffeeStore"), sample(24, "PhotoSection"), sample(24, "CoffeeForm")])
+        ],
+        extras: ["Let people take a photo right away. It's a good first look at UIKit: UIImagePickerController opens the camera, and UIViewControllerRepresentable brings it into SwiftUI.",
+                 "Open the photo on the whole screen when someone taps it.",
+                 "Animate the photo when it appears in the form, and respect Reduce Motion.",
+                 "Put the app on your own iPhone, and log every coffee for a week."])
 
     /// The number isn't the step's. See the top of this file.
     private static func sample(_ folder: Int, _ name: String) -> Sample {

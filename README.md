@@ -39,7 +39,7 @@ A path in seven stages, for people who can already program but are new to iOS. T
 | 4. Many screens | Lists from your data; Forms; Who owns this? | List, NavigationStack, Sheet, Alerts & dialogs, TabView | Finishing the coffee log |
 | 5. Keep the data | When something fails; Saving data | | Saving the coffee log |
 | 6. Use the internet | Work that takes time; Data from the internet | | Building a rain forecast |
-| 7. Finish it | An app for everyone; Movement with a purpose; From your Mac to an iPhone | | |
+| 7. Finish it | An app for everyone; Movement with a purpose; From your Mac to an iPhone | | Adding photos to the coffee log |
 
 The other eight lessons are optional, under **Also useful**.
 
@@ -54,13 +54,14 @@ A small, working café order screen with two modes:
 
 ### Builds
 
-Five builds to make yourself in Xcode, with your iPhone beside your Mac as the guide:
+Six builds to make yourself in Xcode, with your iPhone beside your Mac as the guide:
 
 1. **A profile card**, used for two people
 2. **The start of a coffee log**: a plan on paper, then the first screen
 3. **The finished coffee log**, with a list, details, search, and adding, editing and deleting. It forgets everything when it closes
 4. **The coffee log that remembers**: it saves to a file, says so when that fails, and still opens old files after you change what a coffee is
 5. **Rain check**, which loads the chance of rain from a free weather service, and copes with slow answers and lost connections. Only your own app uses the internet. The example in SomeView has made-up weather
+6. **The coffee log with photos**: it makes each photo smaller, saves it in a file of its own, and deletes the file when nobody needs it anymore
 
 Each page has the finished app to try. A step says what to make, and not how. If you're stuck there are hints that open one at a time, and then the complete files. You check off each step yourself, and the screen stays on while you work.
 

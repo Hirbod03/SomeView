@@ -8,7 +8,7 @@ The main changes in each version. The format follows [Keep a Changelog](https://
 
 - A fifth stage on the path, Keep the data. It has two chapters, When something fails and Saving data, and a build that makes the coffee log remember its coffees
 - A sixth stage, Use the internet. Its chapters are Work that takes time and Data from the internet, and its build is Rain check, an app that loads a real forecast
-- A seventh stage, Finish it, with three chapters: An app for everyone, Movement with a purpose, and From your Mac to an iPhone
+- A seventh stage, Finish it, with three chapters: An app for everyone, Movement with a purpose, and From your Mac to an iPhone. Its build adds photos to the coffee log
 - Finding a mistake, a chapter about breakpoints, stepping through code and print. You try them in a small debugger
 - Xcode's messages, a page in the Library. It explains 22 messages that beginners often see, with the code that causes each and the fix
 - Three lessons: Image, about photos that fit or fill their frame, ScrollView and Search. Image is on the path, and the other two are optional

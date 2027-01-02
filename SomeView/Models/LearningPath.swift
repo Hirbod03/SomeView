@@ -115,7 +115,8 @@ enum LearningPath {
             .build(.rainCheck)
         ]),
         PathStage(title: "Finish it", steps: [
-            .chapter(.everyone), .chapter(.movement), .chapter(.release)
+            .chapter(.everyone), .chapter(.movement), .chapter(.release),
+            .build(.coffeeLogPhotos)
         ])
     ]
 

@@ -2,7 +2,7 @@ import Foundation
 
 /// Apps to build in Xcode, with this app beside it as the guide.
 enum BuildProject: String, CaseIterable, Identifiable {
-    case profileCard, coffeeLogStart, coffeeLog, coffeeLogSaving, rainCheck
+    case profileCard, coffeeLogStart, coffeeLog, coffeeLogSaving, rainCheck, coffeeLogPhotos
 
     var id: String { rawValue }
 
@@ -19,6 +19,7 @@ enum BuildProject: String, CaseIterable, Identifiable {
         case .coffeeLogStart: .textField
         case .coffeeLog, .coffeeLogSaving: .list
         case .rainCheck: .progress
+        case .coffeeLogPhotos: .photo
         }
     }
 
@@ -29,6 +30,7 @@ enum BuildProject: String, CaseIterable, Identifiable {
         case .coffeeLog: .coffeeLog
         case .coffeeLogSaving: .coffeeLogSaving
         case .rainCheck: .rainCheck
+        case .coffeeLogPhotos: .coffeeLogPhotos
         }
     }
 }
