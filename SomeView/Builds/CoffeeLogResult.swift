@@ -16,7 +16,7 @@ struct CoffeeLogStartResult: View {
 struct CoffeeLogResult: View {
     var body: some View {
         FinishedApp(title: "Coffee log") {
-            CoffeeList()
+            CoffeeListPicture()
         } app: {
             CoffeeList()
         }
@@ -24,7 +24,7 @@ struct CoffeeLogResult: View {
 }
 
 /// A picture of the app, and a button that opens it. The app needs a screen of its own,
-/// because it scrolls, has a toolbar and opens sheets.
+/// because it scrolls, and the second one has a navigation stack.
 private struct FinishedApp<Picture: View, Content: View>: View {
     private static var size: CGSize { CGSize(width: 390, height: 600) }
     private static var scale: CGFloat { 0.6 }
@@ -59,10 +59,12 @@ private struct FinishedApp<Picture: View, Content: View>: View {
         .frame(maxWidth: .infinity)
         .card()
         .sheet(isPresented: $isOpen) {
-            app
-                .safeAreaInset(edge: .top, spacing: 0) { bar }
-                // New projects are blue, whatever color scheme this app has.
-                .tint(.blue)
+            VStack(spacing: 0) {
+                bar
+                app
+            }
+            // New projects are blue, whatever color scheme this app has.
+            .tint(.blue)
         }
     }
 
@@ -275,6 +277,38 @@ private struct CoffeeList: View {
                 CoffeeForm(title: "New coffee", coffee: Coffee(name: "", rating: 3, brew: .pourOver)) {
                     store.add($0)
                 }
+            }
+        }
+    }
+}
+
+/// Looks like `CoffeeList`, without its navigation stack. The page that shows the picture is in
+/// one already, and a second one inside it sends people back to where they came from.
+private struct CoffeeListPicture: View {
+    var body: some View {
+        List {
+            Section {
+                ForEach(Coffee.examples) { coffee in
+                    HStack {
+                        CoffeeRow(coffee: coffee)
+                        Spacer()
+                        Image(systemName: "chevron.forward")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+            } header: {
+                VStack(alignment: .leading, spacing: 12) {
+                    Image(systemName: "plus")
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                        .background(Color(.secondarySystemGroupedBackground), in: .circle)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    Text("Coffee log").font(.largeTitle.bold())
+                }
+                .foregroundStyle(Color.primary)
+                .textCase(nil)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 16, trailing: 0))
             }
         }
     }
