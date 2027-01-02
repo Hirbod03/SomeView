@@ -41,7 +41,7 @@ A path in seven stages, for people who can already program but are new to iOS. T
 | 6. Use the internet | Work that takes time; Data from the internet | | Building a rain forecast |
 | 7. Finish it | An app for everyone; Movement with a purpose; From your Mac to an iPhone | | |
 
-The other six lessons are optional, under **Also useful**.
+The other eight lessons are optional, under **Also useful**.
 
 The 23 chapters are short. Each has something to try, a key point to remember and a question.
 

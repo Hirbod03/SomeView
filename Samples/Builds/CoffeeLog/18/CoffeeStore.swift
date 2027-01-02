@@ -13,6 +13,7 @@ class CoffeeStore {
     private(set) var coffees: [Coffee] = []
     // Nil while all is well.
     private(set) var problem: Problem?
+    private var loadFailed = false
     // Nil keeps the coffees only in memory, which is enough for a preview.
     private let file: URL?
 
@@ -55,6 +56,7 @@ class CoffeeStore {
             // Move the file out of the way, or the next save would replace it for good.
             let copy = file.deletingLastPathComponent().appending(path: "unreadable-\(UUID().uuidString).json")
             try? FileManager.default.moveItem(at: file, to: copy)
+            loadFailed = true
             problem = .unreadable
         }
     }
@@ -66,8 +68,8 @@ class CoffeeStore {
             let data = try JSONEncoder().encode(coffees)
             // Atomic means that the old file stays until the new one is complete.
             try data.write(to: file, options: .atomic)
-            // Coffees that couldn't be read are still missing, so that message stays.
-            if problem == .unsaved { problem = nil }
+            // Coffees that couldn't be read are still missing, so that message comes back.
+            problem = loadFailed ? .unreadable : nil
         } catch {
             problem = .unsaved
         }

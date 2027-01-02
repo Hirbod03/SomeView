@@ -241,7 +241,7 @@ extension LessonLibrary {
                 """,
                 answer: "It scrolls up and down, and not sideways",
                 distractors: ["It only shows the first card", "The cards are on top of each other", "It doesn't compile without a List"],
-                explanation: "Without a direction, a ScrollView scrolls vertically. ScrollView(.horizontal) lets people reach the cards on the right.")
+                explanation: "Without a direction, a ScrollView scrolls vertically. ScrollView(.horizontal) lets people reach all of them.")
 
         case .grid:
             Question(

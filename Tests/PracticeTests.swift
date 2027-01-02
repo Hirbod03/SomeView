@@ -101,6 +101,7 @@ struct PracticeTests {
         let second = try #require(chapter.questions.last)
         progress.answer(second, correct: true)
         #expect(!progress.isFinished(chapter), "Nobody has read the chapter yet")
+        #expect(progress.hasStarted)
         progress.answer(chapter.question, correct: true)
         #expect(progress.isFinished(chapter))
     }

@@ -118,9 +118,9 @@ extension BasicsChapter {
                      explanation: "Decoding wants a value for everything that isn't optional. With Bool?, the old coffees load and have nil.")
         case .waiting:
             Question(chapter: self, number: 1,
-                     prompt: "Your async function adds up a million numbers by itself, and the screen freezes. Why doesn't async help?",
+                     prompt: "Your async function goes through a huge file by itself, and the screen freezes. Why doesn't async help?",
                      answer: "The function is busy and never steps aside",
-                     distractors: ["async only works for functions that talk to servers", "It needs a second await", "A million is more than an Int can count"],
+                     distractors: ["async only works for functions that talk to servers", "It needs a second await", "The file has more lines than an Int can count"],
                      explanation: "await gives others a turn while you wait for something. This function isn't waiting, it's working, so the work has to go somewhere else.")
         case .internet:
             Question(chapter: self, number: 1,

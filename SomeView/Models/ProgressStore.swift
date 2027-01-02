@@ -149,7 +149,8 @@ final class ProgressStore {
     /// False until the learner has done something in any kind of step.
     var hasStarted: Bool {
         !(snapshot.basics.isEmpty && snapshot.challenges.isEmpty
-          && snapshot.questions.isEmpty && snapshot.inspected.isEmpty && snapshot.builds.isEmpty)
+          && snapshot.questions.isEmpty && snapshot.inspected.isEmpty && snapshot.builds.isEmpty
+          && snapshot.reviews.isEmpty)
     }
 
     // MARK: Practice
@@ -304,9 +305,9 @@ final class ProgressStore {
         let known = snapshot.missed.union(snapshot.reviews.keys)
         snapshot.missed.formUnion(other.missed.subtracting(known))
         for (id, review) in other.reviews where !snapshot.missed.contains(id) {
-            // If both are scheduled, the later answer counts. The backup can be from another
-            // device, and so be the newer one.
-            if let here = snapshot.reviews[id], here.lastAnswer() >= review.lastAnswer() { continue }
+            // The backup can be from another device where more was reviewed. But as on one
+            // device, an answer before the question was due changes nothing.
+            if let here = snapshot.reviews[id], !here.isDue(on: review.lastAnswer()) { continue }
             snapshot.reviews[id] = review
         }
         snapshot.roundsFinished = max(snapshot.roundsFinished, other.roundsFinished)

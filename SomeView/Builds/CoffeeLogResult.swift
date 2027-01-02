@@ -77,6 +77,7 @@ private enum Problem: String {
 private final class CoffeeStore {
     private(set) var coffees: [Coffee] = Coffee.examples
     private(set) var problem: Problem?
+    private var loadFailed = false
     /// Nil in the second build, which doesn't save.
     let file: URL?
 
@@ -114,6 +115,7 @@ private final class CoffeeStore {
         } catch {
             let copy = file.deletingLastPathComponent().appending(path: "unreadable-\(UUID().uuidString).json")
             try? FileManager.default.moveItem(at: file, to: copy)
+            loadFailed = true
             problem = .unreadable
         }
     }
@@ -123,7 +125,7 @@ private final class CoffeeStore {
         do {
             let data = try JSONEncoder().encode(coffees)
             try data.write(to: file, options: .atomic)
-            if problem == .unsaved { problem = nil }
+            problem = loadFailed ? .unreadable : nil
         } catch {
             problem = .unsaved
         }

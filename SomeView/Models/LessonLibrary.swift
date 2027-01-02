@@ -269,7 +269,7 @@ enum LessonLibrary {
                 avoidWhen: ["It's an icon. An SF Symbol matches the text next to it.",
                             "It's a picture of text. It doesn't grow with the text size, and VoiceOver can't read it.",
                             "It says something, but has no accessibility label. If it's only decoration, use Image(decorative:) instead."],
-                challenges: ["Show the whole picture inside the frame",
+                challenges: ["Show the whole picture, with nothing stretched",
                              "Fill the frame, with nothing stretched and nothing sticking out"],
                 question: Question(
                     lesson: id,

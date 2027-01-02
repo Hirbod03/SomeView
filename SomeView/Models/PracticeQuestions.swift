@@ -295,7 +295,7 @@ extension LessonLibrary {
                     lesson: id, number: 3,
                     prompt: "Your app shows photos from a website. What should people see before a photo has arrived?",
                     answer: "A placeholder of the same size",
-                    distractors: ["Nothing, and then the rest moves down", "An alert that asks them to wait", "The photo from the last visit"],
+                    distractors: ["Nothing, and then the rest moves down", "An alert that asks them to wait", "A different photo that comes with the app"],
                     explanation: "If the space is kept free, nothing jumps when the photo appears. AsyncImage has a placeholder for that.")
             ]
 

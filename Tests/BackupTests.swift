@@ -65,7 +65,7 @@ struct BackupTests {
         #expect(progress.dueQuestions(on: new.now).isEmpty != isCorrectHere)
     }
 
-    @Test("If a question is scheduled on both sides, the later answer counts", arguments: [true, false])
+    @Test("If a question is scheduled on both sides, a backup with later reviews counts", arguments: [true, false])
     func laterAnswer(isBackupNewer: Bool) throws {
         let other = old.launch()
         other.answer(menu, correct: true)
@@ -79,6 +79,25 @@ struct BackupTests {
 
         let days = isBackupNewer ? 4 : 1
         new.wait(days: days - 1)
+        #expect(progress.dueQuestions(on: new.now).isEmpty)
+        new.wait(days: 1)
+        #expect(progress.dueQuestions(on: new.now).map(\.id) == [menu.id])
+    }
+
+    @Test("A first answer on another device doesn't undo what was learned here")
+    func earlyAnswerElsewhere() throws {
+        let progress = new.launch()
+        for days in [0, 1, 3] {
+            new.wait(days: days)
+            progress.answer(menu, correct: true)
+        }
+        // The next review here is 7 days later. The other device asks for the first time the day after.
+        old.wait(days: 5)
+        let other = old.launch()
+        other.answer(menu, correct: true)
+        try progress.restore(from: other.backup())
+
+        new.wait(days: 6)
         #expect(progress.dueQuestions(on: new.now).isEmpty)
         new.wait(days: 1)
         #expect(progress.dueQuestions(on: new.now).map(\.id) == [menu.id])

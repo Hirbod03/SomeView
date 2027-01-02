@@ -107,13 +107,14 @@ struct DebuggingFigure: View {
     }
 
     private func pick(_ number: Int) {
-        guard number == Self.wrongLine else {
+        if number == Self.wrongLine {
+            isFixed = true
+            wrongGuess = nil
+            step = nil
+        } else {
             wrongGuess = number
-            return
         }
-        isFixed = true
-        wrongGuess = nil
-        step = nil
+        AccessibilityNotification.Announcement(explanation).post()
     }
 
     private var values: String {
