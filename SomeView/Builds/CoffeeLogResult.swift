@@ -146,7 +146,7 @@ private final class CoffeeStore {
             coffees[index].photo = name
             save()
         } catch {
-            problem = .photoUnsaved
+            if problem != .unsaved { problem = .photoUnsaved }
         }
     }
 

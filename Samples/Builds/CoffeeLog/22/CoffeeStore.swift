@@ -69,7 +69,8 @@ class CoffeeStore {
             coffees[index].photo = name
             save()
         } catch {
-            problem = .photoUnsaved
+            // If the coffee isn't saved either, that matters more.
+            if problem != .unsaved { problem = .photoUnsaved }
         }
     }
 
