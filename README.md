@@ -92,7 +92,7 @@ To keep a lesson handy, tap the bookmark on its page, or touch and hold it in th
 
 ### Practice
 
-Practice has QCOUNT questions: the one from each chapter and lesson, and three or four more per lesson that only come up here. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to a chapter's question finishes the chapter.
+Practice has 96 questions: the one from each chapter and lesson, and three or four more per lesson that only come up here. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to a chapter's question finishes the chapter.
 
 Questions you get wrong, here or on the page of a chapter or lesson, are kept for review until you answer them correctly.
 

@@ -4,13 +4,14 @@ import SwiftUI
 // and a question to answer before trying something.
 
 extension View {
-    /// Puts a challenge under the live component, so the component stays at the top and both are in view.
+    /// Puts a challenge above the live component, so nothing comes between the component, its code
+    /// and its settings. They're used together, and have to fit on the screen together.
     func challenge<Challenge: View>(@ViewBuilder _ challenge: () -> Challenge) -> some View {
         VStack(spacing: 16) {
+            challenge()
+            Divider()
             self
                 .frame(maxWidth: .infinity, minHeight: 76)
-            Divider()
-            challenge()
         }
     }
 }
@@ -30,7 +31,7 @@ struct TargetPicture<Picture: View>: View {
     var body: some View {
         VStack(spacing: 20) {
             ChallengeText(title: isMatched ? "It matches" : "Match this picture",
-                          text: isMatched ? explanation : "Change the settings below until the demo above looks the same.")
+                          text: isMatched ? explanation : "Change the settings until the demo below looks the same.")
             Miniature(scale: scale) {
                 picture
                     .scaleEffect(scale, anchor: .topLeading)

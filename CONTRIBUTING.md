@@ -91,6 +91,8 @@ Each step has its files in a numbered folder, such as `Samples/Builds/ProfileCar
 
 Saved progress refers to a build's steps by their position, and so it does for a lesson's challenges. Don't reorder them or take one out of the middle.
 
+Challenges that ask for a prediction, or show a picture to match, use the pieces in `Demos/ChallengeCards.swift`.
+
 ## Check the facts
 
 Lessons go out of date when Apple changes its advice. [docs/fact-checks.md](docs/fact-checks.md) says when each page was last compared with Apple's documentation, and with which version of iOS. Update it when you check a page or add one.

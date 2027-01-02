@@ -24,12 +24,12 @@ The main changes in each version. The format follows [Keep a Changelog](https://
 - Lessons, chapters, the café and builds use the whole screen. The tab bar comes back when you leave them
 - The NavigationStack lesson opens real items, and shows how the path changes with the screen
 - Questions you get wrong on the page of a lesson or chapter are kept for review in Practice
-- The café in Explore follows Apple's guidelines. It's a form now, placing an order confirms it on the screen instead of in an alert, and size is a picker
+- The café follows Apple's guidelines. It's a form now, placing an order confirms it on the screen instead of in an alert, and size is a picker
 
 ### Fixed
 
 - Opening a lesson no longer changes which one the app suggests next. The first unfinished step always comes first
-- The button for the next step says so if the question on the page is still open
+- The end of a lesson or chapter says what's still to do on the page, with a button that takes you there
 - The right answer is no longer often the longest one
 - VoiceOver no longer gives away the components in the café before you've found them
 - Copy and Reset are easier to tap, and their labels no longer break at the largest text size
