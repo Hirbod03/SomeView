@@ -53,6 +53,9 @@ struct Lesson: Identifiable {
         return all.indices.contains(index + 1) ? all[index + 1] : nil
     }
 
+    /// The component in a complete file, ready for Xcode.
+    var sample: Sample { Sample("Lessons/\(id.rawValue)/ContentView.swift") }
+
     var docURL: URL {
         URL(string: "https://developer.apple.com/documentation/swiftui/\(docPath)")!
     }
@@ -71,28 +74,53 @@ enum Search {
     }
 }
 
-/// Anything `QuestionCard` can ask.
-protocol MultipleChoice {
-    var prompt: String { get }
-    var answer: String { get }
-    var distractors: [String] { get }
-    var explanation: String { get }
-}
+/// A multiple-choice question about a lesson or a chapter.
+struct Question: Identifiable {
+    enum Source: Hashable {
+        /// Number zero is the question on the lesson page. The others are only asked in Practice.
+        case lesson(ComponentID, number: Int)
+        /// The one question at the end of a chapter.
+        case chapter(BasicsChapter)
+    }
 
-extension MultipleChoice {
-    var choices: [String] { [answer] + distractors }
-}
-
-struct Question: Identifiable, MultipleChoice {
-    let lesson: ComponentID
-    /// Zero is the question on the lesson page. The others are only asked in Practice.
-    var number = 0
+    let source: Source
     let prompt: String
     let answer: String
     let distractors: [String]
     let explanation: String
 
+    var choices: [String] { [answer] + distractors }
+
     /// Saved with the learner's progress, so a question has to keep its number.
-    /// The first one has none, because older versions saved just the lesson.
-    var id: String { number == 0 ? lesson.rawValue : "\(lesson.rawValue).\(number)" }
+    /// A lesson's first one has none, because older versions saved just the lesson.
+    var id: String {
+        switch source {
+        case .lesson(let lesson, number: 0): lesson.rawValue
+        case .lesson(let lesson, let number): "\(lesson.rawValue).\(number)"
+        case .chapter(let chapter): "chapter.\(chapter.rawValue)"
+        }
+    }
+
+    /// The page that covers the answer.
+    var step: PathStep {
+        switch source {
+        case .lesson(let lesson, _): .lesson(lesson)
+        case .chapter(let chapter): .chapter(chapter)
+        }
+    }
+}
+
+extension Question {
+    init(lesson: ComponentID, number: Int = 0, prompt: String, answer: String, distractors: [String], explanation: String) {
+        self.init(source: .lesson(lesson, number: number), prompt: prompt, answer: answer,
+                  distractors: distractors, explanation: explanation)
+    }
+
+    /// Everything Practice can ask, chapters first.
+    static let all = BasicsChapter.allCases.map(\.question) + LessonLibrary.all.flatMap(\.questions)
+
+    private static let byID = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
+
+    /// Nil if this version of the app no longer asks it.
+    static func find(_ id: ID) -> Question? { byID[id] }
 }

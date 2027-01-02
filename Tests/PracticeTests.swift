@@ -4,7 +4,7 @@ import Testing
 @Suite("Practice rounds")
 struct PracticeTests {
     private let phone = Phone()
-    private let everything = LessonLibrary.all.flatMap(\.questions)
+    private let everything = Question.all
 
     @Test("A round asks as many different questions as you chose", arguments: [1, 5, 8, 1000])
     func length(count: Int) {
@@ -63,6 +63,56 @@ struct PracticeTests {
         progress.startRound(with: [questions[1]], count: 1)
         progress.play(correct: true)
         #expect(progress.missedQuestions.map(\.id) == questions.map(\.id).filter { $0 != questions[1].id })
+    }
+
+    @Test("Results list each page once, chapters first")
+    func pagesToReview() {
+        let progress = phone.launch()
+        let menu = LessonLibrary.lesson(.menu).questions
+        let questions = [menu[0], BasicsChapter.state.question, menu[1], LessonLibrary.lesson(.button).question]
+        progress.startRound(with: questions, count: 4)
+        while let question = progress.round?.current {
+            progress.play(correct: question.step == .lesson(.button))
+        }
+        #expect(progress.round?.pagesToReview == [.chapter(.state), .lesson(.menu)])
+    }
+
+    @Test("Answering a chapter's question in a round finishes the chapter, like on its page")
+    func chapterQuestion() {
+        let progress = phone.launch()
+        progress.startRound(with: [BasicsChapter.state.question], count: 1)
+        progress.play(correct: false)
+        #expect(!progress.isFinished(.state))
+        #expect(progress.missedQuestions.map(\.id) == ["chapter.state"])
+
+        progress.startRound(with: progress.missedQuestions, count: 1)
+        progress.play(correct: true)
+        #expect(progress.isFinished(.state))
+        #expect(progress.missedQuestions.isEmpty)
+    }
+
+    @Test("A wrong answer on a page is kept until it's answered correctly, there or in a round",
+          arguments: [LessonLibrary.lesson(.menu).question, BasicsChapter.state.question], [true, false])
+    func missedOnPage(question: Question, clearsOnPage: Bool) {
+        phone.launch().answer(question, correct: false)
+        let progress = phone.launch()
+        #expect(progress.missedQuestions.map(\.id) == [question.id])
+
+        if clearsOnPage {
+            progress.answer(question, correct: true)
+        } else {
+            progress.startRound(with: progress.missedQuestions, count: 1)
+            progress.play(correct: true)
+        }
+        #expect(progress.missedQuestions.isEmpty)
+        #expect(phone.launch().missedQuestions.isEmpty)
+    }
+
+    @Test("Together, the topics cover every question once")
+    func topics() {
+        let ids = PracticeTopic.allCases.flatMap(\.questions).map(\.id)
+        #expect(ids.count == Question.all.count)
+        #expect(Set(ids) == Set(Question.all.map(\.id)))
     }
 
     @Test("Ending early doesn't count the round, but keeps its misses")

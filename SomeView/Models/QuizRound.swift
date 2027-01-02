@@ -14,11 +14,18 @@ struct QuizRound: Codable {
     }
 
     var questions: [Question] {
-        ids.compactMap(LessonLibrary.question)
+        ids.compactMap(Question.find)
     }
 
     var missedQuestions: [Question] {
         questions.filter { missed.contains($0.id) }
+    }
+
+    /// The pages that cover the missed questions, each of them once.
+    var pagesToReview: [PathStep] {
+        let missed = Set(missedQuestions.map(\.step))
+        let pages = BasicsChapter.allCases.map(PathStep.chapter) + ComponentID.allCases.map(PathStep.lesson)
+        return pages.filter(missed.contains)
     }
 
     var current: Question? {
@@ -32,7 +39,7 @@ struct QuizRound: Codable {
     /// Takes out questions that this version of the app no longer asks. The score
     /// forgets them too, and you keep your place among the rest.
     mutating func dropRemovedQuestions() {
-        let isKnown = { (id: Question.ID) in LessonLibrary.question(id) != nil }
+        let isKnown = { (id: Question.ID) in Question.find(id) != nil }
         guard !ids.allSatisfy(isKnown) else { return }
         if ids.indices.contains(index), !isKnown(ids[index]) { hasAnswered = false }
         index = ids.prefix(index).filter(isKnown).count
@@ -55,5 +62,33 @@ struct QuizRound: Codable {
         guard hasAnswered else { return }
         index += 1
         hasAnswered = false
+    }
+}
+
+/// What a round can be about.
+enum PracticeTopic: RawRepresentable, CaseIterable, Hashable {
+    case chapters
+    case lessons(LessonCategory)
+
+    static let allCases = [.chapters] + LessonCategory.allCases.map(PracticeTopic.lessons)
+
+    init?(rawValue: String) {
+        guard let topic = Self.allCases.first(where: { $0.rawValue == rawValue }) else { return nil }
+        self = topic
+    }
+
+    /// The name people see. The topic they chose is saved by it, so don't change it.
+    var rawValue: String {
+        switch self {
+        case .chapters: "Chapters"
+        case .lessons(let category): category.rawValue
+        }
+    }
+
+    var questions: [Question] {
+        switch self {
+        case .chapters: BasicsChapter.allCases.map(\.question)
+        case .lessons(let category): LessonLibrary.all.filter { $0.category == category }.flatMap(\.questions)
+        }
     }
 }

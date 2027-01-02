@@ -36,54 +36,72 @@ private struct ResetDemoKey: EnvironmentKey {
     static let defaultValue: () -> Void = {}
 }
 
+private struct DemoFilesKey: EnvironmentKey {
+    static let defaultValue: [Sample] = []
+}
+
 extension EnvironmentValues {
     /// Puts the current demo back to how it started. Finished challenges stay finished.
     var resetDemo: () -> Void {
         get { self[ResetDemoKey.self] }
         set { self[ResetDemoKey.self] = newValue }
     }
+
+    /// Complete files with the demo's component, offered next to its code.
+    var demoFiles: [Sample] {
+        get { self[DemoFilesKey.self] }
+        set { self[DemoFilesKey.self] = newValue }
+    }
 }
 
 /// The shared frame around every demo: the live component, the value it
-/// controls, settings to change, and code that follows along.
+/// controls, code that follows along, and settings to change. The settings come
+/// last, so that the hand using them doesn't cover what they do.
 struct DemoScaffold<Stage: View, Settings: View>: View {
     @Environment(\.resetDemo) private var resetDemo
+    @Environment(\.demoFiles) private var files
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let state: String
     let code: String
     @ViewBuilder let stage: Stage
     @ViewBuilder let settings: Settings
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        // Side by side, very large text leaves no room for the value.
+        let bar = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(spacing: 0))
+        VStack(alignment: .leading, spacing: 14) {
             VStack(spacing: 0) {
                 stage
                     .frame(maxWidth: .infinity, minHeight: 130)
                     .padding(16)
                 Divider()
-                HStack {
+                bar {
                     Text(state)
                         .font(.footnote.monospaced())
                         .foregroundStyle(.secondary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityLabel("Current state: \(state)")
                     Button("Reset", systemImage: "arrow.counterclockwise", action: resetDemo)
-                        .font(.caption)
-                        .buttonStyle(.borderless)
+                        .buttonStyle(SmallButtonStyle())
                         .accessibilityLabel("Reset demo")
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
             }
             .overlay {
                 RoundedRectangle(cornerRadius: 14)
                     .strokeBorder(Color(.separator))
             }
 
-            VStack(spacing: 12) {
-                settings
-            }
+            CodeBlock(code: code, files: files)
 
-            CodeBlock(code: code)
+            if Settings.self != EmptyView.self {
+                VStack(spacing: 12) {
+                    settings
+                }
+            }
         }
         .card(padding: 14)
     }

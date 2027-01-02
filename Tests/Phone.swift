@@ -31,7 +31,7 @@ private final class MemoryDefaults: UserDefaults, @unchecked Sendable {
 extension ProgressStore {
     func master(_ lesson: Lesson) {
         for index in lesson.challenges.indices { completeChallenge(index, in: lesson.id) }
-        passQuestion(lesson.question)
+        answer(lesson.question, correct: true)
     }
 
     func finish(_ step: PathStep) {
@@ -39,6 +39,8 @@ extension ProgressStore {
         case .chapter(let chapter): finishChapter(chapter)
         case .lesson(let id): master(LessonLibrary.lesson(id))
         case .cafe: CafePart.allCases.forEach(markInspected)
+        case .build(let project):
+            project.content.steps.indices.forEach { setBuildStep($0, of: project, done: true) }
         }
     }
 

@@ -8,17 +8,33 @@ The main changes in each version. The format follows [Keep a Changelog](https://
 
 - The Learn tab, a path in four stages through the chapters, the café and the lessons. It shows what to do next, with one button to start or continue. Nothing is locked, and six lessons are optional
 - The Library tab, with every lesson, chapter and term in one place. One search covers them all
+- Three apps to build in Xcode, with SomeView beside your Mac as the guide: a profile card, the start of a coffee log, and the finished coffee log. Steps have hints for when you're stuck, and the finished app to try
+- Six chapters: Anatomy of an app, Structs and enums, Optionals, Lists from your data, Forms, and Who owns this?
+- A complete file for every lesson, to read, copy or send to your Mac. Each one is compiled whenever the app changes, so the code you copy works
+- Challenges that need thought in Button, Text, Stacks, Toggle, TextField and List: match a picture, or predict what happens first
+- Practice asks the questions from the chapters too, and has a topic for them
+- 11 more words in iOS lingo, such as enum, class and @Observable
 
 ### Changed
 
 - Three tabs replace four: Learn, Practice and Library. The café used to be the Explore tab, and is now a step on the path and a page in the Library. Progress carries over
 - The chapters about layout and modifiers come before the ones about state and sharing data
 - Lessons opened from the path lead to the next step on it, and ones opened from the café lead back there
-- The café in Explore follows Apple's guidelines. It's a form now, placing an order confirms it on the screen instead of in an alert, and size is a picker
+- A lesson starts with its challenges. Its code is next to the live component, and the lines that change are marked
+- Lessons, chapters, the café and builds use the whole screen. The tab bar comes back when you leave them
+- The NavigationStack lesson opens real items, and shows how the path changes with the screen
+- Questions you get wrong on the page of a lesson or chapter are kept for review in Practice
+- The café follows Apple's guidelines. It's a form now, placing an order confirms it on the screen instead of in an alert, and size is a picker
 
 ### Fixed
 
 - Opening a lesson no longer changes which one the app suggests next. The first unfinished step always comes first
+- The end of a lesson or chapter says what's still to do on the page, with a button that takes you there
+- The right answer is no longer often the longest one
+- VoiceOver no longer gives away the components in the café before you've found them
+- Copy and Reset are easier to tap, and their labels no longer break at the largest text size
+- Drink names in the café no longer break in the middle of a word at the largest text size
+- Descriptions in the Library are no longer cut off on iPad
 - Searching for a drink in the café no longer leaves one selected that you can't see
 - The Button demo calls its first style Borderless, which is what its code uses. It said Plain, which is another style
 - The Menu demo no longer has Clear All in a menu for adding things

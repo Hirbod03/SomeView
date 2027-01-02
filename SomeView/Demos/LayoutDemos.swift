@@ -10,6 +10,8 @@ struct StacksDemo: View {
     @State private var spacing = 12.0
     @State private var kindsSeen: Set<Kind> = [.vertical]
 
+    private var matchesPicture: Bool { kind == .horizontal && position == .end && spacing == 0 }
+
     private var layout: AnyLayout {
         switch kind {
         case .vertical:
@@ -38,16 +40,20 @@ struct StacksDemo: View {
     }
 
     var body: some View {
-        DemoScaffold(state: "3 views in a \(kind.rawValue)", code: code) {
-            layout {
-                block("1", color: .teal, size: 84)
-                block("2", color: .orange, size: 60)
-                block("3", color: .pink, size: 38)
-            }
-            .frame(height: 230)
-            .animation(.spring, value: kind)
-            .animation(.spring, value: position)
-            .animation(.spring, value: spacing)
+        DemoScaffold(state: "3 views in \(kind == .horizontal ? "an" : "a") \(kind.rawValue)", code: code) {
+            layout { blocks(areFlat: kind == .vertical) }
+                .frame(height: 190)
+                .animation(.spring, value: kind)
+                .animation(.spring, value: position)
+                .animation(.spring, value: spacing)
+                .challenge {
+                    TargetPicture(
+                        description: "three blocks side by side, from large to small. They touch each other, and all stand on the same line.",
+                        isMatched: matchesPicture,
+                        explanation: "The stack decides the direction. Its alignment works across that direction, and its spacing along it.") {
+                        HStack(alignment: .bottom, spacing: 0) { blocks(areFlat: false) }
+                    }
+                }
         } settings: {
             SettingPicker(title: "Stack", selection: $kind, options: [
                 ("VStack", .vertical), ("HStack", .horizontal), ("ZStack", .layered)
@@ -63,14 +69,27 @@ struct StacksDemo: View {
             kindsSeen.insert(kind)
             if kindsSeen.count == 3 { complete(0) }
         }
-        .onChange(of: spacing) { if spacing == 0 { complete(1) } }
+        .onChange(of: matchesPicture) { if matchesPicture { complete(1) } }
     }
 
-    private func block(_ label: String, color: Color, size: CGFloat) -> some View {
+    @ViewBuilder
+    private func blocks(areFlat: Bool) -> some View {
+        block("1", color: .teal, size: 84, isFlat: areFlat)
+        block("2", color: .orange, size: 60, isFlat: areFlat)
+        block("3", color: .pink, size: 38, isFlat: areFlat)
+    }
+
+    private func block(_ label: String, color: Color, size: CGFloat, isFlat: Bool) -> some View {
         RoundedRectangle(cornerRadius: 8)
             .fill(color)
-            .frame(width: size, height: kind == .vertical ? size * 0.75 : size)
-            .overlay { Text(label).bold().foregroundStyle(.white) }
+            .frame(width: size, height: isFlat ? size * 0.75 : size)
+            .overlay {
+                // The block can't grow with the text.
+                Text(label)
+                    .bold()
+                    .foregroundStyle(.white)
+                    .minimumScaleFactor(0.3)
+            }
     }
 
     private func positionName(_ position: Position) -> String {
@@ -147,7 +166,7 @@ struct GridDemo: View {
 
     private var code: String {
         let columnsCode = isAdaptive
-            ? "[GridItem(.adaptive(minimum: 50))]"
+            ? "[\n    GridItem(.adaptive(minimum: 50))\n]"
             : "Array(repeating: GridItem(.flexible()),\n                    count: \(columnCount))"
         return """
         let columns = \(columnsCode)
@@ -170,11 +189,13 @@ struct ListDemo: View {
     let complete: (Int) -> Void
     @State private var items = ["Oat milk", "Bananas", "Coffee"].map(Item.init(name:))
     @State private var isGrouped = false
+    @State private var prediction: String?
+    @State private var outcome: String?
 
     private let extras = ["Bread", "Tomatoes", "Rice", "Honey", "Lemons"]
 
     var body: some View {
-        DemoScaffold(state: "items.count = \(items.count)", code: code) {
+        DemoScaffold(state: state, code: code) {
             Group {
                 if isGrouped {
                     list.listStyle(.insetGrouped)
@@ -182,10 +203,21 @@ struct ListDemo: View {
                     list.listStyle(.plain)
                 }
             }
-            .frame(height: 260)
+            .frame(height: 200)
             // A plain list only colors its rows, and in dark mode the card around it isn't black.
             .background(Color(.systemBackground))
             .clipShape(.rect(cornerRadius: 10))
+            .challenge {
+                Prediction(
+                    question: "Someone deletes the second row, which shows items[1]. What is items[1] after that?",
+                    choices: ["The item from the row below it", "An empty place in the array", "Still the same item, but hidden"],
+                    answer: "The item from the row below it",
+                    choice: $prediction,
+                    instruction: items.count < 3
+                        ? "Add rows below until there are 3. Then swipe the second row to the left and delete it."
+                        : "Swipe the second row to the left and delete it. Watch items[1].",
+                    outcome: outcome)
+            }
         } settings: {
             SettingPicker(title: "Style", selection: $isGrouped, options: [("Plain", false), ("Inset grouped", true)])
             Button("Add a row", systemImage: "plus") {
@@ -198,13 +230,22 @@ struct ListDemo: View {
         }
     }
 
+    private var state: String {
+        "items.count = \(items.count)" + (items.count > 1 ? "\nitems[1] = \"\(items[1].name)\"" : "")
+    }
+
     private var list: some View {
         List {
             ForEach(items) { item in
                 Text(item.name)
             }
             .onDelete { offsets in
+                let isSecondOfThree = offsets == [1] && items.count >= 3
                 items.remove(atOffsets: offsets)
+                guard isSecondOfThree, prediction != nil else { return }
+                withAnimation {
+                    outcome = "items[1] is now “\(items[1].name)”. onDelete gave the code a position, and the code removed that item. The ones after it moved up. Positions change, so List tells rows apart by their id."
+                }
                 complete(0)
             }
         }

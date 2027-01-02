@@ -8,12 +8,32 @@ struct ButtonDemo: View {
     @State private var style = Style.bordered
     @State private var isDestructive = false
     @State private var isDisabled = false
+    @State private var prediction: String?
+    /// What `taps` was when someone tried the disabled button.
+    @State private var tapsWhenTried: Int?
 
     var body: some View {
         DemoScaffold(state: "taps = \(taps)", code: code) {
             styledButton
                 .controlSize(.large)
                 .disabled(isDisabled)
+                // A disabled button lets touches through to the views around it.
+                .simultaneousGesture(TapGesture().onEnded {
+                    guard isDisabled, prediction != nil else { return }
+                    withAnimation { tapsWhenTried = taps }
+                    complete(2)
+                })
+                .challenge {
+                    Prediction(
+                        question: "The button is disabled, and someone taps it. What happens to its action?",
+                        choices: ["It runs as usual", "It doesn't run", "It runs once the button is enabled again"],
+                        answer: "It doesn't run",
+                        choice: $prediction,
+                        instruction: isDisabled ? "Tap the button, and watch taps." : "Turn on Disabled below, then tap the button.",
+                        outcome: tapsWhenTried.map {
+                            "taps is still \($0). A disabled button ignores taps and doesn't save them for later. It looks faded, so people can tell."
+                        })
+                }
         } settings: {
             SettingPicker(title: "Style", selection: $style, options: [
                 ("Borderless", .borderless), ("Bordered", .bordered), ("Prominent", .prominent)
@@ -23,7 +43,6 @@ struct ButtonDemo: View {
         }
         .onChange(of: taps) { if taps == 3 { complete(0) } }
         .onChange(of: style) { if style == .prominent { complete(1) } }
-        .onChange(of: isDisabled) { if isDisabled { complete(2) } }
     }
 
     @ViewBuilder

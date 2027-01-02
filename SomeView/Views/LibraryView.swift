@@ -52,9 +52,10 @@ struct LibraryView: View {
         }
     }
 
-    private enum Guide { case chapters, lingo }
+    private enum Guide { case chapters, builds, lingo }
 
     private static let pages = BasicsChapter.allCases.map(PathStep.chapter) + [.cafe]
+        + BuildProject.allCases.map(PathStep.build)
 
     private var isBrowsing: Bool {
         filter == .all && query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -68,6 +69,9 @@ struct LibraryView: View {
             }
             NavigationLink(value: PathStep.cafe) {
                 StepRow(title: "The café", summary: PathStep.cafe.summary) { guideSymbol("square.dashed") }
+            }
+            NavigationLink(value: Guide.builds) {
+                StepRow(title: "Builds", summary: "Apps to make yourself, in Xcode.") { guideSymbol("hammer") }
             }
             NavigationLink(value: Guide.lingo) {
                 StepRow(title: "iOS lingo", summary: "Common terms, in plain words.") { guideSymbol("text.magnifyingglass") }
@@ -120,7 +124,7 @@ struct LibraryView: View {
                         }
                     }
                     if !pages.isEmpty {
-                        LessonSection(title: "Chapters and the café") { StepList(steps: pages) }
+                        LessonSection(title: "Chapters, the café and builds") { StepList(steps: pages) }
                     }
                     if !terms.isEmpty {
                         LessonSection(title: "iOS lingo") { TermList(terms: terms) }
@@ -144,7 +148,8 @@ struct LibraryView: View {
             }
             .navigationDestination(for: Guide.self) { guide in
                 switch guide {
-                case .chapters: ChapterListView()
+                case .chapters: StepListPage(title: "Chapters", steps: BasicsChapter.allCases.map(PathStep.chapter))
+                case .builds: StepListPage(title: "Builds", steps: BuildProject.allCases.map(PathStep.build))
                 case .lingo: GlossaryView()
                 }
             }
@@ -170,14 +175,17 @@ struct LibraryView: View {
     }
 }
 
-/// Every chapter, in the order of the path.
-private struct ChapterListView: View {
+/// Every step of one kind, in the order of the path.
+private struct StepListPage: View {
+    let title: String
+    let steps: [PathStep]
+
     var body: some View {
         ScrollView {
-            StepList(steps: BasicsChapter.allCases.map(PathStep.chapter)).page()
+            StepList(steps: steps).page()
         }
         .background(.bench)
-        .navigationTitle("Chapters")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -214,12 +222,16 @@ private struct LessonCard: View {
                     // Or a taller neighbor makes it shrink away from the card's edge.
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(lesson.name)
-                        .font(.headline)
-                    Text(lesson.summary)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading)
+                    Group {
+                        Text(lesson.name)
+                            .font(.headline)
+                        Text(lesson.summary)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .multilineTextAlignment(.leading)
+                    // Or the spacer takes some of its room, and the last words are cut off.
+                    .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     status
                 }

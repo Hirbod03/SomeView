@@ -14,6 +14,7 @@ body:
         - A chapter
         - A lesson or demo
         - The café
+        - A build (an app to make in Xcode)
         - Practice
         - Library
         - Settings
@@ -33,7 +34,7 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Open Components
+        1. Open Library
         2. Tap Menu
         3. ...
   - type: input
@@ -45,7 +46,7 @@ body:
     id: version
     attributes:
       label: App version or commit
-      placeholder: "0.3.1"
+      placeholder: "0.4"
   - type: textarea
     id: extra
     attributes:

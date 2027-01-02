@@ -5,11 +5,12 @@ import Testing
 struct PathTests {
     private let phone = Phone()
 
-    @Test("Every chapter, every lesson and the café are on it exactly once")
+    @Test("Every chapter, lesson and build, and the café, are on it exactly once")
     func everythingOnce() {
         let steps = LearningPath.steps + LearningPath.alsoUseful.steps
         let everything = BasicsChapter.allCases.map(PathStep.chapter)
             + ComponentID.allCases.map(PathStep.lesson) + [.cafe]
+            + BuildProject.allCases.map(PathStep.build)
         #expect(steps.count == everything.count)
         #expect(Set(steps) == Set(everything))
     }

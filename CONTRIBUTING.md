@@ -35,16 +35,18 @@ security find-certificate -c "Apple Development" -p | openssl x509 -noout -subje
 ```
 SomeView/
 ├── SomeViewApp.swift App entry point; creates the shared ProgressStore
-├── Models/           The path, lessons, chapters, questions, icons and saved progress
+├── Models/           The path, lessons, chapters, builds, questions, icons and saved progress
 ├── Learn/            The Learn tab, and the page that shows any step of the path
 ├── Views/            Tabs, Library, lesson page, practice and settings
 ├── Design/           Theme, color schemes and the drawing of each component
 ├── Basics/           The chapters, their figures and the iOS lingo page
+├── Builds/           The page that guides a build, and each finished app
 ├── Demos/            The live demo of each component
 ├── Cafe/             The café screen and its inspector
 └── Assets.xcassets   App icons and colors
+Samples/              The complete files that learners can use in Xcode
 Config/               Signing settings
-Tools/                Exports the app icons from the drawings
+Tools/                Exports the app icons, and compiles the samples
 Tests/                Tests of everything in Models
 Package.swift         Lets the tests run without a simulator; the app doesn't use it
 docs/                 Design guide and README images
@@ -52,7 +54,8 @@ docs/                 Design guide and README images
 
 A few things worth knowing:
 
-- **The path is a list of steps.** `LearningPath` puts every chapter, every lesson and the café in order. A `PathStep` can be of any kind, and `StepView` shows it. A new kind of step needs a case in `PathStep`, and the compiler points to the rest.
+- **The path is a list of steps.** `LearningPath` puts every chapter, lesson and build, and the café, in order. A `PathStep` can be of any kind, and `StepView` shows it. A new kind of step needs a case in `PathStep`, and the compiler points to the rest.
+- **Samples are files, not text.** The `Samples` folder is copied into the app instead of being compiled into it, and `Tools/check-samples.sh` compiles every file the way a new Xcode project would. So the code people copy works.
 - **Demos report progress through a closure.** Each demo calls `complete(index)`, and the lesson page records it. Demos don't know about `ProgressStore`.
 - **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
 - **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
@@ -68,10 +71,31 @@ A few things worth knowing:
 3. Build its demo with `DemoScaffold` and add it to `Demos/DemoView.swift`.
 4. Draw it in `Design/Specimen.swift`, following the [design guide](docs/design/point-of-contact.md).
 5. Add it to a stage in `Models/LearningPath.swift`, or to the optional steps. A test fails until you do.
+6. Write a complete file that uses it, as `Samples/Lessons/<id>/ContentView.swift`. A test fails until you do.
 
 The compiler reports an error until steps 2 to 4 are done. Call `complete(index)` in the demo when someone finishes the challenge at that index in `Lesson.challenges`.
 
-Then [run the tests](#run-the-tests). They catch mistakes the compiler can't, such as two questions with the same number.
+Then [run the checks](#run-the-tests). They catch mistakes the compiler can't, such as two questions with the same number.
+
+## Add a chapter
+
+1. Add a case to `BasicsChapter`. The cases are in the order of the path.
+2. Write its text in a file of its own in `Models/Chapters`, and its figure in `Basics`. A figure is something to do that shows the idea.
+3. Add it to a stage in `Models/LearningPath.swift`.
+
+## Change a build
+
+A build is described in `Models/Builds`. Its steps say what to make, and leave the code to the hints and the files.
+
+Each step has its files in a numbered folder, such as `Samples/Builds/ProfileCard/3`. The folder has only the files that the step adds or changes, and it's compiled together with the ones before it.
+
+Saved progress refers to a build's steps by their position, and so it does for a lesson's challenges. Don't reorder them or take one out of the middle.
+
+Challenges that ask for a prediction, or show a picture to match, use the pieces in `Demos/ChallengeCards.swift`.
+
+## Check the facts
+
+Lessons go out of date when Apple changes its advice. [docs/fact-checks.md](docs/fact-checks.md) says when each page was last compared with Apple's documentation, and with which version of iOS. Update it when you check a page or add one.
 
 ## Change a drawing or an app icon
 
@@ -94,9 +118,12 @@ Check it in light and dark mode. If you make it the default by changing `Palette
 
 ```sh
 swift test
+Tools/check-samples.sh
 ```
 
-This doesn't need a simulator. The tests call the code in `SomeView/Models` directly: lesson progress, practice rounds, progress saved by older versions, search, app icons, and the content of every lesson and question. Keep UIKit out of that folder and out of `Palette.swift` and `Pigment.swift`, so they still run on a Mac.
+Neither needs a simulator. The second one compiles the complete files in `Samples`. To check only some of them, add part of a folder's path, such as `Builds/CoffeeLog`.
+
+The tests call the code in `SomeView/Models` directly: lesson progress, practice rounds, progress saved by older versions, search, app icons, and the content of every lesson, chapter, build and question. Keep UIKit out of that folder and out of `Palette.swift` and `Pigment.swift`, so they still run on a Mac.
 
 The tests don't cover the screens. Whether using a demo completes its challenges still has to be checked by hand.
 

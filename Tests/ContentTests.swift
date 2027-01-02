@@ -6,33 +6,37 @@ import Testing
 /// and that the compiler can't see.
 @Suite("Lessons and questions")
 struct ContentTests {
-    @Test("Every question can be answered", arguments: LessonLibrary.all.flatMap(\.questions))
+    @Test("Every question can be answered", arguments: Question.all)
     func questions(question: Question) {
-        expectAnswerable(question)
-    }
-
-    @Test("Every chapter's check can be answered", arguments: BasicsChapter.allCases)
-    func chapterChecks(chapter: BasicsChapter) {
-        expectAnswerable(chapter.content.check)
+        #expect(question.choices.count >= 2)
+        #expect(Set(question.choices).count == question.choices.count, "Two choices are the same")
+        for text in question.choices + [question.prompt, question.explanation] {
+            #expect(!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
     }
 
     /// Progress is saved by question ID, so two questions sharing one would mix up.
     @Test("No two questions share an ID, and each one can be found by it")
     func questionIDs() {
-        let questions = LessonLibrary.all.flatMap(\.questions)
-        let ids = Set(questions.map(\.id))
-        #expect(ids.count == questions.count)
+        let ids = Set(Question.all.map(\.id))
+        #expect(ids.count == Question.all.count)
         // Looking one up would crash if two shared an ID.
-        guard ids.count == questions.count else { return }
-        for question in questions {
-            #expect(LessonLibrary.question(question.id)?.prompt == question.prompt)
+        guard ids.count == Question.all.count else { return }
+        for question in Question.all {
+            #expect(Question.find(question.id)?.source == question.source)
         }
+    }
+
+    @Test("Questions keep the IDs they're saved by")
+    func savedIDs() {
+        #expect(LessonLibrary.lesson(.button).questions.map(\.id) == ["button", "button.1", "button.2", "button.3"])
+        #expect(BasicsChapter.sharing.question.id == "chapter.sharing")
     }
 
     /// People may have these saved from an older version, with a different answer.
     @Test("Retired question numbers aren't used again", arguments: ["datePicker.1", "list.2"])
     func retiredQuestions(id: String) {
-        #expect(LessonLibrary.question(id) == nil)
+        #expect(Question.find(id) == nil)
     }
 
     @Test("Every lesson is complete", arguments: LessonLibrary.all)
@@ -40,7 +44,7 @@ struct ContentTests {
         #expect(!lesson.challenges.isEmpty)
         #expect(!lesson.useWhen.isEmpty)
         #expect(!lesson.avoidWhen.isEmpty)
-        #expect(lesson.questions.allSatisfy { $0.lesson == lesson.id })
+        #expect(lesson.questions.allSatisfy { $0.step == .lesson(lesson.id) })
         #expect(lesson.docURL.host() == "developer.apple.com")
     }
 
@@ -53,13 +57,13 @@ struct ContentTests {
         #expect(visited.map(\.id) == catalog.map(\.id))
     }
 
-    private func expectAnswerable(_ question: some MultipleChoice, sourceLocation: SourceLocation = #_sourceLocation) {
-        #expect(question.choices.count >= 2, sourceLocation: sourceLocation)
-        #expect(Set(question.choices).count == question.choices.count, "Two choices are the same",
-                sourceLocation: sourceLocation)
-        for text in question.choices + [question.prompt, question.explanation] {
-            #expect(!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, sourceLocation: sourceLocation)
+    /// VoiceOver reads the label before the part is found.
+    @Test("A part of the café doesn't give away its component", arguments: CafePart.allCases)
+    func cafeLabels(part: CafePart) {
+        for lesson in LessonLibrary.all {
+            #expect(!part.label.localizedCaseInsensitiveContains(lesson.name))
         }
+        #expect(CafePart.allCases.filter { $0.label == part.label } == [part])
     }
 }
 

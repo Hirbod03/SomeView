@@ -40,7 +40,7 @@ struct LearnView: View {
             Text("You've finished the path")
                 .font(.display(.title2))
                 .accessibilityAddTraits(.isHeader)
-            Text("Practice mixes questions from every lesson. The lessons under Also useful are optional.")
+            Text("Practice mixes questions from every chapter and lesson. The lessons under Also useful are optional.")
         }
         .card(.basics)
     }
@@ -160,6 +160,7 @@ struct StepMarker: View {
         case .read: "book"
         case .play: "hand.tap"
         case .takeApart: "square.dashed"
+        case .build: "hammer"
         }
     }
 
@@ -195,6 +196,8 @@ struct StepRow<Marker: View>: View {
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
+                // Large text needs the room more than the arrow does.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .foregroundStyle(.tertiary)
                 .accessibilityHidden(true)
         }

@@ -1,0 +1,40 @@
+import SwiftUI
+
+struct CoffeeDetail: View {
+    let store: CoffeeStore
+    let id: UUID
+
+    var body: some View {
+        // Looked up each time, so this screen always shows the coffee as it is now.
+        if let coffee = store.coffee(id: id) {
+            List {
+                Section {
+                    LabeledContent("Brew", value: coffee.brew.rawValue)
+                    LabeledContent("Rating") {
+                        RatingView(rating: coffee.rating)
+                    }
+                    LabeledContent("Logged") {
+                        Text(coffee.date.formatted(date: .abbreviated, time: .shortened))
+                    }
+                }
+
+                if !coffee.notes.isEmpty {
+                    Section("Notes") {
+                        Text(coffee.notes)
+                    }
+                }
+            }
+            .navigationTitle(coffee.name)
+        }
+    }
+}
+
+// The preview needs a store with a coffee in it.
+#Preview {
+    let store = CoffeeStore()
+    let coffee = Coffee(name: "Flat white", rating: 4, brew: .espresso, notes: "Nutty and sweet.")
+    store.add(coffee)
+    return NavigationStack {
+        CoffeeDetail(store: store, id: coffee.id)
+    }
+}
