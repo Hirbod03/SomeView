@@ -91,6 +91,7 @@ struct ProgressTests {
             #expect(store.lastRound == nil)
             #expect(store.roundsFinished == 0)
             #expect(store.missedQuestions.isEmpty)
+            #expect(store.nextReview(after: phone.now) == nil)
         }
     }
 }

@@ -45,6 +45,10 @@ struct BuildView: View {
                             }
                             .id(index)
                         }
+                        NavigationLink { XcodeMessagesView() } label: {
+                            Label("Look up a message from Xcode", systemImage: "exclamationmark.bubble")
+                                .frame(minHeight: 44)
+                        }
                     }
 
                     if !content.extras.isEmpty {
@@ -255,6 +259,9 @@ struct BuildResult: View {
         case .profileCard: ProfileCardResult()
         case .coffeeLogStart: CoffeeLogStartResult()
         case .coffeeLog: CoffeeLogResult()
+        case .coffeeLogSaving: CoffeeLogSavingResult()
+        case .rainCheck: RainCheckResult()
+        case .coffeeLogPhotos: CoffeeLogPhotosResult()
         }
     }
 }

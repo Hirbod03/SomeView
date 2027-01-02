@@ -2,7 +2,7 @@
 
 The design guide for SomeView's drawings, colors and type.
 
-![All 20 component drawings on one sheet, in five colors](specimens.png)
+![All 23 component drawings on one sheet, in five colors](specimens.png)
 
 ## The idea
 

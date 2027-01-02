@@ -5,6 +5,9 @@ import Foundation
 /// storage, so tests can run at the same time and never touch real progress.
 final class Phone {
     private let defaults = MemoryDefaults()
+    /// The phone's clock. It stands still until a test moves it, and starts at noon so
+    /// that an hour more or less stays on the same day.
+    var now = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 12))!
 
     init() {}
 
@@ -13,9 +16,13 @@ final class Phone {
         defaults.set(Data(json.utf8), forKey: "progress.v1")
     }
 
+    func wait(days: Int) {
+        now = Calendar.current.date(byAdding: .day, value: days, to: now)!
+    }
+
     /// Opens the app. Calling it again is closing the app and opening it once more.
     func launch() -> ProgressStore {
-        ProgressStore(defaults: defaults)
+        ProgressStore(defaults: defaults, now: { self.now })
     }
 }
 

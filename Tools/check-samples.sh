@@ -2,12 +2,16 @@
 # Compiles every file that the app shows as complete code, the way a new Xcode project would.
 #
 #   Tools/check-samples.sh              all of them
-#   Tools/check-samples.sh Builds/X     only folders whose path contains Builds/X
+#   Tools/check-samples.sh Builds/X     only those whose path contains Builds/X
 #
 # Each folder in Samples/Lessons is an app of its own, and every lesson needs one.
 # Each app in Samples/Builds grows in numbered steps: a step's folder has only the files
 # it adds or changes, so it's compiled together with the latest version of the files from
 # the steps before it.
+# Each file in Snippets has the code of one practice question, and each file in
+# Snippets/Chapters has the code of one chapter.
+# Each folder in Mistakes has code that Xcode complains about, and the same code without the
+# mistake. If the first line starts with "Error:", the compiler has to say exactly that.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -42,10 +46,25 @@ check() { # number
     while IFS= read -r file; do files+=("$file"); done < "$folder/files"
     # The app runs on iOS 17, and so do its samples. A file that needs more says so at its top.
     ios=$(sed -nE 's|^// Needs iOS ([0-9]+).*|\1|p' "${files[@]}" | sort -n | tail -1)
+    local message
+    message=$(sed -nE '1s|^// Error: (.*)|\1|p' "${files[0]}")
     if xcrun swiftc -typecheck -parse-as-library -swift-version 5 -default-isolation MainActor \
         -warnings-as-errors -module-name Sample -sdk "$SDK" \
         -target "arm64-apple-ios${ios:-17}.0-simulator" "${files[@]}" > "$folder/log" 2>&1; then
-        touch "$folder/ok"
+        if [[ -z "$message" ]]; then
+            touch "$folder/ok"
+        else
+            echo "This should fail with: $message" > "$folder/log"
+        fi
+    elif [[ -n "$message" ]]; then
+        # Xcode starts a message with a capital letter, and the compiler doesn't. Newer
+        # compilers can add a category in brackets.
+        if sed -nE 's/^.*: error: (.*)$/\1/p' "$folder/log" | sed -E 's/ *(\[#[A-Za-z]+\])?$//' \
+            | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }' | grep -qxF -- "$message"; then
+            touch "$folder/ok"
+        else
+            echo "        instead of: $message" >> "$folder/log"
+        fi
     fi
 }
 export -f check
@@ -80,7 +99,15 @@ for app in Samples/Builds/*/; do
     done
 done
 
-((count > 0)) || { echo "No folder in Samples matches \"$only\"."; exit 1; }
+for file in Snippets/*.swift Snippets/Chapters/*.swift; do
+    add "${file%.swift}" "$file"
+done
+
+for file in Mistakes/*/*.swift; do
+    add "${file%.swift}" "$file"
+done
+
+((count > 0)) || { echo "Nothing in Samples, Snippets or Mistakes matches \"$only\"."; exit 1; }
 seq "$count" | xargs -P "$at_once" -n 1 bash -c 'check "$1"' _ || true
 
 failed=0
@@ -99,4 +126,4 @@ if ((failed)); then
     echo "$failed of $count failed."
     exit 1
 fi
-echo "All $count compile."
+echo "All $count are as they should be."

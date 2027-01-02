@@ -18,9 +18,17 @@ struct ChapterFigure: View {
         case .anatomy: AnatomyFigure()
         case .structs: StructsFigure()
         case .optionals: OptionalsFigure()
+        case .debugging: DebuggingFigure()
         case .lists: ListsFigure()
         case .forms: FormsFigure()
         case .owners: OwnersFigure()
+        case .errors: ErrorsFigure()
+        case .saving: SavingFigure()
+        case .waiting: WaitingFigure()
+        case .internet: InternetFigure()
+        case .everyone: EveryoneFigure()
+        case .movement: MovementFigure()
+        case .release: ReleaseFigure()
         }
     }
 }

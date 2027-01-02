@@ -45,8 +45,10 @@ SomeView/
 ├── Cafe/             The café screen and its inspector
 └── Assets.xcassets   App icons and colors
 Samples/              The complete files that learners can use in Xcode
+Snippets/             The code of practice questions and chapters, in files that compile
+Mistakes/             The code for each of Xcode's messages, with and without the mistake
 Config/               Signing settings
-Tools/                Exports the app icons, and compiles the samples
+Tools/                Exports the app icons, and compiles the samples and snippets
 Tests/                Tests of everything in Models
 Package.swift         Lets the tests run without a simulator; the app doesn't use it
 docs/                 Design guide and README images
@@ -60,14 +62,14 @@ A few things worth knowing:
 - **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
 - **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
 - **Colors come from the scheme in use**, which is `Theme.shared.palette`. Views that read one of its colors are redrawn when the scheme changes. The accent color is set on the window, because `.tint(_:)` would also recolor switches. Text on the accent color uses `.surface`, because white is hard to read on it in dark mode.
-- **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Progress saved by older versions has to keep loading.
+- **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Progress saved by older versions has to keep loading. A backup is the same JSON with a name and a format number around it, so that goes for backups too.
 - **The bundle identifier still has the old name.** The app used to be called TapLab. Its identifier hasn't changed, so installed copies keep their progress.
 - **New files are picked up automatically.** Anything you add to the `SomeView` folder becomes part of the app.
 
 ## Add a component
 
 1. Add a case to `ComponentID` in `Models/Lesson.swift`.
-2. Write its lesson in `Models/LessonLibrary.swift`, and more questions about it in `Models/PracticeQuestions.swift`.
+2. Write its lesson in `Models/LessonLibrary.swift`, and more questions about it in `Models/PracticeQuestions.swift`. One more question is about a few lines of code. Write it in `Models/CodeQuestions.swift`, and put the same code in a file that compiles, as `Snippets/<id>.swift`. A test fails if the two differ.
 3. Build its demo with `DemoScaffold` and add it to `Demos/DemoView.swift`.
 4. Draw it in `Design/Specimen.swift`, following the [design guide](docs/design/point-of-contact.md).
 5. Add it to a stage in `Models/LearningPath.swift`, or to the optional steps. A test fails until you do.
@@ -80,7 +82,7 @@ Then [run the checks](#run-the-tests). They catch mistakes the compiler can't, s
 ## Add a chapter
 
 1. Add a case to `BasicsChapter`. The cases are in the order of the path.
-2. Write its text in a file of its own in `Models/Chapters`, and its figure in `Basics`. A figure is something to do that shows the idea.
+2. Write its text in a file of its own in `Models/Chapters`, and its figure in `Basics`. A figure is something to do that shows the idea. If the chapter has code, put the same code in a file that compiles, as `Snippets/Chapters/<id>.swift`. A test fails if the two differ.
 3. Add it to a stage in `Models/LearningPath.swift`.
 
 ## Change a build
@@ -121,7 +123,7 @@ swift test
 Tools/check-samples.sh
 ```
 
-Neither needs a simulator. The second one compiles the complete files in `Samples`. To check only some of them, add part of a folder's path, such as `Builds/CoffeeLog`.
+Neither needs a simulator. The second one compiles the complete files in `Samples` and the code of questions and chapters in `Snippets`. For each folder in `Mistakes`, it also checks that the compiler gives exactly the message that the app explains. To check only some of them, add part of a folder's path, such as `Builds/CoffeeLog`.
 
 The tests call the code in `SomeView/Models` directly: lesson progress, practice rounds, progress saved by older versions, search, app icons, and the content of every lesson, chapter, build and question. Keep UIKit out of that folder and out of `Palette.swift` and `Pigment.swift`, so they still run on a Mac.
 

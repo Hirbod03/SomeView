@@ -4,8 +4,11 @@ import Foundation
 enum BasicsChapter: String, CaseIterable, Identifiable {
     case system, names, views, frame
     case describing, layout, modifiers, anatomy
-    case state, sharing, structs, optionals
+    case state, sharing, structs, optionals, debugging
     case lists, forms, owners
+    case errors, saving
+    case waiting, internet
+    case everyone, movement, release
 
     var id: String { rawValue }
     var number: Int { Self.allCases.firstIndex(of: self)! + 1 }
@@ -17,7 +20,7 @@ enum BasicsChapter: String, CaseIterable, Identifiable {
     /// Asked at the end of the chapter, and in Practice.
     var question: Question {
         let check = content.check
-        return Question(source: .chapter(self), prompt: check.prompt, answer: check.answer,
+        return Question(source: .chapter(self, number: 0), prompt: check.prompt, answer: check.answer,
                         distractors: check.distractors, explanation: check.explanation)
     }
 }
@@ -267,9 +270,17 @@ extension BasicsChapter {
         case .anatomy: .anatomy
         case .structs: .structs
         case .optionals: .optionals
+        case .debugging: .debugging
         case .lists: .lists
         case .forms: .forms
         case .owners: .owners
+        case .errors: .errors
+        case .saving: .saving
+        case .waiting: .waiting
+        case .internet: .internet
+        case .everyone: .everyone
+        case .movement: .movement
+        case .release: .release
         }
     }
 }

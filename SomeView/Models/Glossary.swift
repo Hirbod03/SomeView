@@ -33,6 +33,8 @@ enum Glossary {
             .init("Xcode", "Apple's Mac app for writing, running and debugging apps."),
             .init("Simulator", "A pretend iPhone or iPad on your Mac, for trying your app without a device. Since Xcode 27, it opens in a window called Device Hub."),
             .init("Preview", "A live picture of a view inside Xcode, next to its code."),
+            .init("Breakpoint", "A mark on a line of code. Your app pauses there when it runs from Xcode, so you can look at its variables."),
+            .init("Console", "The place in Xcode where print writes, and where you find out why an app crashed."),
             .init("Swift package", "Shared code that you can add to a project. Swift Package Manager downloads it and keeps track of versions."),
             .init("Instruments", "A tool that comes with Xcode. It finds slow code and memory problems.")
         ]),
@@ -56,7 +58,15 @@ enum Glossary {
             .init("$0", "The first argument of a closure that doesn't name its arguments. The second is $1."),
             .init("ForEach", "Makes one view for each item in a collection, such as the rows of a list."),
             .init("Form", "A container that lays out text fields, switches and other controls the way the system does, as in Settings."),
-            .init("async/await", "Swift's way of waiting for slow work, such as a download, without freezing the app."),
+            .init("Codable", "A promise that a type can be turned into data, such as JSON, and back. Saving to a file or talking to a server needs it."),
+            .init("JSON", "A common text format for data, with names and values. You can read it yourself, and almost every language can too."),
+            .init("throws", "Marks a function that can fail. You call it with try, and handle the error with do and catch."),
+            .init("Task", "Starts async work from ordinary code, such as a button's action. The task modifier does it when a view appears."),
+            .init("API", "The agreed way for one program to use another. It can mean the functions of a framework, or the addresses of a server and what they answer."),
+            .init("URLSession", "The part of iOS that loads data from the internet. You give it a URL, and get back data and a response."),
+            .init("UserDefaults", "Where an app keeps small values, such as settings. @AppStorage is the SwiftUI way to use it."),
+            .init("SwiftData", "Apple's framework for storing many things, and how they relate to each other. It's the newer way to use the same technology as Core Data."),
+            .init("async/await", "Swift's way of waiting for slow work, such as a download, without freezing the app. async marks a function that may have to wait, and await marks the place where it does."),
             .init("Main thread", "Where the interface is updated. In Swift code it appears as @MainActor.")
         ]),
         GlossaryGroup(title: "Design", terms: [
@@ -64,12 +74,14 @@ enum Glossary {
             .init("SF Symbols", "Apple's library of icons, designed to match the system font."),
             .init("Safe area", "The part of the screen that isn't covered by the status bar, rounded corners or the home indicator."),
             .init("Point", "The unit used for sizes. One point is 2 or 3 pixels wide on an iPhone, so layouts look the same on both."),
+            .init("VoiceOver", "Reads the screen aloud, for people who can't see it. They move from one thing to the next by swiping."),
             .init("Dynamic Type", "The setting that lets people choose their text size. Text styles follow it.")
         ]),
         GlossaryGroup(title: "Building and sharing", terms: [
             .init("Target", "One thing that a project builds, such as the app, a widget or its tests."),
             .init("Deployment target", "The oldest iOS version your app runs on."),
             .init("Bundle identifier", "Your app's unique name in the system, such as com.example.SomeView."),
+            .init("Developer Mode", "A setting that lets an iPhone run apps straight from Xcode. You turn it on once, under Privacy & Security."),
             .init("Signing", "Proving who made an app. An iPhone won't run an app that isn't signed."),
             .init("Provisioning profile", "A file that says which app may run on which devices, and who signed it."),
             .init("IPA", "The file format for a packaged iOS app."),

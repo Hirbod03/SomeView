@@ -277,6 +277,28 @@ extension LessonLibrary {
                     explanation: "It has thousands of icons, which you show by name, as in Image(systemName: \"trash\").")
             ]
 
+        case .photo:
+            return [
+                Question(
+                    lesson: id, number: 1,
+                    prompt: "Profile photos come in all shapes, and should fill a circle. Which scaling do you need?",
+                    answer: "scaledToFill, cut off by the circle",
+                    distractors: ["scaledToFit, with a circle behind it", "Neither, resizable() does it alone", "scaledToFit, with a larger frame"],
+                    explanation: "Fill leaves no gaps, and clipShape(.circle) cuts off the rest. With fit, a wide photo leaves empty space above and below."),
+                Question(
+                    lesson: id, number: 2,
+                    prompt: "People in a photo look much too thin in your app. What happened?",
+                    answer: "It's resizable, but has no scaling",
+                    distractors: ["The photo has too few pixels", "It was saved in the wrong format", "scaledToFit cut off the sides"],
+                    explanation: "resizable() alone stretches a picture to the shape of its frame. scaledToFit and scaledToFill both keep its proportions."),
+                Question(
+                    lesson: id, number: 3,
+                    prompt: "Your app shows photos from a website. What should people see before a photo has arrived?",
+                    answer: "A placeholder of the same size",
+                    distractors: ["Nothing, and then the rest moves down", "An alert that asks them to wait", "A different photo that comes with the app"],
+                    explanation: "If the space is kept free, nothing jumps when the photo appears. AsyncImage has a placeholder for that.")
+            ]
+
         case .progress:
             return [
                 Question(
@@ -321,6 +343,28 @@ extension LessonLibrary {
                     answer: "An HStack with a VStack inside",
                     distractors: ["A VStack with an HStack inside", "A ZStack with three layers", "An HStack with all three side by side"],
                     explanation: "The outer row holds the photo and a column. The column holds the two lines of text.")
+            ]
+
+        case .scroll:
+            return [
+                Question(
+                    lesson: id, number: 1,
+                    prompt: "You want a row of movie posters that scrolls sideways. What do you build?",
+                    answer: "A horizontal ScrollView with an HStack",
+                    distractors: ["A List with the posters next to each other", "A horizontal ScrollView with a VStack", "An HStack that's wider than the screen"],
+                    explanation: "The ScrollView moves, and the stack arranges. An HStack alone doesn't scroll, however wide it is."),
+                Question(
+                    lesson: id, number: 2,
+                    prompt: "How do you show people that a row of cards goes on to the right?",
+                    answer: "Let the next card peek in at the edge",
+                    distractors: ["Make the cards exactly as wide as the screen", "Write “Scroll right” above the row", "Let the row scroll by itself"],
+                    explanation: "A card that's cut off says “there's more” without a word. If the cards end neatly at the edge, the row looks complete."),
+                Question(
+                    lesson: id, number: 3,
+                    prompt: "When is a List better than a ScrollView with a stack?",
+                    answer: "When people manage rows, and swipe to delete them",
+                    distractors: ["When there are only three rows", "When the rows go sideways", "When every row has its own design"],
+                    explanation: "Swiping, separators and editing come with a List. With a ScrollView, you get more freedom and do more yourself.")
             ]
 
         case .grid:
@@ -418,6 +462,28 @@ extension LessonLibrary {
                     answer: "They don't all fit in the tab bar",
                     distractors: ["The sections can't share any data", "Every tab needs its own app icon", "Only the first tab can scroll"],
                     explanation: "An iPhone moves the extra tabs behind one called More, where people may miss them. Keep tabs for the main sections.")
+            ]
+
+        case .search:
+            return [
+                Question(
+                    lesson: id, number: 1,
+                    prompt: "Someone types “cafe” and should find “Café Central”. Which check does that?",
+                    answer: "localizedStandardContains",
+                    distractors: ["contains", "hasPrefix", "== after removing the spaces"],
+                    explanation: "It ignores capitals and accents, like the search in Apple's own apps. contains wants exactly the same letters."),
+                Question(
+                    lesson: id, number: 2,
+                    prompt: "A search finds nothing. What should the screen show?",
+                    answer: "That there are no results for this word",
+                    distractors: ["An empty list", "The whole list again", "An alert with an OK button"],
+                    explanation: "An empty screen could also be a mistake or slow loading. ContentUnavailableView.search says what happened."),
+                Question(
+                    lesson: id, number: 3,
+                    prompt: "Your list shows the result of a search. Where does that result live?",
+                    answer: "Nowhere, it's worked out from the data and the query",
+                    distractors: ["In a second @State array", "In the search field", "In the list, which remembers its rows"],
+                    explanation: "A second array has to be updated whenever the data or the query changes. Filtering in body is always up to date.")
             ]
 
         case .sheet:

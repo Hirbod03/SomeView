@@ -92,11 +92,11 @@ enum LearningPath {
         ]),
         PathStage(title: "Describe a screen", steps: [
             .chapter(.describing), .chapter(.layout), .chapter(.modifiers), .chapter(.anatomy),
-            .lesson(.text), .lesson(.symbol), .lesson(.stacks), .lesson(.button),
+            .lesson(.text), .lesson(.symbol), .lesson(.photo), .lesson(.stacks), .lesson(.button),
             .build(.profileCard)
         ]),
         PathStage(title: "Make it respond", steps: [
-            .chapter(.state), .chapter(.sharing), .chapter(.structs), .chapter(.optionals),
+            .chapter(.state), .chapter(.sharing), .chapter(.structs), .chapter(.optionals), .chapter(.debugging),
             .lesson(.toggle), .lesson(.textField), .lesson(.picker), .lesson(.stepper), .lesson(.slider),
             .build(.coffeeLogStart)
         ]),
@@ -105,12 +105,24 @@ enum LearningPath {
             .lesson(.sheet), .chapter(.forms), .lesson(.alert),
             .chapter(.owners), .lesson(.tabs),
             .build(.coffeeLog)
+        ]),
+        PathStage(title: "Keep the data", steps: [
+            .chapter(.errors), .chapter(.saving),
+            .build(.coffeeLogSaving)
+        ]),
+        PathStage(title: "Use the internet", steps: [
+            .chapter(.waiting), .chapter(.internet),
+            .build(.rainCheck)
+        ]),
+        PathStage(title: "Finish it", steps: [
+            .chapter(.everyone), .chapter(.movement), .chapter(.release),
+            .build(.coffeeLogPhotos)
         ])
     ]
 
     /// Optional, so the path is finished without them.
     static let alsoUseful = PathStage(title: "Also useful", steps: [
-        .lesson(.menu), .lesson(.gestures), .lesson(.grid),
+        .lesson(.menu), .lesson(.gestures), .lesson(.scroll), .lesson(.grid), .lesson(.search),
         .lesson(.colorPicker), .lesson(.datePicker), .lesson(.progress)
     ])
 

@@ -3,10 +3,14 @@ import SwiftUI
 /// Mixed questions from the chapters and lessons, so you have to recall the answers.
 struct PracticeView: View {
     @Environment(ProgressStore.self) private var progress
+    @Environment(\.scenePhase) private var scenePhase
     /// Nil means every topic.
     @AppStorage("practiceTopic") private var topic: PracticeTopic?
     @AppStorage("practiceLength") private var length = Length.standard
     @State private var isConfirmingEnd = false
+    /// Decides which questions are due. The app may stay open for days, so it's updated
+    /// whenever someone comes back to it.
+    @State private var today = Date.now
 
     private enum Length: Int, CaseIterable {
         case short = 5, standard = 8, all = 1000
@@ -53,12 +57,14 @@ struct PracticeView: View {
                 StepView(step, next: \.nextInLibrary)
             }
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { today = .now }
+        }
     }
 
     private var setup: some View {
         let pool = pool
         let count = min(length.rawValue, pool.count)
-        let missed = progress.missedQuestions
         return Form {
             Section {
                 VStack(alignment: .leading, spacing: 0) {
@@ -74,6 +80,7 @@ struct PracticeView: View {
                 .listRowInsets(EdgeInsets())
             }
             .listRowBackground(Color.surface)
+            review
             Section {
                 Picker("Topic", selection: $topic) {
                     Text("Everything").tag(PracticeTopic?.none)
@@ -97,16 +104,6 @@ struct PracticeView: View {
                 .bold()
             }
             .listRowBackground(Color.surface)
-            if !missed.isEmpty {
-                Section {
-                    Button("Review \(missed.count) missed \(missed.count == 1 ? "question" : "questions")") {
-                        start(with: missed)
-                    }
-                } footer: {
-                    Text("A question leaves this list once you answer it correctly.")
-                }
-                .listRowBackground(Color.surface)
-            }
             if let last = progress.lastRound {
                 Section("So far") {
                     LabeledContent("Last round", value: "\(last.score) of \(last.total)")
@@ -116,6 +113,47 @@ struct PracticeView: View {
             }
         }
         .onBench()
+    }
+
+    /// Missed questions, and ones from earlier days that are due again. Without any, it
+    /// says when the next one comes.
+    @ViewBuilder
+    private var review: some View {
+        let missed = progress.missedQuestions
+        let due = progress.dueQuestions(on: today)
+        let waiting = progress.waitingQuestions(on: today)
+        if !waiting.isEmpty {
+            let count = min(waiting.count, Self.longestReview)
+            Section {
+                if !missed.isEmpty { LabeledContent("Missed", value: "\(missed.count)") }
+                if !due.isEmpty { LabeledContent("Due again", value: "\(due.count)") }
+                Button("Review \(count) \(count == 1 ? "question" : "questions")") {
+                    start(with: Array(waiting.prefix(count)))
+                }
+                .bold()
+            } header: {
+                Text("Review")
+            } footer: {
+                Text("Missed questions stay here until you get them right. Ones you got right come back after a day, then after longer and longer gaps.")
+            }
+            .listRowBackground(Color.surface)
+        } else if let next = progress.nextReview(after: today) {
+            Section {
+                LabeledContent("Next review", value: daysUntil(next))
+            } footer: {
+                Text("Questions you got right come back after a day, then after longer and longer gaps.")
+            }
+            .listRowBackground(Color.surface)
+        }
+    }
+
+    /// More than this feels like a chore. The rest is still there afterward.
+    private static let longestReview = 10
+
+    private func daysUntil(_ date: Date) -> String {
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: today), to: date).day ?? 0
+        return days <= 1 ? "Tomorrow" : "In \(days) days"
     }
 
     private func questionScreen(_ question: Question, in current: QuizRound) -> some View {

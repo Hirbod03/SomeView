@@ -148,6 +148,11 @@ private struct Pen {
             circle(22, 100, 40, shade)
             circle(72, 108, 46, tint)
             contact(68, 32, 14)
+        case .photo:
+            box(9, 17, 82, 66, radius: 14, shade)
+            circle(34, 62, 15, tint)
+            capsule(15, 58, 70, 19, tint)
+            contact(66, 38, 11)
         case .progress:
             arc(from: 0, to: 360, radius: 32, width: 15, shade)
             arc(from: -90, to: 150, radius: 32, width: 15, tint)
@@ -158,6 +163,12 @@ private struct Pen {
             box(27, 27, 46, 46, radius: 11, shade)
             box(38, 38, 52, 52, radius: 13, tint)
             contact(64, 64, 12)
+        case .scroll:
+            box(10, -24, 66, 42, radius: 12, shade)
+            box(10, 25, 66, 50, radius: 12, tint)
+            box(10, 82, 66, 42, radius: 12, shade)
+            capsule(85, 34, 6, 32, tint)
+            contact(43, 50, 11)
         case .grid:
             for row in 0..<3 {
                 for column in 0..<3 {
@@ -187,6 +198,12 @@ private struct Pen {
             capsule(8, 62, 84, 26, tint)
             for x in [41.0, 60, 79] { circle(x, 75, 5, field) }
             contact(21, 75, 9)
+        case .search:
+            context.stroke(Path { $0.move(to: CGPoint(x: 62, y: 62)); $0.addLine(to: CGPoint(x: 84, y: 84)) },
+                           with: .color(shade), style: StrokeStyle(lineWidth: 14, lineCap: .round))
+            circle(44, 44, 32, tint)
+            circle(44, 44, 21, field)
+            contact(44, 44, 12)
         case .sheet:
             box(14, 12, 72, 100, radius: 14, shade)
             box(5, 42, 90, 100, radius: 18, tint)

@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 // The app as it is at the end of each build. The views are copies of the samples,
@@ -23,77 +24,41 @@ struct CoffeeLogResult: View {
     }
 }
 
-/// A picture of the app, and a button that opens it. The app needs a screen of its own,
-/// because it scrolls, and the second one has a navigation stack.
-private struct FinishedApp<Picture: View, Content: View>: View {
-    private static var size: CGSize { CGSize(width: 390, height: 600) }
-    private static var scale: CGFloat { 0.6 }
-
-    let title: String
-    @ViewBuilder let picture: Picture
-    @ViewBuilder let app: Content
-    @State private var isOpen = false
-
+/// Saves to a file inside SomeView, so it remembers coffees like the real one.
+struct CoffeeLogSavingResult: View {
     var body: some View {
-        VStack(spacing: 16) {
-            // The real views, only smaller and out of reach.
-            picture
-                .contentMargins(.horizontal, 20, for: .scrollContent)
-                .contentMargins(.top, 20, for: .scrollContent)
-                .frame(width: Self.size.width, height: Self.size.height)
-                .dynamicTypeSize(.large)
-                .clipShape(.rect(cornerRadius: 44))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 44).strokeBorder(Color(.separator), lineWidth: 2)
-                }
-                .scaleEffect(Self.scale)
-                .frame(width: Self.size.width * Self.scale, height: Self.size.height * Self.scale)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-
-            Button("Open the app") { isOpen = true }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.roundedRectangle)
-                .controlSize(.large)
-        }
-        .frame(maxWidth: .infinity)
-        .card()
-        .sheet(isPresented: $isOpen) {
-            VStack(spacing: 0) {
-                bar
-                app
-            }
-            // New projects are blue, whatever color scheme this app has.
-            .tint(.blue)
+        FinishedApp(title: "Coffee log") {
+            CoffeeListPicture()
+        } app: {
+            CoffeeList(file: .documentsDirectory.appending(path: "example-coffees.json"))
         }
     }
+}
 
-    /// Outside the finished app, which has no way to close itself.
-    private var bar: some View {
-        HStack {
-            Text(title).font(.headline)
-            Spacer()
-            Button("Close") { isOpen = false }
-                .frame(minHeight: 44)
+/// Has a file and a folder of its own, so the two examples don't mix.
+struct CoffeeLogPhotosResult: View {
+    var body: some View {
+        FinishedApp(title: "Coffee log") {
+            CoffeeListPicture(hasPhotos: true)
+        } app: {
+            CoffeeList(file: .documentsDirectory.appending(path: "example-coffees-with-photos.json"), hasPhotos: true)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 6)
-        // Like the system's own bars, it leaves the room to the content.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .background(.surface)
-        .overlay(alignment: .bottom) { Divider() }
     }
 }
 
 // MARK: The data
 
-private struct Coffee: Identifiable, Equatable {
-    let id = UUID()
+private struct Coffee: Identifiable, Equatable, Codable {
+    var id = UUID()
     var name: String
     var rating: Int
     var brew: Brew
     var notes = ""
     var date = Date.now
+    /// Since the third build.
+    var size: Size?
+    /// Only in the last build.
+    var photo: String?
 
     static let examples = [
         Coffee(name: "Flat white", rating: 4, brew: .espresso, notes: "Nutty and sweet."),
@@ -104,37 +69,120 @@ private struct Coffee: Identifiable, Equatable {
     ]
 }
 
-private enum Brew: String, CaseIterable {
+private enum Size: String, CaseIterable, Codable {
+    case small = "Small"
+    case medium = "Medium"
+    case large = "Large"
+}
+
+private enum Brew: String, CaseIterable, Codable {
     case espresso = "Espresso"
     case pourOver = "Pour-over"
     case frenchPress = "French press"
     case coldBrew = "Cold brew"
 }
 
+private enum Problem: String {
+    case unreadable = "Your saved coffees couldn't be read. They're still on this device, in a separate file."
+    case unsaved = "Your latest change isn't saved. Check if this device has storage left, then try again."
+    case photoUnsaved = "Your coffee is saved, but its photo isn't. Check if this device has storage left, then choose it again."
+}
+
 @Observable
 private final class CoffeeStore {
     private(set) var coffees: [Coffee] = Coffee.examples
+    private(set) var problem: Problem?
+    private var loadFailed = false
+    /// Nil in the second build, which doesn't save.
+    let file: URL?
+    let hasPhotos: Bool
+
+    private var photoFolder: URL? { file?.deletingLastPathComponent().appending(path: "Example photos") }
+
+    init(file: URL?, hasPhotos: Bool) {
+        self.file = file
+        self.hasPhotos = hasPhotos
+        load()
+    }
 
     func coffee(id: UUID) -> Coffee? {
         coffees.first { $0.id == id }
     }
 
-    func add(_ coffee: Coffee) {
-        coffees.insert(coffee, at: 0)
+    func photoURL(of coffee: Coffee) -> URL? {
+        guard let name = coffee.photo else { return nil }
+        return photoFolder?.appending(path: name)
     }
 
-    func update(_ coffee: Coffee) {
+    func add(_ coffee: Coffee, photo: Data? = nil) {
+        coffees.insert(coffee, at: 0)
+        save()
+        if let photo { setPhoto(photo, at: 0) }
+    }
+
+    func update(_ coffee: Coffee, photo: Data? = nil) {
         if let index = coffees.firstIndex(where: { $0.id == coffee.id }) {
+            let oldPhoto = coffees[index].photo
             coffees[index] = coffee
+            save()
+            if let photo { setPhoto(photo, at: index) }
+            if let oldPhoto, coffees[index].photo != oldPhoto { deletePhotos([oldPhoto]) }
         }
     }
 
     func delete(_ ids: [UUID]) {
+        let photos = coffees.filter { ids.contains($0.id) }.compactMap(\.photo)
         coffees.removeAll { ids.contains($0.id) }
+        save()
+        deletePhotos(photos)
+    }
+
+    private func setPhoto(_ photo: Data, at index: Int) {
+        guard let photoFolder else { return }
+        let name = "\(UUID().uuidString).jpg"
+        do {
+            try FileManager.default.createDirectory(at: photoFolder, withIntermediateDirectories: true)
+            try photo.write(to: photoFolder.appending(path: name), options: .atomic)
+            coffees[index].photo = name
+            save()
+        } catch {
+            if problem != .unsaved { problem = .photoUnsaved }
+        }
+    }
+
+    private func deletePhotos(_ names: [String]) {
+        guard let photoFolder, problem != .unsaved else { return }
+        for name in names {
+            try? FileManager.default.removeItem(at: photoFolder.appending(path: name))
+        }
+    }
+
+    private func load() {
+        guard let file, FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { return }
+        do {
+            let data = try Data(contentsOf: file)
+            coffees = try JSONDecoder().decode([Coffee].self, from: data)
+        } catch {
+            let copy = file.deletingLastPathComponent().appending(path: "unreadable-\(UUID().uuidString).json")
+            try? FileManager.default.moveItem(at: file, to: copy)
+            loadFailed = true
+            problem = .unreadable
+        }
+    }
+
+    func save() {
+        guard let file else { return }
+        do {
+            let data = try JSONEncoder().encode(coffees)
+            try data.write(to: file, options: .atomic)
+            problem = loadFailed ? .unreadable : nil
+        } catch {
+            problem = .unsaved
+        }
     }
 }
 
-// MARK: Views in both builds
+// MARK: Views in several builds
 
 private struct RatingView: View {
     let rating: Int
@@ -148,23 +196,41 @@ private struct RatingView: View {
 
 private struct CoffeeRow: View {
     let coffee: Coffee
+    var photo: URL?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(coffee.name)
-                .font(.headline)
-            Text(coffee.brew.rawValue)
-                .foregroundStyle(.secondary)
-            RatingView(rating: coffee.rating)
+        HStack(spacing: 12) {
+            if let photo {
+                AsyncImage(url: photo) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    Color(.secondarySystemFill)
+                }
+                .frame(width: 64, height: 64)
+                .clipShape(.rect(cornerRadius: 10))
+                .accessibilityHidden(true)
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(coffee.name)
+                    .font(.headline)
+                Text(coffee.brew.rawValue)
+                    .foregroundStyle(.secondary)
+                RatingView(rating: coffee.rating)
+            }
         }
     }
 }
 
-/// The name, the brew and the rating, as two sections of a form.
+/// The name, the brew, the rating and sometimes the size, as two sections of a form.
 private struct CoffeeFields: View {
     @Binding var name: String
     @Binding var brew: Brew
     @Binding var rating: Int
+    /// Nil leaves out the size.
+    var size: Binding<Size?>?
 
     var body: some View {
         Section("Name (required)") {
@@ -176,6 +242,15 @@ private struct CoffeeFields: View {
             Picker("Brew", selection: $brew) {
                 ForEach(Brew.allCases, id: \.self) { brew in
                     Text(brew.rawValue)
+                }
+            }
+
+            if let size {
+                Picker("Size", selection: size) {
+                    Text("Not set").tag(nil as Size?)
+                    ForEach(Size.allCases, id: \.self) { size in
+                        Text(size.rawValue).tag(size as Size?)
+                    }
                 }
             }
 
@@ -229,12 +304,16 @@ private struct FirstScreen: View {
     }
 }
 
-// MARK: The second build
+// MARK: The builds with a list
 
 private struct CoffeeList: View {
-    @State private var store = CoffeeStore()
+    @State private var store: CoffeeStore
     @State private var isAdding = false
     @State private var search = ""
+
+    init(file: URL? = nil, hasPhotos: Bool = false) {
+        _store = State(initialValue: CoffeeStore(file: file, hasPhotos: hasPhotos))
+    }
 
     private var shown: [Coffee] {
         if search.isEmpty { return store.coffees }
@@ -246,9 +325,18 @@ private struct CoffeeList: View {
     var body: some View {
         NavigationStack {
             List {
+                if let problem = store.problem {
+                    Section {
+                        Label(problem.rawValue, systemImage: "exclamationmark.triangle")
+                        if problem == .unsaved {
+                            Button("Save again") { store.save() }
+                        }
+                    }
+                }
+
                 ForEach(shown) { coffee in
                     NavigationLink(value: coffee.id) {
-                        CoffeeRow(coffee: coffee)
+                        CoffeeRow(coffee: coffee, photo: store.photoURL(of: coffee))
                     }
                 }
                 .onDelete { positions in
@@ -274,8 +362,8 @@ private struct CoffeeList: View {
                 }
             }
             .sheet(isPresented: $isAdding) {
-                CoffeeForm(title: "New coffee", coffee: Coffee(name: "", rating: 3, brew: .pourOver)) {
-                    store.add($0)
+                CoffeeForm(title: "New coffee", coffee: Coffee(name: "", rating: 3, brew: .pourOver), store: store) {
+                    store.add($0, photo: $1)
                 }
             }
         }
@@ -285,11 +373,21 @@ private struct CoffeeList: View {
 /// Looks like `CoffeeList`, without its navigation stack. The page that shows the picture is in
 /// one already, and a second one inside it sends people back to where they came from.
 private struct CoffeeListPicture: View {
+    var hasPhotos = false
+
     var body: some View {
         List {
             Section {
                 ForEach(Coffee.examples) { coffee in
                     HStack {
+                        if hasPhotos {
+                            Image(systemName: "cup.and.saucer.fill")
+                                .font(.title)
+                                .foregroundStyle(.white)
+                                .frame(width: 64, height: 64)
+                                .background(.brown.gradient, in: .rect(cornerRadius: 10))
+                                .padding(.trailing, 4)
+                        }
                         CoffeeRow(coffee: coffee)
                         Spacer()
                         Image(systemName: "chevron.forward")
@@ -324,8 +422,15 @@ private struct CoffeeDetail: View {
     var body: some View {
         if let coffee = store.coffee(id: id) {
             List {
+                if let photo = store.photoURL(of: coffee) {
+                    SavedPhoto(url: photo)
+                }
+
                 Section {
                     LabeledContent("Brew", value: coffee.brew.rawValue)
+                    if let size = coffee.size {
+                        LabeledContent("Size", value: size.rawValue)
+                    }
                     LabeledContent("Rating") {
                         RatingView(rating: coffee.rating)
                     }
@@ -360,7 +465,7 @@ private struct CoffeeDetail: View {
                 }
             }
             .sheet(isPresented: $isEditing) {
-                CoffeeForm(title: "Edit coffee", coffee: coffee) { store.update($0) }
+                CoffeeForm(title: "Edit coffee", coffee: coffee, store: store) { store.update($0, photo: $1) }
             }
         }
     }
@@ -368,15 +473,22 @@ private struct CoffeeDetail: View {
 
 private struct CoffeeForm: View {
     let title: String
-    let onSave: (Coffee) -> Void
+    /// Nil leaves out the photo.
+    let photos: CoffeeStore?
+    let asksSize: Bool
+    let onSave: (Coffee, Data?) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var draft: Coffee
     @State private var original: Coffee
+    @State private var newPhoto: UIImage?
+    @State private var isLoadingPhoto = false
     @State private var isConfirmingCancel = false
 
-    init(title: String, coffee: Coffee, onSave: @escaping (Coffee) -> Void) {
+    init(title: String, coffee: Coffee, store: CoffeeStore, onSave: @escaping (Coffee, Data?) -> Void) {
         self.title = title
+        photos = store.hasPhotos ? store : nil
+        asksSize = store.file != nil
         self.onSave = onSave
         _original = State(initialValue: coffee)
         _draft = State(initialValue: coffee)
@@ -386,12 +498,20 @@ private struct CoffeeForm: View {
         draft.name.trimmingCharacters(in: .whitespaces)
     }
 
-    private var hasChanges: Bool { draft != original }
+    private var hasChanges: Bool { draft != original || newPhoto != nil }
 
     var body: some View {
         NavigationStack {
             Form {
-                CoffeeFields(name: $draft.name, brew: $draft.brew, rating: $draft.rating)
+                CoffeeFields(name: $draft.name, brew: $draft.brew, rating: $draft.rating,
+                             size: asksSize ? $draft.size : nil)
+
+                if let photos {
+                    PhotoSection(photo: $newPhoto, isLoading: $isLoadingPhoto, savedPhoto: photos.photoURL(of: draft)) {
+                        newPhoto = nil
+                        draft.photo = nil
+                    }
+                }
 
                 Section("Notes") {
                     TextField("Notes", text: $draft.notes, prompt: Text("Nutty and sweet"), axis: .vertical)
@@ -411,7 +531,7 @@ private struct CoffeeForm: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(trimmedName.isEmpty)
+                        .disabled(trimmedName.isEmpty || isLoadingPhoto)
                 }
             }
             .interactiveDismissDisabled(hasChanges)
@@ -428,8 +548,96 @@ private struct CoffeeForm: View {
 
     private func save() {
         draft.name = trimmedName
-        onSave(draft)
+        onSave(draft, newPhoto?.jpegData(compressionQuality: 0.8))
         dismiss()
+    }
+}
+
+// MARK: The last build
+
+private struct SavedPhoto: View {
+    let url: URL
+
+    var body: some View {
+        AsyncImage(url: url) { image in
+            image
+                .resizable()
+                .scaledToFit()
+        } placeholder: {
+            ProgressView()
+        }
+        .frame(maxWidth: .infinity, minHeight: 120, maxHeight: 240)
+        .accessibilityLabel("Photo of this coffee")
+    }
+}
+
+private struct PhotoSection: View {
+    @Binding var photo: UIImage?
+    // The form can't be saved in the meantime, or the photo would be missing.
+    @Binding var isLoading: Bool
+    // Where the photo is that the coffee already has.
+    let savedPhoto: URL?
+    let onRemove: () -> Void
+    // What was chosen in the picker. The photo itself has to be loaded first.
+    @State private var choice: PhotosPickerItem?
+    @State private var hasFailed = false
+
+    var body: some View {
+        Section("Photo") {
+            if let photo {
+                Image(uiImage: photo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity, maxHeight: 240)
+                    .accessibilityLabel("Photo of this coffee")
+            } else if let savedPhoto {
+                SavedPhoto(url: savedPhoto)
+            }
+
+            if isLoading {
+                // A photo that's only in iCloud has to be downloaded first.
+                ProgressView("Loading the photo…")
+            } else if hasFailed {
+                Label("This photo can't be opened. Try another one.", systemImage: "exclamationmark.triangle")
+            }
+
+            // Runs outside your app, so it needs no permission. You only get what was chosen.
+            PhotosPicker(photo == nil && savedPhoto == nil ? "Choose a photo" : "Choose another photo",
+                         selection: $choice, matching: .images)
+                .onChange(of: choice) { _, item in
+                    guard let item else { return }
+                    Task { await load(item) }
+                }
+
+            if photo != nil || savedPhoto != nil {
+                Button("Remove the photo", role: .destructive) {
+                    // So that the same photo can be chosen again.
+                    choice = nil
+                    isLoading = false
+                    onRemove()
+                }
+            }
+        }
+    }
+
+    private func load(_ item: PhotosPickerItem) async {
+        isLoading = true
+        let data = try? await item.loadTransferable(type: Data.self)
+        let loaded = await data.flatMap(UIImage.init(data:))?.shrunk()
+        // Something else was chosen in the meantime.
+        guard item == choice else { return }
+        isLoading = false
+        hasFailed = loaded == nil
+        if let loaded { photo = loaded }
+    }
+}
+
+private extension UIImage {
+    // Large enough to fill an iPhone's screen, and much smaller than what the camera takes.
+    func shrunk() async -> UIImage? {
+        // Never more than 1, because enlarging a small picture only makes its file larger.
+        let scale = min(1, 1200 / max(size.width, size.height))
+        return await byPreparingThumbnail(ofSize: CGSize(width: size.width * scale, height: size.height * scale))
     }
 }
 
@@ -437,5 +645,7 @@ private struct CoffeeForm: View {
     ScrollView {
         CoffeeLogStartResult()
         CoffeeLogResult()
+        CoffeeLogSavingResult()
+        CoffeeLogPhotosResult()
     }
 }

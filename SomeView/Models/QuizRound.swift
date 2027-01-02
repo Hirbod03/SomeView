@@ -68,9 +68,11 @@ struct QuizRound: Codable {
 /// What a round can be about.
 enum PracticeTopic: RawRepresentable, CaseIterable, Hashable {
     case chapters
+    /// The questions with code, which are also part of their lesson's own topic.
+    case code
     case lessons(LessonCategory)
 
-    static let allCases = [.chapters] + LessonCategory.allCases.map(PracticeTopic.lessons)
+    static let allCases = [.chapters, .code] + LessonCategory.allCases.map(PracticeTopic.lessons)
 
     init?(rawValue: String) {
         guard let topic = Self.allCases.first(where: { $0.rawValue == rawValue }) else { return nil }
@@ -81,13 +83,15 @@ enum PracticeTopic: RawRepresentable, CaseIterable, Hashable {
     var rawValue: String {
         switch self {
         case .chapters: "Chapters"
+        case .code: "Reading code"
         case .lessons(let category): category.rawValue
         }
     }
 
     var questions: [Question] {
         switch self {
-        case .chapters: BasicsChapter.allCases.map(\.question)
+        case .chapters: BasicsChapter.allCases.flatMap(\.questions)
+        case .code: Question.all.filter { $0.code != nil }
         case .lessons(let category): LessonLibrary.all.filter { $0.category == category }.flatMap(\.questions)
         }
     }

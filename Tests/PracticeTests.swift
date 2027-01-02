@@ -91,6 +91,21 @@ struct PracticeTests {
         #expect(progress.missedQuestions.isEmpty)
     }
 
+    @Test("A chapter's second question is kept apart from the one on its page")
+    func secondChapterQuestion() throws {
+        let progress = Phone().launch()
+        let chapter = BasicsChapter.state
+        #expect(chapter.questions.map(\.id) == ["chapter.state", "chapter.state.1"])
+        #expect(Set(Question.all.map(\.id)).count == Question.all.count)
+
+        let second = try #require(chapter.questions.last)
+        progress.answer(second, correct: true)
+        #expect(!progress.isFinished(chapter), "Nobody has read the chapter yet")
+        #expect(progress.hasStarted)
+        progress.answer(chapter.question, correct: true)
+        #expect(progress.isFinished(chapter))
+    }
+
     @Test("A wrong answer on a page is kept until it's answered correctly, there or in a round",
           arguments: [LessonLibrary.lesson(.menu).question, BasicsChapter.state.question], [true, false])
     func missedOnPage(question: Question, clearsOnPage: Bool) {
@@ -108,11 +123,18 @@ struct PracticeTests {
         #expect(phone.launch().missedQuestions.isEmpty)
     }
 
-    @Test("Together, the topics cover every question once")
+    @Test("Together, the topics cover every question once, apart from the one about code")
     func topics() {
-        let ids = PracticeTopic.allCases.flatMap(\.questions).map(\.id)
+        let ids = PracticeTopic.allCases.filter { $0 != .code }.flatMap(\.questions).map(\.id)
         #expect(ids.count == Question.all.count)
         #expect(Set(ids) == Set(Question.all.map(\.id)))
+    }
+
+    @Test("The topic about code has a question for every lesson, all with code")
+    func codeTopic() {
+        let questions = PracticeTopic.code.questions
+        #expect(questions.map(\.step) == LessonLibrary.all.map { .lesson($0.id) })
+        #expect(questions.allSatisfy { $0.code != nil })
     }
 
     @Test("Ending early doesn't count the round, but keeps its misses")

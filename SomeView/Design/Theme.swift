@@ -88,20 +88,38 @@ extension View {
     }
 
     /// Keeps a page readable on a wide screen, and puts it on the bench.
-    func page(maxWidth: CGFloat = 640) -> some View {
+    func page(maxWidth: CGFloat = Theme.readableWidth) -> some View {
         self
             .frame(maxWidth: maxWidth, alignment: .leading)
             .padding(16)
             .frame(maxWidth: .infinity)
     }
 
-    /// Gives a list or form the app's background. Its rows need `listRowBackground(.surface)`.
+    /// Gives a list or form the app's background, and keeps it as readable on a wide screen as
+    /// the other pages. Its rows need `listRowBackground(.surface)`.
     func onBench() -> some View {
-        scrollContentBackground(.hidden).background(.bench)
+        modifier(Bench())
+    }
+}
+
+private struct Bench: ViewModifier {
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        let margin = (width - Theme.readableWidth) / 2
+        content
+            // Margins, so that the page still scrolls from its edges. Nil keeps the standard ones.
+            .contentMargins(.horizontal, margin > 20 ? margin : nil, for: .scrollContent)
+            .scrollContentBackground(.hidden)
+            .background(.bench)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 }
 
 extension Theme {
+    /// The widest that a page with text gets.
+    static let readableWidth: CGFloat = 640
+
     /// SwiftUI has no way to set the font of a navigation title.
     static func styleNavigationTitles() {
         let size = UIFont.preferredFont(forTextStyle: .largeTitle).pointSize
