@@ -31,14 +31,24 @@ private struct InspectableModifier: ViewModifier {
     let part: CafePart
 
     func body(content: Content) -> some View {
-        content
+        hiddenWhileInspecting(content)
             .allowsHitTesting(!inspector.isActive)
-            .accessibilityHidden(inspector.isActive)
             .overlay {
                 if inspector.isActive {
                     outline
                 }
             }
+    }
+
+    /// Not `accessibilityHidden(inspector.isActive)`: in Use mode that would be false,
+    /// which brings back the decoration hidden inside the content.
+    @ViewBuilder
+    private func hiddenWhileInspecting(_ content: Content) -> some View {
+        if inspector.isActive {
+            content.accessibilityHidden(true)
+        } else {
+            content
+        }
     }
 
     private var outline: some View {
