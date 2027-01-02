@@ -32,6 +32,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      # The app copies these files instead of compiling them, so its own build doesn't check them.
+      - run: Tools/check-samples.sh
       # Compiling for the simulator needs neither a running simulator nor signing.
       - run: >
           xcodebuild build
