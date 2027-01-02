@@ -222,12 +222,16 @@ private struct LessonCard: View {
                     // Or a taller neighbor makes it shrink away from the card's edge.
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(lesson.name)
-                        .font(.headline)
-                    Text(lesson.summary)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading)
+                    Group {
+                        Text(lesson.name)
+                            .font(.headline)
+                        Text(lesson.summary)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .multilineTextAlignment(.leading)
+                    // Or the spacer takes some of its room, and the last words are cut off.
+                    .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     status
                 }

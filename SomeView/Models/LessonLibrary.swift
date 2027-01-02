@@ -3,10 +3,6 @@ import Foundation
 enum LessonLibrary {
     static let all: [Lesson] = ComponentID.allCases.map(lesson)
 
-    private static let questions = Dictionary(uniqueKeysWithValues: all.flatMap(\.questions).map { ($0.id, $0) })
-
-    static func question(_ id: Question.ID) -> Question? { questions[id] }
-
     static func lesson(_ id: ComponentID) -> Lesson {
         switch id {
 

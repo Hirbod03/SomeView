@@ -31,7 +31,7 @@ private final class MemoryDefaults: UserDefaults, @unchecked Sendable {
 extension ProgressStore {
     func master(_ lesson: Lesson) {
         for index in lesson.challenges.indices { completeChallenge(index, in: lesson.id) }
-        passQuestion(lesson.question)
+        answer(lesson.question, correct: true)
     }
 
     func finish(_ step: PathStep) {

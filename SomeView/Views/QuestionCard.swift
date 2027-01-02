@@ -3,14 +3,14 @@ import SwiftUI
 /// A multiple-choice question that explains the answer once you've chosen.
 /// Give it `.id(question.id)` when the question can change, so its state resets.
 struct QuestionCard: View {
-    let question: any MultipleChoice
+    let question: Question
     let allowsRetry: Bool
     let onAnswer: (Bool) -> Void
 
     @State private var choices: [String]
     @State private var selection: String?
 
-    init(question: any MultipleChoice, allowsRetry: Bool, onAnswer: @escaping (Bool) -> Void) {
+    init(question: Question, allowsRetry: Bool, onAnswer: @escaping (Bool) -> Void) {
         self.question = question
         self.allowsRetry = allowsRetry
         self.onAnswer = onAnswer

@@ -32,8 +32,8 @@ struct ChapterView: View {
                 }
                 KeyPoint(title: "Remember", text: content.takeaway, pigment: .basics)
                 LessonSection(title: "Check yourself") {
-                    QuestionCard(question: content.check, allowsRetry: true) { isCorrect in
-                        if isCorrect { progress.finishChapter(chapter) }
+                    QuestionCard(question: chapter.question, allowsRetry: true) { isCorrect in
+                        progress.answer(chapter.question, correct: isCorrect)
                     }
                     .card()
                 }

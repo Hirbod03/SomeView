@@ -66,9 +66,15 @@ final class ProgressStore {
         snapshot.challenges.contains("\(id.rawValue).\(index)")
     }
 
-    /// Any of a lesson's questions counts toward mastering it.
-    func passQuestion(_ question: Question) {
-        insert(question.lesson.rawValue, into: \.questions)
+    /// Counts the same on a page and in Practice. Any of a lesson's questions counts
+    /// toward mastering it, and a chapter's only question finishes the chapter.
+    /// A wrong answer is kept for review until the question is answered correctly.
+    func answer(_ question: Question, correct: Bool) {
+        guard correct else { return insert(question.id, into: \.missed) }
+        switch question.source {
+        case .lesson(let id, _): insert(id.rawValue, into: \.questions)
+        case .chapter(let chapter): finishChapter(chapter)
+        }
         remove(question.id, from: \.missed)
     }
 
@@ -133,9 +139,9 @@ final class ProgressStore {
     /// The round being played, or the one whose results are showing.
     var round: QuizRound? { snapshot.round }
 
-    /// Questions answered wrong in Practice and not yet answered correctly since.
+    /// Questions answered wrong, on a page or in Practice, and not yet answered correctly since.
     var missedQuestions: [Question] {
-        LessonLibrary.all.flatMap(\.questions).filter { snapshot.missed.contains($0.id) }
+        Question.all.filter { snapshot.missed.contains($0.id) }
     }
 
     func startRound(with pool: [Question], count: Int) {
@@ -146,11 +152,7 @@ final class ProgressStore {
     func answerRound(correct: Bool) {
         guard let round = snapshot.round, !round.hasAnswered, let question = round.current else { return }
         snapshot.round?.record(correct: correct)
-        if correct {
-            passQuestion(question)
-        } else {
-            insert(question.id, into: \.missed)
-        }
+        answer(question, correct: correct)
         save()
     }
 
