@@ -70,15 +70,19 @@ struct ListsFigure: View {
         HStack {
             Text(coffee.description)
             Spacer()
-            Button("Delete \(coffee.description)", systemImage: "trash") {
+            Button {
                 change {
                     coffees.removeAll { $0.id == coffee.id }
                     deleted = coffee
                 }
+            } label: {
+                // The frame is inside the button, so all of it can be tapped.
+                Label("Delete \(coffee.description)", systemImage: "trash")
+                    .labelStyle(.iconOnly)
+                    .padding(.horizontal, 8)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
             }
-            .labelStyle(.iconOnly)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(.rect)
         }
         .padding(.leading, 12)
         .background(.inset, in: .rect(cornerRadius: 10))

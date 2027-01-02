@@ -395,7 +395,7 @@ extension LessonLibrary {
                     prompt: "A link uses value: coffee, and the path is an array of coffees. What does Coffee have to be?",
                     answer: "Hashable",
                     distractors: ["A class", "Optional", "A view"],
-                    explanation: "The stack compares the values in its path to keep track of the open screens. Add Hashable to a struct, and Swift does the rest if all its properties are Hashable.")
+                    explanation: "Everything in a path has to be Hashable, which also means that two values can be compared. Add the word to a struct, and Swift does the rest if all its properties are Hashable.")
             ]
 
         case .tabs:

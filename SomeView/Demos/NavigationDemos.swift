@@ -77,7 +77,6 @@ struct NavigationDemo: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(pathText)
                 .font(.footnote.monospaced())
-                .lineLimit(3)
             ViewThatFits {
                 HStack { pathButtons }
                 VStack(alignment: .leading) { pathButtons }
@@ -86,7 +85,9 @@ struct NavigationDemo: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.bar)
+        .background(Color(.secondarySystemBackground))
+        // Like the system's own bars, it stops growing before it covers the screen.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     @ViewBuilder
