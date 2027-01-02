@@ -76,6 +76,8 @@ private struct FinishedApp<Picture: View, Content: View>: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 6)
+        // Like the system's own bars, it leaves the room to the content.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.surface)
         .overlay(alignment: .bottom) { Divider() }
     }
