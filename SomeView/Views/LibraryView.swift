@@ -52,7 +52,7 @@ struct LibraryView: View {
         }
     }
 
-    private enum Guide { case chapters, builds, lingo }
+    private enum Guide { case chapters, builds, messages, lingo }
 
     private static let pages = BasicsChapter.allCases.map(PathStep.chapter) + [.cafe]
         + BuildProject.allCases.map(PathStep.build)
@@ -72,6 +72,9 @@ struct LibraryView: View {
             }
             NavigationLink(value: Guide.builds) {
                 StepRow(title: "Builds", summary: "Apps to make yourself, in Xcode.") { guideSymbol("hammer") }
+            }
+            NavigationLink(value: Guide.messages) {
+                StepRow(title: "Xcode's messages", summary: "What they mean, and what to do.") { guideSymbol("exclamationmark.bubble") }
             }
             NavigationLink(value: Guide.lingo) {
                 StepRow(title: "iOS lingo", summary: "Common terms, in plain words.") { guideSymbol("text.magnifyingglass") }
@@ -105,6 +108,7 @@ struct LibraryView: View {
         // The filters are about lessons, and without a search these have their own pages.
         let searchesAll = filter == .all && !isBrowsing
         let pages = searchesAll ? Self.pages.filter { $0.matches(query) } : []
+        let messages = searchesAll ? XcodeMessages.groups(matching: query).flatMap(\.messages) : []
         let terms = searchesAll ? Glossary.groups(matching: query).flatMap(\.terms) : []
         NavigationStack {
             ScrollView {
@@ -126,6 +130,9 @@ struct LibraryView: View {
                     if !pages.isEmpty {
                         LessonSection(title: "Chapters, the café and builds") { StepList(steps: pages) }
                     }
+                    if !messages.isEmpty {
+                        LessonSection(title: "Xcode's messages") { MessageList(messages: messages) }
+                    }
                     if !terms.isEmpty {
                         LessonSection(title: "iOS lingo") { TermList(terms: terms) }
                     }
@@ -134,7 +141,7 @@ struct LibraryView: View {
             }
             .background(.bench)
             .overlay {
-                if results.isEmpty && pages.isEmpty && terms.isEmpty {
+                if results.isEmpty && pages.isEmpty && messages.isEmpty && terms.isEmpty {
                     if filter == .all {
                         ContentUnavailableView.search(text: query)
                     } else {
@@ -150,9 +157,11 @@ struct LibraryView: View {
                 switch guide {
                 case .chapters: StepListPage(title: "Chapters", steps: BasicsChapter.allCases.map(PathStep.chapter))
                 case .builds: StepListPage(title: "Builds", steps: BuildProject.allCases.map(PathStep.build))
+                case .messages: XcodeMessagesView()
                 case .lingo: GlossaryView()
                 }
             }
+            .navigationDestination(for: XcodeMessage.self) { XcodeMessageView(message: $0) }
             .searchable(text: $query, prompt: "Try “switch” or “dropdown”")
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {

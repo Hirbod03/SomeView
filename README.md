@@ -90,7 +90,7 @@ A lesson is mastered once its challenges are done and its question, or another o
 
 ### Library
 
-Everything in one place, to look up in any order: the lessons by group, the chapters, the café, the builds and **iOS lingo**, a list of common terms such as UIKit, HIG and TestFlight. One search covers it all and understands everyday names, so "dropdown" finds Menu and Picker.
+Everything in one place, to look up in any order: the lessons by group, the chapters, the café, the builds, **Xcode's messages**, which explains what 22 common ones mean and how to fix them, and **iOS lingo**, a list of common terms such as UIKit, HIG and TestFlight. One search covers it all and understands everyday names, so "dropdown" finds Menu and Picker.
 
 To keep a lesson handy, tap the bookmark on its page, or touch and hold it in the list. The filter button shows only saved, mastered or not yet mastered lessons. If a filter leaves nothing to show, a button takes you back to all lessons.
 

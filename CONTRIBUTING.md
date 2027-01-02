@@ -46,6 +46,7 @@ SomeView/
 └── Assets.xcassets   App icons and colors
 Samples/              The complete files that learners can use in Xcode
 Snippets/             The code of practice questions, in files that compile
+Mistakes/             The code for each of Xcode's messages, with and without the mistake
 Config/               Signing settings
 Tools/                Exports the app icons, and compiles the samples and snippets
 Tests/                Tests of everything in Models
@@ -122,7 +123,7 @@ swift test
 Tools/check-samples.sh
 ```
 
-Neither needs a simulator. The second one compiles the complete files in `Samples` and the code of questions in `Snippets`. To check only some of them, add part of a folder's path, such as `Builds/CoffeeLog`.
+Neither needs a simulator. The second one compiles the complete files in `Samples` and the code of questions in `Snippets`. For each folder in `Mistakes`, it also checks that the compiler gives exactly the message that the app explains. To check only some of them, add part of a folder's path, such as `Builds/CoffeeLog`.
 
 The tests call the code in `SomeView/Models` directly: lesson progress, practice rounds, progress saved by older versions, search, app icons, and the content of every lesson, chapter, build and question. Keep UIKit out of that folder and out of `Palette.swift` and `Pigment.swift`, so they still run on a Mac.
 

@@ -45,6 +45,10 @@ struct BuildView: View {
                             }
                             .id(index)
                         }
+                        NavigationLink { XcodeMessagesView() } label: {
+                            Label("Look up a message from Xcode", systemImage: "exclamationmark.bubble")
+                                .frame(minHeight: 44)
+                        }
                     }
 
                     if !content.extras.isEmpty {
