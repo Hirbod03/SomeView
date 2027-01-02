@@ -45,7 +45,7 @@ SomeView/
 ├── Cafe/             The café screen and its inspector
 └── Assets.xcassets   App icons and colors
 Samples/              The complete files that learners can use in Xcode
-Snippets/             The code of practice questions, in files that compile
+Snippets/             The code of practice questions and chapters, in files that compile
 Mistakes/             The code for each of Xcode's messages, with and without the mistake
 Config/               Signing settings
 Tools/                Exports the app icons, and compiles the samples and snippets
@@ -82,7 +82,7 @@ Then [run the checks](#run-the-tests). They catch mistakes the compiler can't, s
 ## Add a chapter
 
 1. Add a case to `BasicsChapter`. The cases are in the order of the path.
-2. Write its text in a file of its own in `Models/Chapters`, and its figure in `Basics`. A figure is something to do that shows the idea.
+2. Write its text in a file of its own in `Models/Chapters`, and its figure in `Basics`. A figure is something to do that shows the idea. If the chapter has code, put the same code in a file that compiles, as `Snippets/Chapters/<id>.swift`. A test fails if the two differ.
 3. Add it to a stage in `Models/LearningPath.swift`.
 
 ## Change a build
@@ -123,7 +123,7 @@ swift test
 Tools/check-samples.sh
 ```
 
-Neither needs a simulator. The second one compiles the complete files in `Samples` and the code of questions in `Snippets`. For each folder in `Mistakes`, it also checks that the compiler gives exactly the message that the app explains. To check only some of them, add part of a folder's path, such as `Builds/CoffeeLog`.
+Neither needs a simulator. The second one compiles the complete files in `Samples` and the code of questions and chapters in `Snippets`. For each folder in `Mistakes`, it also checks that the compiler gives exactly the message that the app explains. To check only some of them, add part of a folder's path, such as `Builds/CoffeeLog`.
 
 The tests call the code in `SomeView/Models` directly: lesson progress, practice rounds, progress saved by older versions, search, app icons, and the content of every lesson, chapter, build and question. Keep UIKit out of that folder and out of `Palette.swift` and `Pigment.swift`, so they still run on a Mac.
 

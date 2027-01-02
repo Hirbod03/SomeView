@@ -8,7 +8,8 @@
 # Each app in Samples/Builds grows in numbered steps: a step's folder has only the files
 # it adds or changes, so it's compiled together with the latest version of the files from
 # the steps before it.
-# Each file in Snippets has the code of one practice question.
+# Each file in Snippets has the code of one practice question, and each file in
+# Snippets/Chapters has the code of one chapter.
 # Each folder in Mistakes has code that Xcode complains about, and the same code without the
 # mistake. If the first line starts with "Error:", the compiler has to say exactly that.
 set -euo pipefail
@@ -98,7 +99,7 @@ for app in Samples/Builds/*/; do
     done
 done
 
-for file in Snippets/*.swift; do
+for file in Snippets/*.swift Snippets/Chapters/*.swift; do
     add "${file%.swift}" "$file"
 done
 
