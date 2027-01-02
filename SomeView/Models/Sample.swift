@@ -17,6 +17,6 @@ struct Sample: Identifiable, Hashable {
     /// Nil if the file is missing, which a test checks for.
     func url(in folder: URL) -> URL? {
         let url = folder.appending(path: path)
-        return FileManager.default.fileExists(atPath: url.path()) ? url : nil
+        return FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) ? url : nil
     }
 }
