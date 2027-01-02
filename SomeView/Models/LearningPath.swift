@@ -96,7 +96,7 @@ enum LearningPath {
             .build(.profileCard)
         ]),
         PathStage(title: "Make it respond", steps: [
-            .chapter(.state), .chapter(.sharing), .chapter(.structs), .chapter(.optionals),
+            .chapter(.state), .chapter(.sharing), .chapter(.structs), .chapter(.optionals), .chapter(.debugging),
             .lesson(.toggle), .lesson(.textField), .lesson(.picker), .lesson(.stepper), .lesson(.slider),
             .build(.coffeeLogStart)
         ]),

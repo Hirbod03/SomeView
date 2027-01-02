@@ -35,7 +35,7 @@ A path in seven stages, for people who can already program but are new to iOS. T
 | --- | --- | --- | --- |
 | 1. How iOS works | Where your app lives; Swift, SwiftUI and other names; Screens are made of views; From a tap to pixels | | Taking the café apart |
 | 2. Describe a screen | Describe, don't command; How views get their size; Shaping views with modifiers; Anatomy of an app | Text, SF Symbols, Image, Stacks, Button | Building a profile card |
-| 3. Make it respond | State drives the screen; How components talk; Structs and enums; Optionals | Toggle, TextField, Picker, Stepper, Slider | Starting a coffee log |
+| 3. Make it respond | State drives the screen; How components talk; Structs and enums; Optionals; Finding a mistake | Toggle, TextField, Picker, Stepper, Slider | Starting a coffee log |
 | 4. Many screens | Lists from your data; Forms; Who owns this? | List, NavigationStack, Sheet, Alerts & dialogs, TabView | Finishing the coffee log |
 | 5. Keep the data | When something fails; Saving data | | Saving the coffee log |
 | 6. Use the internet | Work that takes time; Data from the internet | | Building a rain forecast |
@@ -43,7 +43,7 @@ A path in seven stages, for people who can already program but are new to iOS. T
 
 The other six lessons are optional, under **Also useful**.
 
-The 22 chapters are short. Each has something to try, a key point to remember and a question.
+The 23 chapters are short. Each has something to try, a key point to remember and a question.
 
 ### The café
 
@@ -97,7 +97,7 @@ To keep a lesson handy, tap the bookmark on its page, or touch and hold it in th
 
 ### Practice
 
-Practice has 160 questions: the one from each chapter and lesson, and more that only come up here, one for each chapter and four or five for each lesson. One of each lesson's questions shows a few lines of SwiftUI and asks what the code does or what's wrong with it. The topic **Reading code** has all 23 of them. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to the question on a chapter's page finishes the chapter.
+Practice has 162 questions: the one from each chapter and lesson, and more that only come up here, one for each chapter and four or five for each lesson. One of each lesson's questions shows a few lines of SwiftUI and asks what the code does or what's wrong with it. The topic **Reading code** has all 23 of them. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to the question on a chapter's page finishes the chapter.
 
 Questions you get wrong, here or on the page of a chapter or lesson, are kept for review until you answer them correctly. Questions you get right come back too: after a day, then after 3, 7, 14, 30 and 60 days. Get one wrong and it starts over.
 

@@ -33,6 +33,8 @@ enum Glossary {
             .init("Xcode", "Apple's Mac app for writing, running and debugging apps."),
             .init("Simulator", "A pretend iPhone or iPad on your Mac, for trying your app without a device. Since Xcode 27, it opens in a window called Device Hub."),
             .init("Preview", "A live picture of a view inside Xcode, next to its code."),
+            .init("Breakpoint", "A mark on a line of code. Your app pauses there when it runs from Xcode, so you can look at its variables."),
+            .init("Console", "The place in Xcode where print writes, and where you find out why an app crashed."),
             .init("Swift package", "Shared code that you can add to a project. Swift Package Manager downloads it and keeps track of versions."),
             .init("Instruments", "A tool that comes with Xcode. It finds slow code and memory problems.")
         ]),

@@ -18,6 +18,7 @@ struct ChapterFigure: View {
         case .anatomy: AnatomyFigure()
         case .structs: StructsFigure()
         case .optionals: OptionalsFigure()
+        case .debugging: DebuggingFigure()
         case .lists: ListsFigure()
         case .forms: FormsFigure()
         case .owners: OwnersFigure()

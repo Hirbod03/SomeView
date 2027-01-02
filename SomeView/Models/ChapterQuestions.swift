@@ -80,6 +80,12 @@ extension BasicsChapter {
                      answer: "if let notes { Text(notes) }",
                      distractors: ["Text(notes!)", "if notes { Text(notes) }", "Text(notes == nil)"],
                      explanation: "if let does two things: it checks that there's a value, and gives it to you as one that isn't optional. With the !, the app crashes if there are no notes.")
+        case .debugging:
+            Question(chapter: self, number: 1,
+                     prompt: "A total on your screen is wrong, and you have no idea why. What is the best first step?",
+                     answer: "Pause the app where the total is worked out",
+                     distractors: ["Change a few lines until the total is right", "Build the app again from the beginning", "Put every line of the function in a do and catch"],
+                     explanation: "Once you see the values, you know which line to change. If you change things at random, you may hide the mistake instead of fixing it.")
         case .lists:
             Question(chapter: self, number: 1,
                      prompt: "The list should show the best coffees first, and your array should stay in the order they were logged. What do you use?",

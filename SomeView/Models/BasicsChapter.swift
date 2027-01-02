@@ -4,7 +4,7 @@ import Foundation
 enum BasicsChapter: String, CaseIterable, Identifiable {
     case system, names, views, frame
     case describing, layout, modifiers, anatomy
-    case state, sharing, structs, optionals
+    case state, sharing, structs, optionals, debugging
     case lists, forms, owners
     case errors, saving
     case waiting, internet
@@ -270,6 +270,7 @@ extension BasicsChapter {
         case .anatomy: .anatomy
         case .structs: .structs
         case .optionals: .optionals
+        case .debugging: .debugging
         case .lists: .lists
         case .forms: .forms
         case .owners: .owners
