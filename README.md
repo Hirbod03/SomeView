@@ -29,7 +29,7 @@ Built with SwiftUI, and named after `some View`, the type in the `var body: some
 
 ### Learn
 
-A path in five stages, for people who can already program but are new to iOS. The card at the top always offers the first step you haven't finished. Nothing is locked, so you can also open any step you like.
+A path in six stages, for people who can already program but are new to iOS. The card at the top always offers the first step you haven't finished. Nothing is locked, so you can also open any step you like.
 
 | Stage | Read | Play with | Ends with |
 | --- | --- | --- | --- |
@@ -38,10 +38,11 @@ A path in five stages, for people who can already program but are new to iOS. Th
 | 3. Make it respond | State drives the screen; How components talk; Structs and enums; Optionals | Toggle, TextField, Picker, Stepper, Slider | Starting a coffee log |
 | 4. Many screens | Lists from your data; Forms; Who owns this? | List, NavigationStack, Sheet, Alerts & dialogs, TabView | Finishing the coffee log |
 | 5. Keep the data | When something fails; Saving data | | Saving the coffee log |
+| 6. Use the internet | Work that takes time; Data from the internet | | Building a rain forecast |
 
 The other six lessons are optional, under **Also useful**.
 
-The 17 chapters are short. Each has something to try, a key point to remember and a question.
+The 19 chapters are short. Each has something to try, a key point to remember and a question.
 
 ### The café
 
@@ -52,12 +53,13 @@ A small, working café order screen with two modes:
 
 ### Builds
 
-Four builds to make yourself in Xcode, with your iPhone beside your Mac as the guide:
+Five builds to make yourself in Xcode, with your iPhone beside your Mac as the guide:
 
 1. **A profile card**, used for two people
 2. **The start of a coffee log**: a plan on paper, then the first screen
 3. **The finished coffee log**, with a list, details, search, and adding, editing and deleting. It forgets everything when it closes
 4. **The coffee log that remembers**: it saves to a file, says so when that fails, and still opens old files after you change what a coffee is
+5. **Rain check**, which loads the chance of rain from a free weather service, and copes with slow answers and lost connections. Only your own app uses the internet. The example in SomeView has made-up weather
 
 Each page has the finished app to try. A step says what to make, and not how. If you're stuck there are hints that open one at a time, and then the complete files. You check off each step yourself, and the screen stays on while you work.
 
@@ -94,7 +96,7 @@ To keep a lesson handy, tap the bookmark on its page, or touch and hold it in th
 
 ### Practice
 
-Practice has 118 questions: the one from each chapter and lesson, and four or five more per lesson that only come up here. One of those shows a few lines of SwiftUI and asks what the code does or what's wrong with it. The topic **Reading code** has all 20 of them. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to a chapter's question finishes the chapter.
+Practice has 120 questions: the one from each chapter and lesson, and four or five more per lesson that only come up here. One of those shows a few lines of SwiftUI and asks what the code does or what's wrong with it. The topic **Reading code** has all 20 of them. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to a chapter's question finishes the chapter.
 
 Questions you get wrong, here or on the page of a chapter or lesson, are kept for review until you answer them correctly. Questions you get right come back too: after a day, then after 3, 7, 14, 30 and 60 days. Get one wrong and it starts over.
 

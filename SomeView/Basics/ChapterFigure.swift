@@ -23,6 +23,8 @@ struct ChapterFigure: View {
         case .owners: OwnersFigure()
         case .errors: ErrorsFigure()
         case .saving: SavingFigure()
+        case .waiting: WaitingFigure()
+        case .internet: InternetFigure()
         }
     }
 }

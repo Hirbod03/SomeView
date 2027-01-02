@@ -256,6 +256,7 @@ struct BuildResult: View {
         case .coffeeLogStart: CoffeeLogStartResult()
         case .coffeeLog: CoffeeLogResult()
         case .coffeeLogSaving: CoffeeLogSavingResult()
+        case .rainCheck: RainCheckResult()
         }
     }
 }
