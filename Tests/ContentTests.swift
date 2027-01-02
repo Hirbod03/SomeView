@@ -29,7 +29,7 @@ struct ContentTests {
 
     @Test("Questions keep the IDs they're saved by")
     func savedIDs() {
-        #expect(LessonLibrary.lesson(.button).questions.map(\.id) == ["button", "button.1", "button.2", "button.3"])
+        #expect(LessonLibrary.lesson(.button).questions.map(\.id) == ["button", "button.1", "button.2", "button.3", "button.5"])
         #expect(BasicsChapter.sharing.question.id == "chapter.sharing")
     }
 

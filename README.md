@@ -6,7 +6,7 @@
 
 An iPhone and iPad app that teaches iOS components by letting you use them. Follow a path from how iOS works to an app with many screens: tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then build apps of your own in Xcode with SomeView beside your Mac.
 
-Built with SwiftUI, and named after `some View`, the type in the `var body: some View` line of every SwiftUI screen. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
+Built with SwiftUI, and named after `some View`, the type in the `var body: some View` line of every SwiftUI screen. There are no accounts, no analytics and no third-party packages, and progress stays on the device unless you back it up yourself.
 
 > [!NOTE]
 > SomeView is in beta, so lessons, screens and code can still change. It isn't on the App Store or TestFlight. For now, you build it yourself with Xcode.
@@ -92,15 +92,17 @@ To keep a lesson handy, tap the bookmark on its page, or touch and hold it in th
 
 ### Practice
 
-Practice has 96 questions: the one from each chapter and lesson, and three or four more per lesson that only come up here. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to a chapter's question finishes the chapter.
+Practice has 116 questions: the one from each chapter and lesson, and four or five more per lesson that only come up here. One of those shows a few lines of SwiftUI and asks what the code does or what's wrong with it. The topic **Reading code** has all 20 of them. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to a chapter's question finishes the chapter.
 
-Questions you get wrong, here or on the page of a chapter or lesson, are kept for review until you answer them correctly.
+Questions you get wrong, here or on the page of a chapter or lesson, are kept for review until you answer them correctly. Questions you get right come back too: after a day, then after 3, 7, 14, 30 and 60 days. Get one wrong and it starts over.
 
 If you close the app in the middle of a round, you continue where you stopped. **End round** asks before it throws away your answers, and your choice of topic and length is remembered.
 
 ### Settings
 
 Open Settings from the gear on any tab. You can choose a light or dark appearance, a **color scheme** and an **app icon**, wrap long lines of code, or start over with **Reset Progress**, which keeps your saved lessons.
+
+**Back up progress** makes a file that you can save or send to another device. **Restore from a backup** adds what's in it to your progress, and never removes any. Settings aren't part of a backup.
 
 There are five color schemes. Choosing one changes the whole app at once, and each works in light and dark mode. Standard controls keep their standard look, so switches stay green.
 
@@ -154,7 +156,7 @@ Every component has a flat drawing of itself with one bright dot, the point of c
 
 ## Project status
 
-The current version is 0.4. The [changelog](CHANGELOG.md) lists what's new.
+The current version is 0.5. The [changelog](CHANGELOG.md) lists what's new.
 
 SomeView has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices, in landscape and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/SomeView/issues/new/choose).
 
@@ -164,7 +166,7 @@ SomeView has mostly been tested in the simulator on iOS 27. It has had little or
 | --- | --- |
 | "No Accounts" or "No profiles for 'com.example.TapLab' were found" | Sign in to Xcode, choose your team and use a unique bundle identifier. |
 | Your iPhone is listed as unavailable | Unlock it, reconnect the cable, tap Trust and check that Developer Mode is on. |
-| The app no longer opens on your iPhone | A build from a free account lasts 7 days. Run it from Xcode again. |
+| The app no longer opens on your iPhone | A build from a free account lasts 7 days. Run it from Xcode again, without deleting the app, and your progress is still there. |
 
 ## Contributing
 

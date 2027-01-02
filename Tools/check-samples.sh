@@ -2,12 +2,13 @@
 # Compiles every file that the app shows as complete code, the way a new Xcode project would.
 #
 #   Tools/check-samples.sh              all of them
-#   Tools/check-samples.sh Builds/X     only folders whose path contains Builds/X
+#   Tools/check-samples.sh Builds/X     only those whose path contains Builds/X
 #
 # Each folder in Samples/Lessons is an app of its own, and every lesson needs one.
 # Each app in Samples/Builds grows in numbered steps: a step's folder has only the files
 # it adds or changes, so it's compiled together with the latest version of the files from
 # the steps before it.
+# Each file in Snippets has the code of one practice question.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -80,7 +81,11 @@ for app in Samples/Builds/*/; do
     done
 done
 
-((count > 0)) || { echo "No folder in Samples matches \"$only\"."; exit 1; }
+for file in Snippets/*.swift; do
+    add "${file%.swift}" "$file"
+done
+
+((count > 0)) || { echo "Nothing in Samples or Snippets matches \"$only\"."; exit 1; }
 seq "$count" | xargs -P "$at_once" -n 1 bash -c 'check "$1"' _ || true
 
 failed=0

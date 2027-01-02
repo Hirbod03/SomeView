@@ -43,7 +43,7 @@ struct Lesson: Identifiable {
 
     /// Everything Practice can ask about this lesson, including the question on its page.
     var questions: [Question] {
-        [question] + LessonLibrary.practiceQuestions(for: id)
+        [question] + LessonLibrary.practiceQuestions(for: id) + [LessonLibrary.codeQuestion(for: id)]
     }
 
     /// The lesson after this one, in the order the Library lists them.
@@ -85,6 +85,8 @@ struct Question: Identifiable {
 
     let source: Source
     let prompt: String
+    /// SwiftUI code that the prompt is about, if there is any.
+    var code: String?
     let answer: String
     let distractors: [String]
     let explanation: String
@@ -111,8 +113,8 @@ struct Question: Identifiable {
 }
 
 extension Question {
-    init(lesson: ComponentID, number: Int = 0, prompt: String, answer: String, distractors: [String], explanation: String) {
-        self.init(source: .lesson(lesson, number: number), prompt: prompt, answer: answer,
+    init(lesson: ComponentID, number: Int = 0, prompt: String, code: String? = nil, answer: String, distractors: [String], explanation: String) {
+        self.init(source: .lesson(lesson, number: number), prompt: prompt, code: code, answer: answer,
                   distractors: distractors, explanation: explanation)
     }
 

@@ -24,6 +24,10 @@ struct QuestionCard: View {
             Text(question.prompt)
                 .fixedSize(horizontal: false, vertical: true)
 
+            if let code = question.code {
+                CodeBlock(code: code)
+            }
+
             ForEach(choices, id: \.self) { choice in
                 Button {
                     selection = choice

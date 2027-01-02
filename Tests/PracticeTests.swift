@@ -108,11 +108,18 @@ struct PracticeTests {
         #expect(phone.launch().missedQuestions.isEmpty)
     }
 
-    @Test("Together, the topics cover every question once")
+    @Test("Together, the topics cover every question once, apart from the one about code")
     func topics() {
-        let ids = PracticeTopic.allCases.flatMap(\.questions).map(\.id)
+        let ids = PracticeTopic.allCases.filter { $0 != .code }.flatMap(\.questions).map(\.id)
         #expect(ids.count == Question.all.count)
         #expect(Set(ids) == Set(Question.all.map(\.id)))
+    }
+
+    @Test("The topic about code has a question for every lesson, all with code")
+    func codeTopic() {
+        let questions = PracticeTopic.code.questions
+        #expect(questions.map(\.step) == LessonLibrary.all.map { .lesson($0.id) })
+        #expect(questions.allSatisfy { $0.code != nil })
     }
 
     @Test("Ending early doesn't count the round, but keeps its misses")

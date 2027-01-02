@@ -45,8 +45,9 @@ SomeView/
 ├── Cafe/             The café screen and its inspector
 └── Assets.xcassets   App icons and colors
 Samples/              The complete files that learners can use in Xcode
+Snippets/             The code of practice questions, in files that compile
 Config/               Signing settings
-Tools/                Exports the app icons, and compiles the samples
+Tools/                Exports the app icons, and compiles the samples and snippets
 Tests/                Tests of everything in Models
 Package.swift         Lets the tests run without a simulator; the app doesn't use it
 docs/                 Design guide and README images
@@ -60,14 +61,14 @@ A few things worth knowing:
 - **`DemoScaffold` is the shared frame.** It lays out the demo, its state line, its settings and its code.
 - **Inspect mode travels through the environment.** `.inspectable(.somePart)` outlines a view and makes it tappable in Inspect mode, and leaves it alone in Use mode.
 - **Colors come from the scheme in use**, which is `Theme.shared.palette`. Views that read one of its colors are redrawn when the scheme changes. The accent color is set on the window, because `.tint(_:)` would also recolor switches. Text on the accent color uses `.surface`, because white is hard to read on it in dark mode.
-- **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Progress saved by older versions has to keep loading.
+- **Progress is one JSON value** in UserDefaults, stored under `progress.v1`. It includes the current practice round. Progress saved by older versions has to keep loading. A backup is the same JSON with a name and a format number around it, so that goes for backups too.
 - **The bundle identifier still has the old name.** The app used to be called TapLab. Its identifier hasn't changed, so installed copies keep their progress.
 - **New files are picked up automatically.** Anything you add to the `SomeView` folder becomes part of the app.
 
 ## Add a component
 
 1. Add a case to `ComponentID` in `Models/Lesson.swift`.
-2. Write its lesson in `Models/LessonLibrary.swift`, and more questions about it in `Models/PracticeQuestions.swift`.
+2. Write its lesson in `Models/LessonLibrary.swift`, and more questions about it in `Models/PracticeQuestions.swift`. One more question is about a few lines of code. Write it in `Models/CodeQuestions.swift`, and put the same code in a file that compiles, as `Snippets/<id>.swift`. A test fails if the two differ.
 3. Build its demo with `DemoScaffold` and add it to `Demos/DemoView.swift`.
 4. Draw it in `Design/Specimen.swift`, following the [design guide](docs/design/point-of-contact.md).
 5. Add it to a stage in `Models/LearningPath.swift`, or to the optional steps. A test fails until you do.
@@ -121,7 +122,7 @@ swift test
 Tools/check-samples.sh
 ```
 
-Neither needs a simulator. The second one compiles the complete files in `Samples`. To check only some of them, add part of a folder's path, such as `Builds/CoffeeLog`.
+Neither needs a simulator. The second one compiles the complete files in `Samples` and the code of questions in `Snippets`. To check only some of them, add part of a folder's path, such as `Builds/CoffeeLog`.
 
 The tests call the code in `SomeView/Models` directly: lesson progress, practice rounds, progress saved by older versions, search, app icons, and the content of every lesson, chapter, build and question. Keep UIKit out of that folder and out of `Palette.swift` and `Pigment.swift`, so they still run on a Mac.
 

@@ -25,8 +25,9 @@ struct ChallengeTests {
     func answerLengths() {
         let onPages = LessonLibrary.all.map(\.question)
         let inPractice = LessonLibrary.all.flatMap { LessonLibrary.practiceQuestions(for: $0.id) }
+        let aboutCode = LessonLibrary.all.map { LessonLibrary.codeQuestion(for: $0.id) }
         let inChapters = BasicsChapter.allCases.map(\.question)
-        for (place, questions) in [("lesson pages", onPages), ("Practice", inPractice), ("chapters", inChapters)] {
+        for (place, questions) in [("lesson pages", onPages), ("Practice", inPractice), ("questions about code", aboutCode), ("chapters", inChapters)] {
             let longest = questions.filter { question in
                 question.distractors.allSatisfy { $0.count < question.answer.count }
             }

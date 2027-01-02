@@ -9,6 +9,7 @@ When each page was last compared with Apple's documentation, and the iOS version
 | The café | 2026-12-31 | 27.3 |
 | NavigationStack, again after it was reworked | 2027-01-01 | 27.3 |
 | Anatomy of an app; Structs and enums; Optionals; Lists from your data; Forms; Who owns this? | 2027-01-01 | 27.3 |
+| The 20 questions about code | 2027-01-02 | 27.3 |
 | The profile card and both parts of the coffee log | 2027-01-01 | 27.3 |
 
-The code in `Samples` is compiled for iOS 17 on every change, so it isn't listed here. Compiling doesn't show whether it still follows Apple's advice.
+The code in `Samples` and `Snippets` is compiled for iOS 17 on every change, so it isn't listed here. Compiling doesn't show whether it still follows Apple's advice.
