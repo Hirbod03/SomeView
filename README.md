@@ -4,7 +4,7 @@
 ![Platform: iOS 17 or later](https://img.shields.io/badge/iOS-17%2B-2A49D0)
 ![Status: beta](https://img.shields.io/badge/status-beta-FF6A13)
 
-An iPhone and iPad app that teaches iOS components by letting you use them. Follow a path from how iOS works to apps with many screens: tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then test yourself on which component fits which job.
+An iPhone and iPad app that teaches iOS components by letting you use them. Follow a path from how iOS works to an app with many screens: tap a real screen apart to see what it's made of, change live components and watch their SwiftUI code follow along, then build apps of your own in Xcode with SomeView beside your Mac.
 
 Built with SwiftUI, and named after `some View`, the type in the `var body: some View` line of every SwiftUI screen. There are no accounts, no analytics and no third-party packages, and progress stays on the device.
 
@@ -31,16 +31,16 @@ Built with SwiftUI, and named after `some View`, the type in the `var body: some
 
 A path in four stages, for people who can already program but are new to iOS. The card at the top always offers the first step you haven't finished. Nothing is locked, so you can also open any step you like.
 
-| Stage | Read | Play with |
-| --- | --- | --- |
-| 1. How iOS works | Where your app lives; Swift, SwiftUI and other names; Screens are made of views; From a tap to pixels | The café, which you take apart |
-| 2. Describe a screen | Describe, don't command; How views get their size; Shaping views with modifiers | Text, Image & SF Symbols, Stacks, Button |
-| 3. Make it respond | State drives the screen; How components talk | Toggle, TextField, Picker, Stepper, Slider |
-| 4. Many screens | | List, NavigationStack, Sheet, Alerts & dialogs, TabView |
+| Stage | Read | Play with | Ends with |
+| --- | --- | --- | --- |
+| 1. How iOS works | Where your app lives; Swift, SwiftUI and other names; Screens are made of views; From a tap to pixels | | Taking the café apart |
+| 2. Describe a screen | Describe, don't command; How views get their size; Shaping views with modifiers; Anatomy of an app | Text, Image & SF Symbols, Stacks, Button | Building a profile card |
+| 3. Make it respond | State drives the screen; How components talk; Structs and enums; Optionals | Toggle, TextField, Picker, Stepper, Slider | Starting a coffee log |
+| 4. Many screens | Lists from your data; Forms; Who owns this? | List, NavigationStack, Sheet, Alerts & dialogs, TabView | Finishing the coffee log |
 
 The other six lessons are optional, under **Also useful**.
 
-The nine chapters are short. Each has something to try, a key point to remember and a question.
+The 15 chapters are short. Each has something to try, a key point to remember and a question.
 
 ### The café
 
@@ -48,6 +48,16 @@ A small, working café order screen with two modes:
 
 - **Inspect** outlines 12 parts of the screen. Tap one to see which component it is, why it was chosen and the code behind it. From there you can open its full lesson.
 - **Use** turns the outlines off so the screen behaves normally. You can search, choose a drink and place a pretend order.
+
+### Builds
+
+Three apps to make yourself in Xcode, with your iPhone beside your Mac as the guide:
+
+1. **A profile card**, used for two people
+2. **The start of a coffee log**: a plan on paper, then the first screen
+3. **The finished coffee log**, with a list, details, search, and adding, editing and deleting. It forgets everything when it closes, because saving comes in a later version
+
+Each page has the finished app to try. A step says what to make, and not how. If you're stuck there are hints that open one at a time, and then the complete files. You check off each step yourself, and the screen stays on while you work.
 
 ### Lessons
 
@@ -64,8 +74,9 @@ There are 20 lessons in five groups:
 Each lesson has:
 
 - a **live demo** with settings to change, a line showing its current state and a **Reset** button
-- **SwiftUI code** that updates with the demo, with a Copy button
-- **challenges** that tick themselves off as you complete them
+- **SwiftUI code** next to the demo. It updates as you change things, and marks the lines that changed
+- a **complete file** to read, copy or send to your Mac with AirDrop, ready to run in Xcode
+- **challenges** that tick themselves off as you complete them. Some ask you to match a picture, or to predict what happens first
 - the **key idea**, when to use the component and when to avoid it
 - a **question** to check you understood, which you can retry
 - **Apple's documentation**, which opens inside the app
@@ -75,15 +86,15 @@ A lesson is mastered once its challenges are done and its question, or another o
 
 ### Library
 
-Everything in one place, to look up in any order: the lessons by group, the chapters, the café and **iOS lingo**, a list of common terms such as UIKit, HIG and TestFlight. One search covers it all and understands everyday names, so "dropdown" finds Menu and Picker.
+Everything in one place, to look up in any order: the lessons by group, the chapters, the café, the builds and **iOS lingo**, a list of common terms such as UIKit, HIG and TestFlight. One search covers it all and understands everyday names, so "dropdown" finds Menu and Picker.
 
 To keep a lesson handy, tap the bookmark on its page, or touch and hold it in the list. The filter button shows only saved, mastered or not yet mastered lessons. If a filter leaves nothing to show, a button takes you back to all lessons.
 
 ### Practice
 
-Practice has 80 questions: the one from each lesson, and three more per lesson that only come up here. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it.
+Practice has QCOUNT questions: the one from each chapter and lesson, and three or four more per lesson that only come up here. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to a chapter's question finishes the chapter.
 
-Questions you get wrong are kept for review until you answer them correctly.
+Questions you get wrong, here or on the page of a chapter or lesson, are kept for review until you answer them correctly.
 
 If you close the app in the middle of a round, you continue where you stopped. **End round** asks before it throws away your answers, and your choice of topic and length is remembered.
 
@@ -143,7 +154,7 @@ Every component has a flat drawing of itself with one bright dot, the point of c
 
 ## Project status
 
-The current version is 0.3.1. The [changelog](CHANGELOG.md) lists what's new.
+The current version is 0.4. The [changelog](CHANGELOG.md) lists what's new.
 
 SomeView has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices, in landscape and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/SomeView/issues/new/choose).
 
