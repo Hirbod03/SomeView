@@ -57,6 +57,6 @@ extension BasicsContent {
         check: .init(
             prompt: "A list uses ForEach(coffees, id: \\.name), and two coffees are called Latte. What's the problem?",
             answer: "SwiftUI can't tell their rows apart",
-            distractors: ["The array can't hold both of them", "The code no longer compiles", "The list can't be sorted by name"],
+            distractors: ["The array can't hold both of them", "The code doesn't compile without a UUID", "The list can't be sorted by name"],
             explanation: "The array is fine, and so is the code. But both rows have the same identity, so the list can show the wrong thing. An id of its own for each coffee solves it."))
 }

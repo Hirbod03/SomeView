@@ -67,7 +67,7 @@ extension BasicsChapter {
                 check: .init(
                     prompt: "Your app wants to take a photo. What actually happens?",
                     answer: "It asks a system framework, and iOS checks for permission",
-                    distractors: ["It controls the camera hardware directly", "It opens another app's files", "It has to pause every other app first"],
+                    distractors: ["It controls the camera hardware directly, without asking iOS", "It opens the files of the Camera app", "It has to pause every other app first"],
                     explanation: "Apps go through frameworks for hardware, and iOS guards anything private."))
 
         case .names:
@@ -104,7 +104,7 @@ extension BasicsChapter {
                 check: .init(
                     prompt: "On the contact card, what does the HStack do?",
                     answer: "Places its children side by side",
-                    distractors: ["Draws the person's name", "Stores the contact's details", "Responds when you tap Call"],
+                    distractors: ["Draws the person's name and picture", "Stores the contact's details", "Responds when you tap Call"],
                     explanation: "A stack is a container. You see its effect in how its children line up."))
 
         case .frame:
@@ -150,7 +150,7 @@ extension BasicsChapter {
                 check: .init(
                     prompt: "In SwiftUI, how do you change the text on screen?",
                     answer: "Change the data that the text is built from",
-                    distractors: ["Find the text view and set its text", "Delete the screen and draw it again", "Ask iOS to refresh the display"],
+                    distractors: ["Find the text view on the screen and set its text", "Delete the screen and draw it again", "Ask iOS to refresh the display"],
                     explanation: "The view describes the data. When the data changes, SwiftUI updates the text for you."))
 
         case .layout:
@@ -174,8 +174,8 @@ extension BasicsChapter {
                 takeaway: "The parent offers, the child chooses, the parent places.",
                 check: .init(
                     prompt: "Who decides how big a Text view is?",
-                    answer: "The Text itself, based on the space it's offered",
-                    distractors: ["The parent, always", "The screen's resolution", "You, by setting its coordinates"],
+                    answer: "The Text itself, within the space on offer",
+                    distractors: ["The parent, which gives each child a fixed size", "The screen's resolution", "You, by setting its coordinates"],
                     explanation: "A parent can offer more or less space, but the child has the final say on its size."))
 
         case .modifiers:
