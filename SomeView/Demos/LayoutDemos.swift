@@ -40,7 +40,7 @@ struct StacksDemo: View {
     }
 
     var body: some View {
-        DemoScaffold(state: "3 views in a \(kind.rawValue)", code: code) {
+        DemoScaffold(state: "3 views in \(kind == .horizontal ? "an" : "a") \(kind.rawValue)", code: code) {
             layout { blocks(areFlat: kind == .vertical) }
                 .frame(height: 190)
                 .animation(.spring, value: kind)
