@@ -389,7 +389,13 @@ extension LessonLibrary {
                     prompt: "Why give every screen in a NavigationStack a clear title?",
                     answer: "It tells people where they are",
                     distractors: ["The code won't compile without one", "It makes the screen load faster", "It turns on the swipe to go back"],
-                    explanation: "After a few taps it's easy to lose your place. The title says where you are, and Back is the way out.")
+                    explanation: "After a few taps it's easy to lose your place. The title says where you are, and Back is the way out."),
+                Question(
+                    lesson: id, number: 4,
+                    prompt: "A link uses value: coffee, and the path is an array of coffees. What does Coffee have to be?",
+                    answer: "Hashable",
+                    distractors: ["A class", "Optional", "A view"],
+                    explanation: "Everything in a path has to be Hashable, which also means that two values can be compared. Add the word to a struct, and Swift does the rest if all its properties are Hashable.")
             ]
 
         case .tabs:

@@ -1,24 +1,37 @@
 import SwiftUI
 
 struct NavigationDemo: View {
+    private struct Coffee: Identifiable, Hashable {
+        let id = UUID()
+        let name: String
+        let rating: Int
+    }
+
     let complete: (Int) -> Void
-    private let planets = ["Mercury", "Venus", "Earth", "Mars"]
+    @State private var coffees = [
+        Coffee(name: "Latte", rating: 4),
+        Coffee(name: "Mocha", rating: 5),
+        Coffee(name: "Cortado", rating: 3)
+    ]
     @State private var isPresented = false
-    @State private var path: [String] = []
+    @State private var path: [Coffee] = []
 
     var body: some View {
-        DemoScaffold(state: "path = \(path)", code: code) {
+        DemoScaffold(state: pathText, code: code) {
             Button("Open the demo") { isPresented = true }
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(.surface)
         } settings: {
-            EmptyView()
+            Text("A link carries a value, here a whole coffee. navigationDestination says which screen to show for it. The path holds the coffees that are open, and for that they have to be Hashable. Swift does the work if every property is Hashable too.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .onChange(of: path) { old, new in
             // Resetting the path after the sheet closes isn't going back.
             guard isPresented else { return }
             if new.count > old.count { complete(0) }
-            if new.count < old.count { complete(1) }
+            if new.isEmpty { complete(1) }
         }
         .sheet(isPresented: $isPresented) {
             path = []
@@ -29,24 +42,59 @@ struct NavigationDemo: View {
 
     private var demo: some View {
         NavigationStack(path: $path) {
-            List(planets, id: \.self) { planet in
-                NavigationLink(planet, value: planet)
+            List(coffees) { coffee in
+                NavigationLink(coffee.name, value: coffee)
             }
-            .navigationTitle("Planets")
-            .navigationDestination(for: String.self) { planet in
-                VStack(spacing: 12) {
-                    Text(verbatim: "path = \(path)")
-                        .font(.footnote.monospaced())
-                    Text("Tap Back, or swipe right.")
-                        .foregroundStyle(.secondary)
-                }
-                .multilineTextAlignment(.center)
-                .padding()
-                .navigationTitle(planet)
-                .toolbar { doneButton }
+            .navigationTitle("Coffees")
+            .navigationDestination(for: Coffee.self) { coffee in
+                detail(of: coffee)
             }
             .toolbar { doneButton }
         }
+        // Outside the stack, so it stays put while the screens change.
+        .safeAreaInset(edge: .bottom, spacing: 0) { pathPanel }
+    }
+
+    private func detail(of coffee: Coffee) -> some View {
+        // Without the ones underneath, because a List highlights links that are in the path.
+        let below = path.prefix { $0 != coffee }
+        let others = coffees.filter { $0 != coffee && !below.contains($0) }
+        return List {
+            LabeledContent("Rating", value: "\(coffee.rating) of 5")
+            if !others.isEmpty {
+                Section("Open another on top") {
+                    ForEach(others) { other in
+                        NavigationLink(other.name, value: other)
+                    }
+                }
+            }
+        }
+        .navigationTitle(coffee.name)
+        .toolbar { doneButton }
+    }
+
+    private var pathPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(pathText)
+                .font(.footnote.monospaced())
+            ViewThatFits {
+                HStack { pathButtons }
+                VStack(alignment: .leading) { pathButtons }
+            }
+            .buttonStyle(.bordered)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemBackground))
+        // Like the system's own bars, it stops growing before it covers the screen.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    @ViewBuilder
+    private var pathButtons: some View {
+        Button("Open two") { path = [coffees[0], coffees[1]] }
+        Button("Empty the path") { path = [] }
+            .disabled(path.isEmpty)
     }
 
     private var doneButton: some ToolbarContent {
@@ -55,19 +103,33 @@ struct NavigationDemo: View {
         }
     }
 
+    private var pathText: String {
+        "path = [\(path.map(\.name).joined(separator: ", "))]"
+    }
+
     private var code: String {
         """
-        @State private var path: [String] = []
+        struct Coffee: Identifiable, Hashable {
+            let id = UUID()
+            var name: String
+            var rating: Int
+        }
+
+        @State private var path: [Coffee] = []
 
         NavigationStack(path: $path) {
-            List(planets, id: \\.self) { planet in
-                NavigationLink(planet, value: planet)
+            List(coffees) { coffee in
+                NavigationLink(coffee.name, value: coffee)
             }
-            .navigationTitle("Planets")
-            .navigationDestination(for: String.self) { planet in
-                PlanetView(planet)
+            .navigationTitle("Coffees")
+            .navigationDestination(for: Coffee.self) { coffee in
+                CoffeeDetail(coffee: coffee)
             }
         }
+
+        // Your code can change the path too:
+        path.append(coffees[0])  // opens a coffee
+        path = []                // back to the list
         """
     }
 }
