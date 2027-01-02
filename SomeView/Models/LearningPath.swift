@@ -113,6 +113,9 @@ enum LearningPath {
         PathStage(title: "Use the internet", steps: [
             .chapter(.waiting), .chapter(.internet),
             .build(.rainCheck)
+        ]),
+        PathStage(title: "Finish it", steps: [
+            .chapter(.everyone), .chapter(.movement), .chapter(.release)
         ])
     ]
 

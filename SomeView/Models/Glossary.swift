@@ -72,12 +72,14 @@ enum Glossary {
             .init("SF Symbols", "Apple's library of icons, designed to match the system font."),
             .init("Safe area", "The part of the screen that isn't covered by the status bar, rounded corners or the home indicator."),
             .init("Point", "The unit used for sizes. One point is 2 or 3 pixels wide on an iPhone, so layouts look the same on both."),
+            .init("VoiceOver", "Reads the screen aloud, for people who can't see it. They move from one thing to the next by swiping."),
             .init("Dynamic Type", "The setting that lets people choose their text size. Text styles follow it.")
         ]),
         GlossaryGroup(title: "Building and sharing", terms: [
             .init("Target", "One thing that a project builds, such as the app, a widget or its tests."),
             .init("Deployment target", "The oldest iOS version your app runs on."),
             .init("Bundle identifier", "Your app's unique name in the system, such as com.example.SomeView."),
+            .init("Developer Mode", "A setting that lets an iPhone run apps straight from Xcode. You turn it on once, under Privacy & Security."),
             .init("Signing", "Proving who made an app. An iPhone won't run an app that isn't signed."),
             .init("Provisioning profile", "A file that says which app may run on which devices, and who signed it."),
             .init("IPA", "The file format for a packaged iOS app."),

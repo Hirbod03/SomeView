@@ -25,6 +25,9 @@ struct ChapterFigure: View {
         case .saving: SavingFigure()
         case .waiting: WaitingFigure()
         case .internet: InternetFigure()
+        case .everyone: EveryoneFigure()
+        case .movement: MovementFigure()
+        case .release: ReleaseFigure()
         }
     }
 }
