@@ -8,6 +8,8 @@ struct TextDemo: View {
     @State private var isCentered = false
     @State private var isOneLine = false
 
+    private var matchesPicture: Bool { style == .headline && isCentered && !isOneLine }
+
     private var font: Font {
         switch style {
         case .caption: .caption
@@ -19,11 +21,21 @@ struct TextDemo: View {
 
     var body: some View {
         DemoScaffold(state: "font = .\(style.rawValue)", code: code) {
-            Text("The quick brown fox jumps over the lazy dog, then stops for a nap.")
+            sentence
                 .font(font)
                 .multilineTextAlignment(isCentered ? .center : .leading)
                 .lineLimit(isOneLine ? 1 : nil)
                 .animation(.default, value: style)
+                .challenge {
+                    TargetPicture(
+                        description: "the same sentence, as large as body text but bolder. Every line is centered, and nothing is cut off.",
+                        isMatched: matchesPicture,
+                        explanation: "A headline is as large as body text, but bolder. That's enough to set it apart.") {
+                        sentence
+                            .font(.headline)
+                            .multilineTextAlignment(.center)
+                    }
+                }
         } settings: {
             SettingPicker(title: "Text style", selection: $style, options: [
                 ("Caption", .caption), ("Body", .body), ("Headline", .headline), ("Large Title", .largeTitle)
@@ -31,8 +43,12 @@ struct TextDemo: View {
             Toggle("Centered", isOn: $isCentered)
             Toggle("Limit to 1 line", isOn: $isOneLine)
         }
-        .onChange(of: style) { if style == .largeTitle { complete(0) } }
+        .onChange(of: matchesPicture) { if matchesPicture { complete(0) } }
         .onChange(of: isOneLine) { if isOneLine { complete(1) } }
+    }
+
+    private var sentence: Text {
+        Text("The quick brown fox jumps over the lazy dog, then stops for a nap.")
     }
 
     private var code: String {

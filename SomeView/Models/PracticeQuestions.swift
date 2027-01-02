@@ -58,7 +58,7 @@ extension LessonLibrary {
                     lesson: id, number: 1,
                     prompt: "You add a tap gesture to a Text so it acts like a button. What do you miss out on?",
                     answer: "Pressed feedback and VoiceOver support",
-                    distractors: ["Running code when it's tapped", "Changing its color and font", "Support for dark mode"],
+                    distractors: ["Running code when someone taps it", "Changing its color and font", "Support for dark mode and large text sizes"],
                     explanation: "A Button reacts while it's pressed, and VoiceOver announces it as a button. A tap gesture does neither by itself."),
                 Question(
                     lesson: id, number: 2,
@@ -70,7 +70,7 @@ extension LessonLibrary {
                     lesson: id, number: 3,
                     prompt: "You want a swipe from the left edge to open a side menu. What might go wrong?",
                     answer: "It competes with swiping to go back",
-                    distractors: ["Edge swipes only work on iPad", "It stops buttons from working", "SwiftUI can't detect a swipe"],
+                    distractors: ["Edge swipes only work on iPad", "It stops buttons near the edge from working", "SwiftUI can't detect a swipe"],
                     explanation: "iOS already uses that swipe for Back. Since iOS 26 it works across the whole screen, not only from the edge. Choose a gesture the system doesn't need, or show a button.")
             ]
 
@@ -132,7 +132,7 @@ extension LessonLibrary {
                     lesson: id, number: 2,
                     prompt: "An order form starts at 1, but most customers want about 250. Why is a stepper a poor fit?",
                     answer: "It takes far too many taps",
-                    distractors: ["It can't go above 100", "It isn't precise enough", "It can't start at 1"],
+                    distractors: ["It can't count higher than 100", "It isn't precise enough", "It can't start at 1"],
                     explanation: "Steppers suit small changes near the starting value. Let people type 250 into a text field."),
                 Question(
                     lesson: id, number: 3,
@@ -153,7 +153,7 @@ extension LessonLibrary {
                 Question(
                     lesson: id, number: 2,
                     prompt: "People can choose several toppings for a pizza. Why not use a Picker?",
-                    answer: "It's for choosing exactly one option",
+                    answer: "It allows only one choice",
                     distractors: ["It can only show numbers", "It needs at least ten options", "It can't be used in a form"],
                     explanation: "Use a list of toggles instead, so each topping can be on or off."),
                 Question(
@@ -245,7 +245,7 @@ extension LessonLibrary {
                     lesson: id, number: 2,
                     prompt: "You limit an error message to one line. What is the risk?",
                     answer: "The important part gets cut off",
-                    distractors: ["The message scrolls sideways", "VoiceOver reads it twice", "The text turns gray"],
+                    distractors: ["The message scrolls sideways by itself", "VoiceOver reads it twice", "The text turns gray"],
                     explanation: "Text that runs out of room ends in “…”. That happens sooner in longer languages and at larger text sizes."),
                 Question(
                     lesson: id, number: 3,
@@ -289,7 +289,7 @@ extension LessonLibrary {
                     lesson: id, number: 2,
                     prompt: "One photo in a feed is still loading. Where should the spinner go?",
                     answer: "Where the photo will appear",
-                    distractors: ["Over the whole screen", "In an alert", "At the top of the feed"],
+                    distractors: ["Over the whole screen", "In an alert", "At the top of the feed, above every photo"],
                     explanation: "Only the photo is missing, so people can keep reading the rest."),
                 Question(
                     lesson: id, number: 3,

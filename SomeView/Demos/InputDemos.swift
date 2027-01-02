@@ -4,21 +4,45 @@ struct ToggleDemo: View {
     let complete: (Int) -> Void
     @State private var isOn = false
     @State private var usesButtonStyle = false
+    @State private var prediction: String?
+    @State private var outcome: String?
 
     var body: some View {
         DemoScaffold(state: "isOn = \(isOn)", code: code) {
-            if usesButtonStyle {
-                toggle.toggleStyle(.button)
-            } else {
-                toggle.toggleStyle(.switch)
+            Group {
+                if usesButtonStyle {
+                    toggle.toggleStyle(.button)
+                } else {
+                    toggle.toggleStyle(.switch)
+                }
+            }
+            .challenge {
+                Prediction(
+                    question: "Your code runs isOn.toggle(), and nobody touches the switch. What does the switch do?",
+                    choices: ["It stays as it was", "It moves, then jumps back", "It moves to match isOn"],
+                    answer: "It moves to match isOn",
+                    choice: $prediction,
+                    instruction: "Run the code with this button, and watch the switch.",
+                    outcome: outcome) {
+                        Button("Run isOn.toggle()", action: runToggle)
+                            .buttonStyle(.bordered)
+                            .controlSize(.large)
+                    }
             }
         } settings: {
             SettingPicker(title: "Style", selection: $usesButtonStyle, options: [
                 ("Switch", false), ("Button", true)
             ])
         }
-        .onChange(of: isOn) { complete(0) }
         .onChange(of: usesButtonStyle) { if usesButtonStyle { complete(1) } }
+    }
+
+    private func runToggle() {
+        withAnimation {
+            isOn.toggle()
+            outcome = "The code set isOn to \(isOn), and the switch followed. A toggle has no value of its own. It shows yours, and changes yours when someone taps it."
+        }
+        complete(0)
     }
 
     private var toggle: some View {
@@ -205,6 +229,9 @@ struct TextFieldDemo: View {
     @State private var submitted = ""
     @State private var keyboard = Keyboard.standard
     @State private var isSecure = false
+    @State private var prediction: String?
+    @State private var outcome: String?
+    @State private var didCopy = false
     @FocusState private var isFocused: Bool
 
     private var keyboardType: UIKeyboardType {
@@ -245,6 +272,26 @@ struct TextFieldDemo: View {
                     if !text.isEmpty { complete(0) }
                 }
             }
+            .challenge {
+                Prediction(
+                    question: "The Number keyboard is on, and someone pastes “12 apples” into the field. What ends up in text?",
+                    choices: ["Nothing, the paste is refused", "“12 apples”, letters included", "“12”, because letters are dropped"],
+                    answer: "“12 apples”, letters included",
+                    choice: $prediction,
+                    instruction: keyboard == .number
+                        ? "Copy the words with this button. Then touch and hold the field, and choose Paste."
+                        : "Switch the keyboard to Number below.",
+                    outcome: outcome) {
+                        if keyboard == .number {
+                            Button(didCopy ? "Copied" : "Copy “12 apples”", systemImage: didCopy ? "checkmark" : "doc.on.doc") {
+                                UIPasteboard.general.string = "12 apples"
+                                didCopy = true
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.large)
+                        }
+                    }
+            }
         } settings: {
             SettingPicker(title: "Keyboard", selection: $keyboard, options: [
                 ("Standard", .standard), ("Email", .email), ("Number", .number)
@@ -265,8 +312,15 @@ struct TextFieldDemo: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .onChange(of: text) { submitted = "" }
-        .onChange(of: keyboard) { if keyboard == .number { complete(1) } }
+        .onChange(of: text) { old, new in
+            submitted = ""
+            guard keyboard == .number, prediction != nil,
+                  new.count(where: \.isLetter) > old.count(where: \.isLetter) else { return }
+            withAnimation {
+                outcome = "The letters got in. keyboardType only chooses which keys appear, and it checks nothing. Check text in your code before you use it."
+            }
+            complete(1)
+        }
         .onChange(of: isSecure) {
             text = ""
             if isSecure { complete(2) }
