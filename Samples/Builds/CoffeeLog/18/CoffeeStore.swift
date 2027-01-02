@@ -66,7 +66,8 @@ class CoffeeStore {
             let data = try JSONEncoder().encode(coffees)
             // Atomic means that the old file stays until the new one is complete.
             try data.write(to: file, options: .atomic)
-            problem = nil
+            // Coffees that couldn't be read are still missing, so that message stays.
+            if problem == .unsaved { problem = nil }
         } catch {
             problem = .unsaved
         }

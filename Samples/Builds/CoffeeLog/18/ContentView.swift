@@ -17,7 +17,7 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             List {
-                // In the list and not in an alert, so it stays until the problem is gone.
+                // In the list and not in an alert, so it isn't gone after one tap.
                 if let problem = store.problem {
                     Section {
                         Label(problem.rawValue, systemImage: "exclamationmark.triangle")

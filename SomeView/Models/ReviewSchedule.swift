@@ -21,6 +21,12 @@ struct ReviewSchedule: Codable, Equatable {
 
     func isDue(on date: Date) -> Bool { due <= date }
 
+    /// The day of the answer that set the due day. It isn't saved, but follows from the two.
+    func lastAnswer(calendar: Calendar = .current) -> Date {
+        let gap = Self.gaps[min(max(level, 0), Self.gaps.count - 1)]
+        return calendar.date(byAdding: .day, value: -gap, to: due) ?? due
+    }
+
     /// Call for another correct answer.
     mutating func answered(on date: Date, calendar: Calendar = .current) {
         guard isDue(on: date) else { return }

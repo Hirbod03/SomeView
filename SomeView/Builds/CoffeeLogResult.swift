@@ -123,7 +123,7 @@ private final class CoffeeStore {
         do {
             let data = try JSONEncoder().encode(coffees)
             try data.write(to: file, options: .atomic)
-            problem = nil
+            if problem == .unsaved { problem = nil }
         } catch {
             problem = .unsaved
         }

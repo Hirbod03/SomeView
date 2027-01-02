@@ -10,7 +10,7 @@ extension BasicsContent {
         tryThis: "Add and remove a few drinks without animation, then with it. Turn on Reduce Motion and compare.",
         details: ["Put the change in withAnimation, and everything on the screen that depends on it moves. To animate only one view, use .animation(.default, value: count) on it. It runs whenever that value changes.",
                   "A transition says how a view comes and goes. Without one, it fades. It only plays if the change is animated.",
-                  "Lists, sheets and navigation already animate by themselves. In many apps, that's all it takes.",
+                  "Sheets and navigation already animate by themselves, and so does swiping to delete in a list. A list that gets a new row from your code doesn't, so use withAnimation there too.",
                   "Keep it short, and use it to explain something. An animation that people wait for becomes annoying the third time.",
                   "Movement makes some people dizzy, so iOS has a setting called Reduce Motion. The system tones down its own animations, and accessibilityReduceMotion tells you to do the same with yours. Fading is a good replacement for moving."],
         code: """

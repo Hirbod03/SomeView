@@ -104,7 +104,7 @@ private struct BackupSection: View {
 
         var message: String {
             switch self {
-            case .restored: "Everything in the backup has been added to your progress here."
+            case .restored: "The backup has been added to your progress here."
             case .notABackup: "This file isn't a SomeView backup, or it's damaged. Your progress hasn't changed."
             case .tooNew: "This backup is from a newer version of SomeView. Update the app, then try again."
             case .unreadable: "The file couldn't be opened. Your progress hasn't changed."
@@ -161,7 +161,7 @@ private struct BackupFile: Transferable {
             try await MainActor.run { try file.progress.backup() }
         }
         .suggestedFileName { _ in
-            "SomeView progress \(Date.now.formatted(.iso8601.year().month().day())).json"
+            "SomeView progress \(Date.now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())).json"
         }
     }
 }

@@ -17,15 +17,17 @@ extension BasicsContent {
             @State private var drinks: [String] = []
 
             var body: some View {
-                List(drinks, id: \\.self) { Text($0) }
-                    // Runs when the screen appears
-                    .task { drinks = await loadDrinks() }
-                    .toolbar {
-                        Button("Reload") {
-                            // A button needs a Task of its own
-                            Task { drinks = await loadDrinks() }
+                NavigationStack {
+                    List(drinks, id: \\.self) { Text($0) }
+                        // Runs when the screen appears
+                        .task { drinks = await loadDrinks() }
+                        .toolbar {
+                            Button("Reload") {
+                                // A button needs a Task of its own
+                                Task { drinks = await loadDrinks() }
+                            }
                         }
-                    }
+                }
             }
 
             func loadDrinks() async -> [String] {

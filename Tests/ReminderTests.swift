@@ -51,6 +51,20 @@ struct ReminderTests {
         #expect(reminder(at: 9 * 60, progress)?.text == "2 questions are ready for review.")
     }
 
+    @Test("Never comes before the questions do, even in another time zone", arguments: [-3, 3])
+    func travel(hours: Int) throws {
+        let progress = phone.launch()
+        progress.answer(menu, correct: true)
+        var abroad = Calendar.current
+        let offset = TimeZone.current.secondsFromGMT(for: phone.now) + hours * 3600
+        abroad.timeZone = try #require(TimeZone(secondsFromGMT: offset))
+        for hour in 0..<24 {
+            let reminder = try #require(ReviewReminder(for: progress, at: hour * 60, after: phone.now, calendar: abroad))
+            #expect(reminder.count == 1)
+            #expect(reminder.date > phone.now)
+        }
+    }
+
     @Test("A time survives being shown in a date picker", arguments: [0, 1, 750, 1439])
     func roundTrip(time: Int) throws {
         let date = try #require(ReviewReminder.date(at: time, on: phone.now))

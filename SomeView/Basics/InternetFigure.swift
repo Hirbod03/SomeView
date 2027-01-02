@@ -42,7 +42,11 @@ struct InternetFigure: View {
             load?.cancel()
             phase = .idle
         }
-        .onDisappear { load?.cancel() }
+        .onDisappear {
+            load?.cancel()
+            // Otherwise it would still be loading when someone comes back.
+            if phase == .loading { phase = .idle }
+        }
     }
 
     @ViewBuilder private var screen: some View {

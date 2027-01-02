@@ -65,6 +65,25 @@ struct BackupTests {
         #expect(progress.dueQuestions(on: new.now).isEmpty != isCorrectHere)
     }
 
+    @Test("If a question is scheduled on both sides, the later answer counts", arguments: [true, false])
+    func laterAnswer(isBackupNewer: Bool) throws {
+        let other = old.launch()
+        other.answer(menu, correct: true)
+        old.wait(days: 1)
+        other.answer(menu, correct: true)
+        // The other phone's next review is on day 4, and this one's a day after its answer.
+        new.wait(days: isBackupNewer ? 0 : 2)
+        let progress = new.launch()
+        progress.answer(menu, correct: true)
+        try progress.restore(from: other.backup())
+
+        let days = isBackupNewer ? 4 : 1
+        new.wait(days: days - 1)
+        #expect(progress.dueQuestions(on: new.now).isEmpty)
+        new.wait(days: 1)
+        #expect(progress.dueQuestions(on: new.now).map(\.id) == [menu.id])
+    }
+
     @Test("Refuses a file that isn't a backup, and leaves the progress alone", arguments: [
         "", "hello", "[]", "{}", #"{"challenges": ["toggle.0"]}"#,
         #"{"app": "Other", "format": 1, "progress": {}}"#,

@@ -59,7 +59,8 @@ struct WaitingFigure: View {
                 .frame(minHeight: 66, alignment: .top)
         }
         .onChange(of: waits, reset)
-        .onDisappear { load?.cancel() }
+        // Otherwise it would still say that it's loading when someone comes back.
+        .onDisappear(perform: reset)
     }
 
     /// One mark for each time the screen was due to be drawn again.

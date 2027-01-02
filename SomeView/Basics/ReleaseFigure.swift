@@ -48,7 +48,7 @@ struct ReleaseFigure: View {
         case .me:
             [Need(symbol: "person.crop.circle", title: "An Apple Account", detail: "The one you already have. It's free."),
              Need(symbol: "signature", title: "Your team", detail: "Chosen once in Xcode, under Signing & Capabilities."),
-             Need(symbol: "switch.2", title: "Developer Mode", detail: "Turned on in your iPhone's settings."),
+             Need(symbol: "switch.2", title: "Developer Mode", detail: "Turned on in your iPhone's settings. You may have to trust yourself as a developer there too."),
              Need(symbol: "play", title: "Run", detail: "With a free account, the app works for 7 days each time.")]
         case .testers:
             [Need(symbol: "creditcard", title: "Apple Developer Program", detail: "99 US dollars a year, or about as much in your currency."),

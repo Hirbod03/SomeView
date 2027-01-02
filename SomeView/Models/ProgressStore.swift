@@ -299,11 +299,14 @@ final class ProgressStore {
         snapshot.basics.formUnion(other.basics)
         snapshot.builds.formUnion(other.builds)
         snapshot.saved.formUnion(other.saved)
-        // A question is either missed or scheduled. What's known here is more recent
-        // than a backup, or came from the same answer.
+        // A question is either missed or scheduled. Nobody knows when it was missed, so if
+        // it's missed on only one side, what's here counts.
         let known = snapshot.missed.union(snapshot.reviews.keys)
         snapshot.missed.formUnion(other.missed.subtracting(known))
-        for (id, review) in other.reviews where !known.contains(id) && !other.missed.contains(id) {
+        for (id, review) in other.reviews where !snapshot.missed.contains(id) {
+            // If both are scheduled, the later answer counts. The backup can be from another
+            // device, and so be the newer one.
+            if let here = snapshot.reviews[id], here.lastAnswer() >= review.lastAnswer() { continue }
             snapshot.reviews[id] = review
         }
         snapshot.roundsFinished = max(snapshot.roundsFinished, other.roundsFinished)

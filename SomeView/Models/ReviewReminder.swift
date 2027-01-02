@@ -17,7 +17,9 @@ struct ReviewReminder: Equatable {
         let isWaiting = !progress.waitingQuestions(on: now).isEmpty
         guard let day = isWaiting ? now : progress.nextReview(after: now),
               var date = Self.date(at: time, on: day, calendar) else { return nil }
-        if date <= now {
+        // After a flight east, a question can be due in the middle of a day, and so after
+        // the chosen time.
+        if date <= now || progress.waitingQuestions(on: date).isEmpty {
             guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: day),
                   let later = Self.date(at: time, on: tomorrow, calendar) else { return nil }
             date = later

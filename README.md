@@ -152,6 +152,7 @@ xcodebuild -project SomeView.xcodeproj -scheme SomeView \
 4. Connect your iPhone, unlock it and tap **Trust** if asked.
 5. Turn on **Settings → Privacy & Security → Developer Mode** on the iPhone, which restarts it.
 6. Choose your iPhone in Xcode and press Run (⌘R).
+7. If iOS says the developer isn't trusted, trust your account in **Settings → General → VPN & Device Management** and open the app again.
 
 If you plan to contribute, [keep your signing settings in a local file](CONTRIBUTING.md#build-for-your-own-device) instead of steps 2 and 3, so they stay out of your commits.
 
