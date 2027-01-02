@@ -13,7 +13,7 @@ Built with SwiftUI, and named after `some View`, the type in the `var body: some
 
 | Learn | The café | Inspector | Lesson | Practice | Library |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/images/learn.png" width="150" alt="The Learn tab: the next step with a Continue button, and below it the stages of the path"> | <img src="docs/images/cafe.png" width="150" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="150" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/lesson.png" width="150" alt="The Stacks lesson: a picture to match, three live blocks, their code with the changed line marked, and the settings"> | <img src="docs/images/practice.png" width="150" alt="The Practice screen with a topic to choose, one missed question to review and the last result"> | <img src="docs/images/library.png" width="150" alt="The Library: chapters, the café, builds and iOS lingo at the top, then the lessons as cards with a drawing of each component"> |
+| <img src="docs/images/learn.png" width="150" alt="The Learn tab: the next step with a Continue button, and below it the stages of the path"> | <img src="docs/images/cafe.png" width="150" alt="A café order screen with every component outlined"> | <img src="docs/images/inspector.png" width="150" alt="A panel explaining why the title uses a Text view, with its code"> | <img src="docs/images/lesson.png" width="150" alt="The Stacks lesson: a picture to match, three live blocks, their code with the changed line marked, and the settings"> | <img src="docs/images/practice.png" width="150" alt="The Practice screen: four questions to review, two missed and two that are due again, and below them a topic to choose"> | <img src="docs/images/library.png" width="150" alt="The Library: chapters, the café, builds and iOS lingo at the top, then the lessons as cards with a drawing of each component"> |
 
 ## Contents
 
@@ -164,7 +164,7 @@ Every component has a flat drawing of itself with one bright dot, the point of c
 
 The current version is 0.5. The [changelog](CHANGELOG.md) lists what's new.
 
-SomeView has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices, in landscape and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/SomeView/issues/new/choose).
+SomeView has mostly been tested in the simulator on iOS 27. It has had little or no testing on physical devices and on iOS 17, the oldest supported version. If something looks wrong there, please [open an issue](https://github.com/Hirbod03/SomeView/issues/new/choose).
 
 ## Troubleshooting
 
