@@ -20,7 +20,7 @@ enum BasicsChapter: String, CaseIterable, Identifiable {
     /// Asked at the end of the chapter, and in Practice.
     var question: Question {
         let check = content.check
-        return Question(source: .chapter(self), prompt: check.prompt, answer: check.answer,
+        return Question(source: .chapter(self, number: 0), prompt: check.prompt, answer: check.answer,
                         distractors: check.distractors, explanation: check.explanation)
     }
 }

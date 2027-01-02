@@ -97,7 +97,7 @@ To keep a lesson handy, tap the bookmark on its page, or touch and hold it in th
 
 ### Practice
 
-Practice has 123 questions: the one from each chapter and lesson, and four or five more per lesson that only come up here. One of those shows a few lines of SwiftUI and asks what the code does or what's wrong with it. The topic **Reading code** has all 20 of them. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to a chapter's question finishes the chapter.
+Practice has 145 questions: the one from each chapter and lesson, and more that only come up here, one for each chapter and four or five for each lesson. One of each lesson's questions shows a few lines of SwiftUI and asks what the code does or what's wrong with it. The topic **Reading code** has all 20 of them. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to the question on a chapter's page finishes the chapter.
 
 Questions you get wrong, here or on the page of a chapter or lesson, are kept for review until you answer them correctly. Questions you get right come back too: after a day, then after 3, 7, 14, 30 and 60 days. Get one wrong and it starts over.
 

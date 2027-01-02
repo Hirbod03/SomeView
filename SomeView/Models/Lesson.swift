@@ -79,8 +79,8 @@ struct Question: Identifiable {
     enum Source: Hashable {
         /// Number zero is the question on the lesson page. The others are only asked in Practice.
         case lesson(ComponentID, number: Int)
-        /// The one question at the end of a chapter.
-        case chapter(BasicsChapter)
+        /// Number zero is the question at the end of the chapter, and the others are only asked in Practice.
+        case chapter(BasicsChapter, number: Int)
     }
 
     let source: Source
@@ -94,12 +94,13 @@ struct Question: Identifiable {
     var choices: [String] { [answer] + distractors }
 
     /// Saved with the learner's progress, so a question has to keep its number.
-    /// A lesson's first one has none, because older versions saved just the lesson.
+    /// The first ones have none, because older versions saved just the lesson or chapter.
     var id: String {
         switch source {
         case .lesson(let lesson, number: 0): lesson.rawValue
         case .lesson(let lesson, let number): "\(lesson.rawValue).\(number)"
-        case .chapter(let chapter): "chapter.\(chapter.rawValue)"
+        case .chapter(let chapter, number: 0): "chapter.\(chapter.rawValue)"
+        case .chapter(let chapter, let number): "chapter.\(chapter.rawValue).\(number)"
         }
     }
 
@@ -107,7 +108,7 @@ struct Question: Identifiable {
     var step: PathStep {
         switch source {
         case .lesson(let lesson, _): .lesson(lesson)
-        case .chapter(let chapter): .chapter(chapter)
+        case .chapter(let chapter, _): .chapter(chapter)
         }
     }
 }
@@ -118,8 +119,13 @@ extension Question {
                   distractors: distractors, explanation: explanation)
     }
 
+    init(chapter: BasicsChapter, number: Int, prompt: String, answer: String, distractors: [String], explanation: String) {
+        self.init(source: .chapter(chapter, number: number), prompt: prompt, answer: answer,
+                  distractors: distractors, explanation: explanation)
+    }
+
     /// Everything Practice can ask, chapters first.
-    static let all = BasicsChapter.allCases.map(\.question) + LessonLibrary.all.flatMap(\.questions)
+    static let all = BasicsChapter.allCases.flatMap(\.questions) + LessonLibrary.all.flatMap(\.questions)
 
     private static let byID = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 

@@ -74,7 +74,8 @@ final class ProgressStore {
     }
 
     /// Counts the same on a page and in Practice. Any of a lesson's questions counts
-    /// toward mastering it, and a chapter's only question finishes the chapter.
+    /// toward mastering it. A chapter is finished by the question on its page, because the
+    /// other one can be answered without having read it.
     /// A wrong answer is kept for review until the question is answered correctly.
     /// After that it comes back on later days, with longer and longer gaps.
     func answer(_ question: Question, correct: Bool) {
@@ -85,7 +86,8 @@ final class ProgressStore {
         }
         switch question.source {
         case .lesson(let id, _): insert(id.rawValue, into: \.questions)
-        case .chapter(let chapter): finishChapter(chapter)
+        case .chapter(let chapter, number: 0): finishChapter(chapter)
+        case .chapter: break
         }
         snapshot.missed.remove(question.id)
         if snapshot.reviews[question.id] == nil {

@@ -90,7 +90,7 @@ enum PracticeTopic: RawRepresentable, CaseIterable, Hashable {
 
     var questions: [Question] {
         switch self {
-        case .chapters: BasicsChapter.allCases.map(\.question)
+        case .chapters: BasicsChapter.allCases.flatMap(\.questions)
         case .code: Question.all.filter { $0.code != nil }
         case .lessons(let category): LessonLibrary.all.filter { $0.category == category }.flatMap(\.questions)
         }

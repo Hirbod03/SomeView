@@ -13,6 +13,7 @@ When each page was last compared with Apple's documentation, and the iOS version
 | Work that takes time; Data from the internet; Rain check, also with Open-Meteo's terms and answers | 2027-01-02 | 27.3 |
 | An app for everyone; Movement with a purpose; From your Mac to an iPhone, also with Apple's pages about memberships and TestFlight | 2027-01-02 | 27.3 |
 | Xcode's messages, with Xcode 27.3 | 2027-01-02 | 27.3 |
+| The second question of each chapter | 2027-01-02 | 27.3 |
 | The 20 questions about code | 2027-01-02 | 27.3 |
 | The profile card and both parts of the coffee log | 2027-01-01 | 27.3 |
 

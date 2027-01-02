@@ -91,6 +91,20 @@ struct PracticeTests {
         #expect(progress.missedQuestions.isEmpty)
     }
 
+    @Test("A chapter's second question is kept apart from the one on its page")
+    func secondChapterQuestion() throws {
+        let progress = Phone().launch()
+        let chapter = BasicsChapter.state
+        #expect(chapter.questions.map(\.id) == ["chapter.state", "chapter.state.1"])
+        #expect(Set(Question.all.map(\.id)).count == Question.all.count)
+
+        let second = try #require(chapter.questions.last)
+        progress.answer(second, correct: true)
+        #expect(!progress.isFinished(chapter), "Nobody has read the chapter yet")
+        progress.answer(chapter.question, correct: true)
+        #expect(progress.isFinished(chapter))
+    }
+
     @Test("A wrong answer on a page is kept until it's answered correctly, there or in a round",
           arguments: [LessonLibrary.lesson(.menu).question, BasicsChapter.state.question], [true, false])
     func missedOnPage(question: Question, clearsOnPage: Bool) {

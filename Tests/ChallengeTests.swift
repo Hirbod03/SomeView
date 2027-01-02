@@ -27,7 +27,8 @@ struct ChallengeTests {
         let inPractice = LessonLibrary.all.flatMap { LessonLibrary.practiceQuestions(for: $0.id) }
         let aboutCode = LessonLibrary.all.map { LessonLibrary.codeQuestion(for: $0.id) }
         let inChapters = BasicsChapter.allCases.map(\.question)
-        for (place, questions) in [("lesson pages", onPages), ("Practice", inPractice), ("questions about code", aboutCode), ("chapters", inChapters)] {
+        let aboutChapters = BasicsChapter.allCases.flatMap { $0.questions.dropFirst() }
+        for (place, questions) in [("lesson pages", onPages), ("Practice", inPractice), ("questions about code", aboutCode), ("chapters", inChapters), ("Practice, about chapters", aboutChapters)] {
             let longest = questions.filter { question in
                 question.distractors.allSatisfy { $0.count < question.answer.count }
             }
