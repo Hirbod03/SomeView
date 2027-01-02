@@ -71,7 +71,7 @@ struct SliderDemo: View {
         """
         @State private var value = 30.0
 
-        Slider(value: $value, in: 0...100\(snaps ? ", step: 10" : "")) {
+        Slider(value: $value, in: 0...100\(snaps ? ",\n       step: 10" : "")) {
             Text("Brightness")  // read by VoiceOver
         }
         """
@@ -100,7 +100,7 @@ struct StepperDemo: View {
         @State private var guests = 2
 
         Stepper("Guests: \\(guests)",
-                value: $guests, in: 0...10\(step == 1 ? "" : ", step: \(step)"))
+                value: $guests, in: 0...10\(step == 1 ? "" : ",\n        step: \(step)"))
         """
     }
 }
@@ -191,7 +191,7 @@ struct DatePickerDemo: View {
         @State private var date = Date.now
 
         DatePicker("Departure", selection: $date,
-                   displayedComponents: \(includesTime ? "[.date, .hourAndMinute]" : ".date"))
+                   displayedComponents: \(includesTime ? "[.date,\n                                 .hourAndMinute]" : ".date"))
             .datePickerStyle(.\(style.rawValue))
         """
     }
