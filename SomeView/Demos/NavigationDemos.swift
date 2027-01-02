@@ -272,7 +272,7 @@ struct SheetDemo: View {
         let detentsCode = switch height {
         case .full: ".large"
         case .half: ".medium"
-        case .both: ".medium, .large"
+        case .both: ".medium,\n                              .large"
         }
         return """
         @State private var isPresented = false

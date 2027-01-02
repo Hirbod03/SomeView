@@ -13,7 +13,7 @@ extension Sample {
     }
 }
 
-/// Opens complete files, to read, copy or send to a Mac.
+/// Opens complete files, to read, copy or send to a Mac. Style it to suit what's around it.
 struct WholeFileButton: View {
     let files: [Sample]
     @State private var isPresented = false
@@ -24,8 +24,6 @@ struct WholeFileButton: View {
                    systemImage: "doc.text") {
                 isPresented = true
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
             .sheet(isPresented: $isPresented) { SampleSheet(files: files) }
         }
     }

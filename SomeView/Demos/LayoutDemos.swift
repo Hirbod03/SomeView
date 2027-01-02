@@ -166,7 +166,7 @@ struct GridDemo: View {
 
     private var code: String {
         let columnsCode = isAdaptive
-            ? "[GridItem(.adaptive(minimum: 50))]"
+            ? "[\n    GridItem(.adaptive(minimum: 50))\n]"
             : "Array(repeating: GridItem(.flexible()),\n                    count: \(columnCount))"
         return """
         let columns = \(columnsCode)
