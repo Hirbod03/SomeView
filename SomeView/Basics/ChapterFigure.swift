@@ -21,6 +21,8 @@ struct ChapterFigure: View {
         case .lists: ListsFigure()
         case .forms: FormsFigure()
         case .owners: OwnersFigure()
+        case .errors: ErrorsFigure()
+        case .saving: SavingFigure()
         }
     }
 }

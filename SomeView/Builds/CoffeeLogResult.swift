@@ -23,6 +23,17 @@ struct CoffeeLogResult: View {
     }
 }
 
+/// Saves to a file inside SomeView, so it remembers coffees like the real one.
+struct CoffeeLogSavingResult: View {
+    var body: some View {
+        FinishedApp(title: "Coffee log") {
+            CoffeeListPicture()
+        } app: {
+            CoffeeList(file: .documentsDirectory.appending(path: "example-coffees.json"))
+        }
+    }
+}
+
 /// A picture of the app, and a button that opens it. The app needs a screen of its own,
 /// because it scrolls, and the second one has a navigation stack.
 private struct FinishedApp<Picture: View, Content: View>: View {
@@ -87,13 +98,15 @@ private struct FinishedApp<Picture: View, Content: View>: View {
 
 // MARK: The data
 
-private struct Coffee: Identifiable, Equatable {
-    let id = UUID()
+private struct Coffee: Identifiable, Equatable, Codable {
+    var id = UUID()
     var name: String
     var rating: Int
     var brew: Brew
     var notes = ""
     var date = Date.now
+    /// Only in the last build.
+    var size: Size?
 
     static let examples = [
         Coffee(name: "Flat white", rating: 4, brew: .espresso, notes: "Nutty and sweet."),
@@ -104,16 +117,35 @@ private struct Coffee: Identifiable, Equatable {
     ]
 }
 
-private enum Brew: String, CaseIterable {
+private enum Size: String, CaseIterable, Codable {
+    case small = "Small"
+    case medium = "Medium"
+    case large = "Large"
+}
+
+private enum Brew: String, CaseIterable, Codable {
     case espresso = "Espresso"
     case pourOver = "Pour-over"
     case frenchPress = "French press"
     case coldBrew = "Cold brew"
 }
 
+private enum Problem: String {
+    case unreadable = "Your saved coffees couldn't be read. They're still on this device, in a separate file."
+    case unsaved = "Your latest change isn't saved. Check if this device has storage left, then try again."
+}
+
 @Observable
 private final class CoffeeStore {
     private(set) var coffees: [Coffee] = Coffee.examples
+    private(set) var problem: Problem?
+    /// Nil in the second build, which doesn't save.
+    let file: URL?
+
+    init(file: URL?) {
+        self.file = file
+        load()
+    }
 
     func coffee(id: UUID) -> Coffee? {
         coffees.first { $0.id == id }
@@ -121,20 +153,46 @@ private final class CoffeeStore {
 
     func add(_ coffee: Coffee) {
         coffees.insert(coffee, at: 0)
+        save()
     }
 
     func update(_ coffee: Coffee) {
         if let index = coffees.firstIndex(where: { $0.id == coffee.id }) {
             coffees[index] = coffee
+            save()
         }
     }
 
     func delete(_ ids: [UUID]) {
         coffees.removeAll { ids.contains($0.id) }
+        save()
+    }
+
+    private func load() {
+        guard let file, FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else { return }
+        do {
+            let data = try Data(contentsOf: file)
+            coffees = try JSONDecoder().decode([Coffee].self, from: data)
+        } catch {
+            let copy = file.deletingLastPathComponent().appending(path: "unreadable-\(UUID().uuidString).json")
+            try? FileManager.default.moveItem(at: file, to: copy)
+            problem = .unreadable
+        }
+    }
+
+    func save() {
+        guard let file else { return }
+        do {
+            let data = try JSONEncoder().encode(coffees)
+            try data.write(to: file, options: .atomic)
+            problem = nil
+        } catch {
+            problem = .unsaved
+        }
     }
 }
 
-// MARK: Views in both builds
+// MARK: Views in several builds
 
 private struct RatingView: View {
     let rating: Int
@@ -160,11 +218,13 @@ private struct CoffeeRow: View {
     }
 }
 
-/// The name, the brew and the rating, as two sections of a form.
+/// The name, the brew, the rating and sometimes the size, as two sections of a form.
 private struct CoffeeFields: View {
     @Binding var name: String
     @Binding var brew: Brew
     @Binding var rating: Int
+    /// Nil leaves out the size.
+    var size: Binding<Size?>?
 
     var body: some View {
         Section("Name (required)") {
@@ -176,6 +236,15 @@ private struct CoffeeFields: View {
             Picker("Brew", selection: $brew) {
                 ForEach(Brew.allCases, id: \.self) { brew in
                     Text(brew.rawValue)
+                }
+            }
+
+            if let size {
+                Picker("Size", selection: size) {
+                    Text("Not set").tag(nil as Size?)
+                    ForEach(Size.allCases, id: \.self) { size in
+                        Text(size.rawValue).tag(size as Size?)
+                    }
                 }
             }
 
@@ -229,12 +298,16 @@ private struct FirstScreen: View {
     }
 }
 
-// MARK: The second build
+// MARK: The second and third build
 
 private struct CoffeeList: View {
-    @State private var store = CoffeeStore()
+    @State private var store: CoffeeStore
     @State private var isAdding = false
     @State private var search = ""
+
+    init(file: URL? = nil) {
+        _store = State(initialValue: CoffeeStore(file: file))
+    }
 
     private var shown: [Coffee] {
         if search.isEmpty { return store.coffees }
@@ -246,6 +319,15 @@ private struct CoffeeList: View {
     var body: some View {
         NavigationStack {
             List {
+                if let problem = store.problem {
+                    Section {
+                        Label(problem.rawValue, systemImage: "exclamationmark.triangle")
+                        if problem == .unsaved {
+                            Button("Save again") { store.save() }
+                        }
+                    }
+                }
+
                 ForEach(shown) { coffee in
                     NavigationLink(value: coffee.id) {
                         CoffeeRow(coffee: coffee)
@@ -274,7 +356,8 @@ private struct CoffeeList: View {
                 }
             }
             .sheet(isPresented: $isAdding) {
-                CoffeeForm(title: "New coffee", coffee: Coffee(name: "", rating: 3, brew: .pourOver)) {
+                CoffeeForm(title: "New coffee", coffee: Coffee(name: "", rating: 3, brew: .pourOver),
+                           asksSize: store.file != nil) {
                     store.add($0)
                 }
             }
@@ -326,6 +409,9 @@ private struct CoffeeDetail: View {
             List {
                 Section {
                     LabeledContent("Brew", value: coffee.brew.rawValue)
+                    if let size = coffee.size {
+                        LabeledContent("Size", value: size.rawValue)
+                    }
                     LabeledContent("Rating") {
                         RatingView(rating: coffee.rating)
                     }
@@ -360,7 +446,7 @@ private struct CoffeeDetail: View {
                 }
             }
             .sheet(isPresented: $isEditing) {
-                CoffeeForm(title: "Edit coffee", coffee: coffee) { store.update($0) }
+                CoffeeForm(title: "Edit coffee", coffee: coffee, asksSize: store.file != nil) { store.update($0) }
             }
         }
     }
@@ -368,6 +454,7 @@ private struct CoffeeDetail: View {
 
 private struct CoffeeForm: View {
     let title: String
+    let asksSize: Bool
     let onSave: (Coffee) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -375,8 +462,9 @@ private struct CoffeeForm: View {
     @State private var original: Coffee
     @State private var isConfirmingCancel = false
 
-    init(title: String, coffee: Coffee, onSave: @escaping (Coffee) -> Void) {
+    init(title: String, coffee: Coffee, asksSize: Bool, onSave: @escaping (Coffee) -> Void) {
         self.title = title
+        self.asksSize = asksSize
         self.onSave = onSave
         _original = State(initialValue: coffee)
         _draft = State(initialValue: coffee)
@@ -391,7 +479,8 @@ private struct CoffeeForm: View {
     var body: some View {
         NavigationStack {
             Form {
-                CoffeeFields(name: $draft.name, brew: $draft.brew, rating: $draft.rating)
+                CoffeeFields(name: $draft.name, brew: $draft.brew, rating: $draft.rating,
+                             size: asksSize ? $draft.size : nil)
 
                 Section("Notes") {
                     TextField("Notes", text: $draft.notes, prompt: Text("Nutty and sweet"), axis: .vertical)
@@ -437,5 +526,6 @@ private struct CoffeeForm: View {
     ScrollView {
         CoffeeLogStartResult()
         CoffeeLogResult()
+        CoffeeLogSavingResult()
     }
 }

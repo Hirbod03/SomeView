@@ -9,6 +9,7 @@ When each page was last compared with Apple's documentation, and the iOS version
 | The café | 2026-12-31 | 27.3 |
 | NavigationStack, again after it was reworked | 2027-01-01 | 27.3 |
 | Anatomy of an app; Structs and enums; Optionals; Lists from your data; Forms; Who owns this? | 2027-01-01 | 27.3 |
+| When something fails; Saving data; saving the coffee log | 2027-01-02 | 27.3 |
 | The 20 questions about code | 2027-01-02 | 27.3 |
 | The profile card and both parts of the coffee log | 2027-01-01 | 27.3 |
 

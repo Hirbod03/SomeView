@@ -105,6 +105,10 @@ enum LearningPath {
             .lesson(.sheet), .chapter(.forms), .lesson(.alert),
             .chapter(.owners), .lesson(.tabs),
             .build(.coffeeLog)
+        ]),
+        PathStage(title: "Keep the data", steps: [
+            .chapter(.errors), .chapter(.saving),
+            .build(.coffeeLogSaving)
         ])
     ]
 

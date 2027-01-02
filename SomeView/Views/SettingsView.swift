@@ -119,7 +119,7 @@ private struct BackupSection: View {
         } header: {
             Text("Backup")
         } footer: {
-            Text("Your progress is only on this device, and deleting the app deletes it. A backup is a file you can save or send to another device. Restoring one adds to your progress and never removes any.")
+            Text("Deleting the app deletes your progress too. A backup is a file you can save or send to another device. Restoring one adds to your progress and never removes any.")
         }
         .listRowBackground(Color.surface)
         .fileImporter(isPresented: $isChoosingFile, allowedContentTypes: [.json]) { result in

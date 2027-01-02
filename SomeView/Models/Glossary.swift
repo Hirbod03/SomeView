@@ -56,6 +56,11 @@ enum Glossary {
             .init("$0", "The first argument of a closure that doesn't name its arguments. The second is $1."),
             .init("ForEach", "Makes one view for each item in a collection, such as the rows of a list."),
             .init("Form", "A container that lays out text fields, switches and other controls the way the system does, as in Settings."),
+            .init("Codable", "A promise that a type can be turned into data, such as JSON, and back. Saving to a file or talking to a server needs it."),
+            .init("JSON", "A common text format for data, with names and values. You can read it yourself, and almost every language can too."),
+            .init("throws", "Marks a function that can fail. You call it with try, and handle the error with do and catch."),
+            .init("UserDefaults", "Where an app keeps small values, such as settings. @AppStorage is the SwiftUI way to use it."),
+            .init("SwiftData", "Apple's framework for storing many things, and how they relate to each other. It's the newer way to use the same technology as Core Data."),
             .init("async/await", "Swift's way of waiting for slow work, such as a download, without freezing the app."),
             .init("Main thread", "Where the interface is updated. In Swift code it appears as @MainActor.")
         ]),

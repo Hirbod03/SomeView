@@ -6,9 +6,11 @@ The main changes in each version. The format follows [Keep a Changelog](https://
 
 ### Added
 
+- A fifth stage on the path, Keep the data. It has two chapters, When something fails and Saving data, and a build that makes the coffee log remember its coffees
 - 20 practice questions about reading code, one for each lesson. They show a few lines of SwiftUI and ask what the code does or what's wrong with it. They have a topic of their own, Reading code
 - Questions you got right come back in Practice: after a day, then after longer and longer gaps, up to 60 days. If you get one wrong, it starts over
 - Backups of your progress, in Settings. Save one to Files or send it to another device. Restoring it adds to the progress that's there and never removes any
+- Five more words in iOS lingo: Codable, JSON, throws, UserDefaults and SwiftData
 
 ### Changed
 

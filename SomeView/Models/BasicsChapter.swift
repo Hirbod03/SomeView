@@ -6,6 +6,7 @@ enum BasicsChapter: String, CaseIterable, Identifiable {
     case describing, layout, modifiers, anatomy
     case state, sharing, structs, optionals
     case lists, forms, owners
+    case errors, saving
 
     var id: String { rawValue }
     var number: Int { Self.allCases.firstIndex(of: self)! + 1 }
@@ -270,6 +271,8 @@ extension BasicsChapter {
         case .lists: .lists
         case .forms: .forms
         case .owners: .owners
+        case .errors: .errors
+        case .saving: .saving
         }
     }
 }

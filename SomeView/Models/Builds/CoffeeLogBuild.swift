@@ -1,10 +1,11 @@
 import Foundation
 
-// The coffee log is one app in two builds, and its files are numbered through both of them.
+// The coffee log is one app in three builds, and its files are numbered through both of them.
 //
 // Folder n of Samples/Builds/CoffeeLog holds the files of the nth step that has any. The
 // first step of coffeeLogStart is done on paper and has none, so its steps 2 to 6 are in
 // folders 1 to 5. coffeeLog goes on from there: its steps 1 to 9 are in folders 6 to 14.
+// coffeeLogSaving has folders 15 to 19.
 
 extension BuildContent {
     static let coffeeLogStart = BuildContent(
@@ -92,7 +93,7 @@ extension BuildContent {
         summary: "A list, details, and adding, editing and deleting.",
         keywords: ["coffee", "log", "list", "detail", "edit", "add", "delete", "search", "store", "app", "CRUD"],
         brief: ["Your coffee log remembers one coffee. Now build the rest of your plan: a list of all of them, a screen for each, and a form for adding and editing.",
-                "The app you can open here has three coffees in it, but yours starts empty. It also forgets everything when it closes, because saving isn't part of it yet."],
+                "The app you can open here has three coffees in it, but yours starts empty. It also forgets everything when it closes, because saving is a build of its own, in the next stage."],
         beforeYouStart: "Open the project you made in the last stage. If you don't have it, start a new one and copy the files from the steps of “Start a coffee log”. Use the newest version of each file. Then look at your paper plan, and change what you'd do differently now.",
         steps: [
             .init(
@@ -194,7 +195,7 @@ extension BuildContent {
                         "Write a computed property called shown. It returns store.coffees.filter { }, or all the coffees if the search is empty. localizedStandardContains ignores capital letters and accents. onDelete gives you positions among the rows on screen, so look up the ids in shown.",
                         "Add @State private var search = \"\" and .searchable(text: $search). The list uses ForEach(shown), and onDelete uses shown[$0].id.",
                         "For an empty list, add an .overlay to the List. In it, show ContentUnavailableView(\"No coffees yet\", systemImage: \"cup.and.saucer\", description: Text(\"Tap + to log your first one.\")) or ContentUnavailableView.search(text: search)."],
-                check: "Searching shows only the coffees that match, and deleting one removes the right one. Your app is finished for now. Close it completely and open it again, and the log is empty, because the coffees were only in memory. Saving them comes in a later version of SomeView.",
+                check: "Searching shows only the coffees that match, and deleting one removes the right one. Your app is finished for now. Close it completely and open it again, and the log is empty, because the coffees were only in memory. The next stage is about saving them.",
                 files: [sample(14, "ContentView")])
         ],
         extras: ["Let people sort the list by date or by rating. A Picker inside a Menu in the toolbar takes little room.",
@@ -202,6 +203,73 @@ extension BuildContent {
                  "Let people change the date with a DatePicker. Should they be able to choose tomorrow?",
                  "Show some numbers about the log: how many coffees, and the average rating for each brew. That would be a second main section, so it's a good reason to add tabs.",
                  "Use the app for a week. Write down everything that annoys you, and fix the worst one."])
+
+    static let coffeeLogSaving = BuildContent(
+        title: "Save the coffee log",
+        summary: "Keep the coffees when the app closes.",
+        keywords: ["coffee", "log", "save", "load", "file", "Codable", "JSON", "persistence", "store", "error", "app"],
+        brief: ["Your coffee log loses everything when it closes. Now it learns to remember: it writes the coffees to a file after every change, and reads them when it opens.",
+                "You'll change very little of what people see. Almost all the work is in the store, because you gave the coffees one owner.",
+                "The last two steps are what makes an app trustworthy. Files can go wrong, and your app will change after people have started using it."],
+        beforeYouStart: "Open your finished coffee log. If you don't have it, start a new project and copy the files from the steps of “Start a coffee log” and “Finish the coffee log”. Use the newest version of each file.",
+        steps: [
+            .init(
+                title: "Make a coffee savable",
+                instructions: ["A file can't hold a Coffee, only data. Let Swift turn a coffee into JSON and back.",
+                               "A coffee is made of other types. Which of them can Swift already convert, and which is your own?",
+                               "Xcode then warns you about one property of Coffee. Find out what would go wrong with it, and fix that."],
+                hints: ["“Saving data” shows the one word a type needs. All of its properties need it too.",
+                        "String, Int, Date and UUID are Codable already. Brew is yours, so it needs the word as well.",
+                        "The warning is about let id = UUID(). A let with a value can't get another one, so each coffee would get a new id whenever it's loaded. Write var id = UUID(), and a saved coffee keeps its own."],
+                check: "The project builds without warnings, and the app works just as it did.",
+                files: [sample(15, "Coffee")]),
+            .init(
+                title: "Save every change",
+                instructions: ["Give the store a function that writes all its coffees to a file. Call it after everything that changes them.",
+                               "The store shouldn't decide which file that is. Your previews make stores too, and they have no business in the real one. Let whoever makes a store say where it saves, or that it doesn't.",
+                               "Print a line when saving works and another when it fails, so you can follow along in Xcode."],
+                hints: ["There are three functions that change the coffees. The file belongs in the app's own folder, which is URL.documentsDirectory.",
+                        "Add private let file: URL? to the store, and an init that sets it. Nil means that it doesn't save. ContentView makes CoffeeStore(file: .documentsDirectory.appending(path: \"coffees.json\")), and the preview of CoffeeDetail makes CoffeeStore(file: nil).",
+                        "In save(), leave early with guard let file else { return }. Then, in a do part, let data = try JSONEncoder().encode(coffees) and try data.write(to: file, options: .atomic). In the catch part, print the error."],
+                check: "Run the app in the Simulator and log two coffees. Xcode's console says that it saved 1 coffee, and then 2. Run the app again and the list is still empty, because nothing reads the file yet.",
+                files: [sample(16, "CoffeeStore"), sample(16, "ContentView"), sample(16, "CoffeeDetail")]),
+            .init(
+                title: "Load them again",
+                instructions: ["Read the file when the store is made.",
+                               "The very first time, there's no file. That's normal, so it shouldn't count as an error."],
+                hints: ["Loading is saving in reverse: first get the data from the file, then decode it.",
+                        "FileManager.default.fileExists(atPath:) tells you if there's a file. It wants the path as text, which is file.path(percentEncoded: false).",
+                        "In load(), use let data = try Data(contentsOf: file) and coffees = try JSONDecoder().decode([Coffee].self, from: data). Call load() at the end of init."],
+                check: "Run the app, and the coffees from the last step are there. Change one, delete one and run the app again. It opens just as you left it.",
+                files: [sample(17, "CoffeeStore")]),
+            .init(
+                title: "Expect trouble",
+                instructions: ["So far, only you find out when something fails. Tell people too, in the list. If saving failed, give them a way to try again.",
+                               "There's a trap. If the file can't be read, the app starts with an empty list. What happens to the old file when someone logs the next coffee? Make sure it's never lost.",
+                               "Break both on purpose to see if it works. To make saving fail, change the file to one in a folder that doesn't exist, such as \"nowhere/coffees.json\". To make loading fail, give Coffee a new property, var price = 0.0. Undo each change afterward."],
+                hints: ["The store knows what went wrong, and the list shows it. What can the store have that is nil as long as all is well?",
+                        "There are two problems, so make them an enum: enum Problem: String, with a message for people as the text of each case. Add private(set) var problem: Problem? to the store. Set it in both catch parts, and back to nil when saving works.",
+                        "If loading fails, move the old file before anything else is saved. FileManager.default.moveItem(at: file, to: copy) does that. Give the copy a name that can't exist yet, for example with UUID().uuidString in it.",
+                        "At the top of the List, if let problem = store.problem shows a Section with a Label. The Button that calls store.save() belongs there only if problem == .unsaved. An alert would be gone after one tap, but this stays until the problem does."],
+                check: "With the folder that doesn't exist, logging a coffee shows the message in the list. With the new property, the message appears when the app opens. Your test coffees are then in the separate file, so the list starts empty. Without either change, there's no message.",
+                files: [sample(18, "CoffeeStore"), sample(18, "ContentView")]),
+            .init(
+                title: "Change what a coffee is",
+                instructions: ["Log a few coffees first. They stand for the ones people already have when you release an update.",
+                               "Now give a coffee a size: small, medium or large. Add it to the form and to the detail screen.",
+                               "In the last step, a new property made the old file unreadable. This time, the old coffees have to load. What is the size of a coffee that was logged before there were sizes?"],
+                hints: ["The honest answer is that you don't know. Swift has a way to say that a value may be missing.",
+                        "If a property is an optional and the file doesn't have it, decoding gives nil. A default value doesn't help here, as you saw with the price.",
+                        "Write enum Size: String, CaseIterable, Codable and var size: Size?. On the detail screen, if let size = coffee.size shows the row only if there's a size.",
+                        "The form gets a Picker with one more choice, “Not set”. Its selection is an optional, so the tags have to be optionals too: Text(\"Not set\").tag(nil as Size?) and Text(size.rawValue).tag(size as Size?)."],
+                check: "Your old coffees are still there, without a size. Edit one and choose a size, then run the app again. It remembers.",
+                files: [sample(19, "Coffee"), sample(19, "CoffeeForm"), sample(19, "CoffeeDetail")])
+        ],
+        extras: ["Let people sort the list, and remember their choice with @AppStorage.",
+                 "Add a ShareLink that exports the file, so people can keep a copy of their log.",
+                 "Put the app on your own iPhone and use it for a week, now that it remembers.",
+                 "Look at what's in the file. Print its path, and open it on your Mac while the app runs in the Simulator.",
+                 "Read about SwiftData in Apple's documentation, and decide if this app needs it. With a few hundred coffees, a file is fine."])
 
     /// The number isn't the step's. See the top of this file.
     private static func sample(_ folder: Int, _ name: String) -> Sample {
