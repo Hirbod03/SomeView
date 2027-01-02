@@ -183,6 +183,20 @@ extension LessonLibrary {
                 distractors: ["The text below the icon", "What appears while someone presses the button", "Which icon the button shows"],
                 explanation: "Nothing changes on the screen. People who use VoiceOver hear “Delete photo”, which says more than the name of an icon.")
 
+        case .photo:
+            Question(
+                lesson: id, number: 5,
+                prompt: "A photo is twice as wide as it's high. How does it look here?",
+                code: """
+                Image("beach")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 200, height: 200)
+                """,
+                answer: "All of it, with space above and below",
+                distractors: ["Cut off on the left and right", "Stretched to a square", "In its own size, larger than the frame"],
+                explanation: "Fit makes it as large as possible without cutting anything off. So it's 200 wide and 100 high, in the middle of the square.")
+
         case .progress:
             Question(
                 lesson: id, number: 5,
@@ -210,6 +224,24 @@ extension LessonLibrary {
                 answer: "At the far end of the row",
                 distractors: ["Right next to “Total”", "In the middle of the row", "On a line below “Total”"],
                 explanation: "The Spacer takes all the room that's left, so it pushes the two texts apart. Without it, they'd sit together in the middle.")
+
+        case .scroll:
+            Question(
+                lesson: id, number: 5,
+                prompt: "What is wrong with this row of cards?",
+                code: """
+                ScrollView {
+                    HStack {
+                        ForEach(1...20, id: \\.self) { number in
+                            Text("Card \\(number)")
+                                .frame(width: 160, height: 90)
+                        }
+                    }
+                }
+                """,
+                answer: "It scrolls up and down, and not sideways",
+                distractors: ["It only shows the first card", "The cards are on top of each other", "It doesn't compile without a List"],
+                explanation: "Without a direction, a ScrollView scrolls vertically. ScrollView(.horizontal) lets people reach the cards on the right.")
 
         case .grid:
             Question(
@@ -284,6 +316,24 @@ extension LessonLibrary {
                 answer: "Search",
                 distractors: ["Home", "The one that was open last time", "None, until someone taps one"],
                 explanation: "The selection starts as \"search\", which is the tag of the second tab. Without a selection, the first tab would open.")
+
+        case .search:
+            Question(
+                lesson: id, number: 5,
+                prompt: "What does the list show before anyone has typed something?",
+                code: """
+                var results: [String] {
+                    drinks.filter { $0.localizedStandardContains(query) }
+                }
+
+                var body: some View {
+                    List(results, id: \\.self) { Text($0) }
+                        .searchable(text: $query)
+                }
+                """,
+                answer: "Nothing, because no name contains an empty text",
+                distractors: ["All of the drinks", "The first drink", "The drinks from the last search"],
+                explanation: "localizedStandardContains is false for an empty text. Check for it first, and return all drinks if query.isEmpty.")
 
         case .sheet:
             Question(

@@ -10,7 +10,8 @@ The main changes in each version. The format follows [Keep a Changelog](https://
 - A sixth stage, Use the internet. Its chapters are Work that takes time and Data from the internet, and its build is Rain check, an app that loads a real forecast
 - A seventh stage, Finish it, with three chapters: An app for everyone, Movement with a purpose, and From your Mac to an iPhone
 - Xcode's messages, a page in the Library. It explains 22 messages that beginners often see, with the code that causes each and the fix
-- 20 practice questions about reading code, one for each lesson. They show a few lines of SwiftUI and ask what the code does or what's wrong with it. They have a topic of their own, Reading code
+- Three lessons: Image, about photos that fit or fill their frame, ScrollView and Search. Image is on the path, and the other two are optional
+- 23 practice questions about reading code, one for each lesson. They show a few lines of SwiftUI and ask what the code does or what's wrong with it. They have a topic of their own, Reading code
 - A second question for each chapter, which uses its idea in a new situation. It only comes up in Practice
 - Questions you got right come back in Practice: after a day, then after longer and longer gaps, up to 60 days. If you get one wrong, it starts over
 - On iPad and with the iPhone on its side, a lesson's settings are next to the component that they change. Practice, Settings and the café are no longer stretched across the whole iPad
@@ -20,6 +21,7 @@ The main changes in each version. The format follows [Keep a Changelog](https://
 
 ### Changed
 
+- The lesson Image & SF Symbols is now called SF Symbols, because photos have a lesson of their own
 - Missed questions and ones that are due again share one Review section at the top of Practice. A review has up to 10 questions
 
 ## 0.4 - Unreleased

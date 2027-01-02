@@ -122,6 +122,83 @@ struct SymbolDemo: View {
     }
 }
 
+struct PhotoDemo: View {
+    private enum Scaling { case stretch, fit, fill }
+
+    /// Drawn in code, so it has a size of its own like any photo.
+    private static let beach = Image(size: CGSize(width: 240, height: 160), label: Text("A beach with a sun")) { context in
+        context.scaleBy(x: 0.8, y: 0.8)
+        context.fill(Path(CGRect(x: 0, y: 0, width: 300, height: 120)), with: .color(.cyan))
+        context.fill(Path(ellipseIn: CGRect(x: 125, y: 25, width: 50, height: 50)), with: .color(.yellow))
+        context.fill(Path(CGRect(x: 0, y: 100, width: 300, height: 50)), with: .color(.blue))
+        context.fill(Path(CGRect(x: 0, y: 145, width: 300, height: 55)), with: .color(.orange))
+        // One at each side, to see what gets cut off.
+        for x in [12.0, 238] {
+            context.fill(Path(ellipseIn: CGRect(x: x, y: 125, width: 50, height: 50)), with: .color(.red))
+            context.fill(Path(ellipseIn: CGRect(x: x + 15, y: 140, width: 20, height: 20)), with: .color(.white))
+        }
+    }
+
+    let complete: (Int) -> Void
+    @State private var isResizable = false
+    @State private var scaling = Scaling.stretch
+    @State private var isClipped = false
+
+    var body: some View {
+        DemoScaffold(state: "240 × 160 in 120 × 120", code: code) {
+            Group {
+                if isClipped { framed.clipped() } else { framed }
+            }
+            .overlay {
+                Rectangle()
+                    .strokeBorder(Color.primary, style: StrokeStyle(lineWidth: 1.5, dash: [5]))
+            }
+            // As high as the picture in its own size, so nothing moves when it changes.
+            .frame(maxWidth: .infinity, minHeight: 160)
+        } settings: {
+            Toggle("Resizable", isOn: $isResizable)
+            if isResizable {
+                SettingPicker(title: "Scaling", selection: $scaling, options: [
+                    ("None", .stretch), ("Fit", .fit), ("Fill", .fill)
+                ])
+            }
+            Toggle("Clipped", isOn: $isClipped)
+        }
+        .onChange(of: [isResizable, isClipped]) { check() }
+        .onChange(of: scaling) { check() }
+    }
+
+    private var framed: some View {
+        picture.frame(width: 120, height: 120)
+    }
+
+    @ViewBuilder private var picture: some View {
+        switch (isResizable, scaling) {
+        case (false, _): Self.beach
+        case (true, .stretch): Self.beach.resizable()
+        case (true, .fit): Self.beach.resizable().scaledToFit()
+        case (true, .fill): Self.beach.resizable().scaledToFill()
+        }
+    }
+
+    private func check() {
+        guard isResizable else { return }
+        if scaling == .fit { complete(0) }
+        if scaling == .fill && isClipped { complete(1) }
+    }
+
+    private var code: String {
+        var lines = ["Image(\"beach\")"]
+        if isResizable {
+            lines.append("    .resizable()")
+            if scaling != .stretch { lines.append(scaling == .fit ? "    .scaledToFit()" : "    .scaledToFill()") }
+        }
+        lines.append("    .frame(width: 120, height: 120)")
+        if isClipped { lines.append("    .clipped()") }
+        return lines.joined(separator: "\n")
+    }
+}
+
 struct ProgressDemo: View {
     let complete: (Int) -> Void
     @State private var isSpinner = false

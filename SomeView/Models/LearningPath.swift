@@ -92,7 +92,7 @@ enum LearningPath {
         ]),
         PathStage(title: "Describe a screen", steps: [
             .chapter(.describing), .chapter(.layout), .chapter(.modifiers), .chapter(.anatomy),
-            .lesson(.text), .lesson(.symbol), .lesson(.stacks), .lesson(.button),
+            .lesson(.text), .lesson(.symbol), .lesson(.photo), .lesson(.stacks), .lesson(.button),
             .build(.profileCard)
         ]),
         PathStage(title: "Make it respond", steps: [
@@ -121,7 +121,7 @@ enum LearningPath {
 
     /// Optional, so the path is finished without them.
     static let alsoUseful = PathStage(title: "Also useful", steps: [
-        .lesson(.menu), .lesson(.gestures), .lesson(.grid),
+        .lesson(.menu), .lesson(.gestures), .lesson(.scroll), .lesson(.grid), .lesson(.search),
         .lesson(.colorPicker), .lesson(.datePicker), .lesson(.progress)
     ])
 

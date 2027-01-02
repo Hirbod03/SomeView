@@ -34,7 +34,7 @@ A path in seven stages, for people who can already program but are new to iOS. T
 | Stage | Read | Play with | Ends with |
 | --- | --- | --- | --- |
 | 1. How iOS works | Where your app lives; Swift, SwiftUI and other names; Screens are made of views; From a tap to pixels | | Taking the café apart |
-| 2. Describe a screen | Describe, don't command; How views get their size; Shaping views with modifiers; Anatomy of an app | Text, Image & SF Symbols, Stacks, Button | Building a profile card |
+| 2. Describe a screen | Describe, don't command; How views get their size; Shaping views with modifiers; Anatomy of an app | Text, SF Symbols, Image, Stacks, Button | Building a profile card |
 | 3. Make it respond | State drives the screen; How components talk; Structs and enums; Optionals | Toggle, TextField, Picker, Stepper, Slider | Starting a coffee log |
 | 4. Many screens | Lists from your data; Forms; Who owns this? | List, NavigationStack, Sheet, Alerts & dialogs, TabView | Finishing the coffee log |
 | 5. Keep the data | When something fails; Saving data | | Saving the coffee log |
@@ -66,15 +66,15 @@ Each page has the finished app to try. A step says what to make, and not how. If
 
 ### Lessons
 
-There are 20 lessons in five groups:
+There are 23 lessons in five groups:
 
 | Group | Lessons |
 | --- | --- |
 | Actions | Button, Menu, Gestures |
 | Input | Toggle, Slider, Stepper, Picker, DatePicker, TextField, ColorPicker |
-| Display | Text, Image & SF Symbols, ProgressView |
-| Layout | Stacks, LazyVGrid, List |
-| Getting around | NavigationStack, TabView, Sheet, Alerts & dialogs |
+| Display | Text, SF Symbols, Image, ProgressView |
+| Layout | Stacks, ScrollView, LazyVGrid, List |
+| Getting around | NavigationStack, TabView, Search, Sheet, Alerts & dialogs |
 
 Each lesson has:
 
@@ -97,7 +97,7 @@ To keep a lesson handy, tap the bookmark on its page, or touch and hold it in th
 
 ### Practice
 
-Practice has 145 questions: the one from each chapter and lesson, and more that only come up here, one for each chapter and four or five for each lesson. One of each lesson's questions shows a few lines of SwiftUI and asks what the code does or what's wrong with it. The topic **Reading code** has all 20 of them. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to the question on a chapter's page finishes the chapter.
+Practice has 160 questions: the one from each chapter and lesson, and more that only come up here, one for each chapter and four or five for each lesson. One of each lesson's questions shows a few lines of SwiftUI and asks what the code does or what's wrong with it. The topic **Reading code** has all 23 of them. Choose a topic, or everything, and how many questions to answer. You get an explanation after each answer, and the results link to the chapters and lessons you missed. A correct answer to any of a lesson's questions counts toward mastering it, and one to the question on a chapter's page finishes the chapter.
 
 Questions you get wrong, here or on the page of a chapter or lesson, are kept for review until you answer them correctly. Questions you get right come back too: after a day, then after 3, 7, 14, 30 and 60 days. Get one wrong and it starts over.
 
@@ -158,7 +158,7 @@ If you plan to contribute, [keep your signing settings in a local file](CONTRIBU
 
 ## Design
 
-![All 20 component drawings on one sheet, with one color for each lesson group](docs/design/specimens.png)
+![All 23 component drawings on one sheet, with one color for each lesson group](docs/design/specimens.png)
 
 Every component has a flat drawing of itself with one bright dot, the point of contact. The color scheme sets the color of the dot and gives each lesson group its own color. Buttons, pickers and other controls keep their standard look, because they're what the app teaches. The [design guide](docs/design/point-of-contact.md) has the details.
 

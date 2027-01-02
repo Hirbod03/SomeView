@@ -206,6 +206,79 @@ struct TabsDemo: View {
     }
 }
 
+struct SearchDemo: View {
+    private static let drinks = ["Café au lait", "Cocoa", "Cortado", "Espresso", "Green tea", "Iced tea", "Latte", "Mocha"]
+
+    let complete: (Int) -> Void
+    @State private var isPresented = false
+    @State private var query = ""
+
+    private var results: [String] {
+        query.isEmpty ? Self.drinks : Self.drinks.filter { $0.localizedStandardContains(query) }
+    }
+
+    var body: some View {
+        DemoScaffold(state: "query = \"\(query)\"", code: code) {
+            Button("Open the demo") { isPresented = true }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(.surface)
+        } settings: {
+            Text("The field only changes query. The list is worked out from it each time, so there's no second array to keep up to date. Try “cafe” without the accent.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .onChange(of: query) {
+            if results == ["Green tea", "Iced tea"] { complete(0) }
+            if results.isEmpty { complete(1) }
+        }
+        .sheet(isPresented: $isPresented) {
+            query = ""
+        } content: {
+            demo
+        }
+    }
+
+    private var demo: some View {
+        NavigationStack {
+            List(results, id: \.self) { Text($0) }
+                .overlay {
+                    if results.isEmpty { ContentUnavailableView.search(text: query) }
+                }
+                .navigationTitle("Drinks")
+                .searchable(text: $query, prompt: "Find a drink")
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { isPresented = false }
+                    }
+                }
+        }
+    }
+
+    private var code: String {
+        """
+        @State private var query = ""
+
+        var results: [String] {
+            if query.isEmpty { return drinks }
+            // Ignores capitals and accents
+            return drinks.filter { $0.localizedStandardContains(query) }
+        }
+
+        NavigationStack {
+            List(results, id: \\.self) { Text($0) }
+                .overlay {
+                    if results.isEmpty {
+                        ContentUnavailableView.search(text: query)
+                    }
+                }
+                .navigationTitle("Drinks")
+                .searchable(text: $query, prompt: "Find a drink")
+        }
+        """
+    }
+}
+
 struct SheetDemo: View {
     private enum Height { case full, half, both }
 

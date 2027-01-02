@@ -5,9 +5,9 @@ import Foundation
 enum ComponentID: String, CaseIterable, Identifiable, Codable {
     case button, menu, gestures
     case toggle, slider, stepper, picker, datePicker, textField, colorPicker
-    case text, symbol, progress
-    case stacks, grid, list
-    case navigation, tabs, sheet, alert
+    case text, symbol, photo, progress
+    case stacks, scroll, grid, list
+    case navigation, tabs, search, sheet, alert
 
     var id: String { rawValue }
 }

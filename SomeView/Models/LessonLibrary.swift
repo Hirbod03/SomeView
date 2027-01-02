@@ -238,9 +238,9 @@ enum LessonLibrary {
 
         case .symbol:
             return Lesson(
-                id: id, name: "Image & SF Symbols", category: .display,
-                summary: "Shows a photo, an illustration or a system icon.",
-                keywords: ["icon", "picture", "glyph", "photo", "sf symbols"],
+                id: id, name: "SF Symbols", category: .display,
+                summary: "Shows an icon from Apple's library.",
+                keywords: ["icon", "glyph", "image", "systemName"],
                 keyIdea: "SF Symbols is Apple's library of thousands of icons. They behave like letters, so they match the size and weight of the text beside them.",
                 useWhen: ["A familiar icon speeds up recognition, such as a trash can.",
                           "You want icons that match the system without drawing them."],
@@ -255,6 +255,28 @@ enum LessonLibrary {
                     answer: "Give both the same font",
                     distractors: ["Export the symbol at three sizes", "Stretch it with a frame", "Symbols can't be resized"],
                     explanation: "Symbols act like text characters, so .font sets their size and weight."),
+                docPath: "image/init(systemname:)")
+
+        case .photo:
+            return Lesson(
+                id: id, name: "Image", category: .display,
+                summary: "Shows a photo or a drawing of your own.",
+                keywords: ["photo", "picture", "illustration", "resizable", "scaledToFit", "scaledToFill", "crop", "aspect ratio", "AsyncImage", "asset"],
+                keyIdea: "A picture keeps its own size until you make it resizable. Then decide what happens if its shape doesn't match the space: fit shows all of it, and fill leaves no gaps but cuts something off.",
+                useWhen: ["The picture is content: a product, a place, a person.",
+                          "It comes with your app. Drag it into Assets, and show it by its name.",
+                          "It's on the internet. AsyncImage loads it from a URL, and shows a placeholder in the meantime."],
+                avoidWhen: ["It's an icon. An SF Symbol matches the text next to it.",
+                            "It's a picture of text. It doesn't grow with the text size, and VoiceOver can't read it.",
+                            "It says something, but has no accessibility label. If it's only decoration, use Image(decorative:) instead."],
+                challenges: ["Show the whole picture inside the frame",
+                             "Fill the frame, with nothing stretched and nothing sticking out"],
+                question: Question(
+                    lesson: id,
+                    prompt: "You put .frame(width: 100, height: 100) on a large photo, and it still covers half of the screen. What is missing?",
+                    answer: "resizable(), before the frame",
+                    distractors: ["A second frame around the first", "A smaller copy of the photo", "clipped(), after the frame"],
+                    explanation: "Without resizable(), a picture is always drawn in its own size, and the frame only reserves space. clipped() would show a small part of it."),
                 docPath: "image")
 
         case .progress:
@@ -298,6 +320,27 @@ enum LessonLibrary {
                     distractors: ["HStack", "VStack", "None, it must be one image"],
                     explanation: "ZStack layers views front to back. Its alignment puts the dot in the corner."),
                 docPath: "zstack")
+
+        case .scroll:
+            return Lesson(
+                id: id, name: "ScrollView", category: .layout,
+                summary: "Lets people move through content that's larger than the screen.",
+                keywords: ["scroll", "carousel", "horizontal", "swipe", "paging", "snap", "LazyHStack", "LazyVStack"],
+                keyIdea: "A ScrollView gives its content as much room as it wants, in one direction. It doesn't arrange anything, so there's nearly always a stack inside.",
+                useWhen: ["A page might not fit, for example with large text or on a small iPhone.",
+                          "A row of cards goes sideways, and the next one peeks in at the edge."],
+                avoidWhen: ["You have rows of data. A List scrolls by itself, and brings separators and swipe actions.",
+                            "There's a List inside. Both want to scroll, and the List collapses because it gets no height.",
+                            "Something important is only found by scrolling sideways. Many people never do."],
+                challenges: ["Find card 8 and tap it",
+                             "Make the cards scroll sideways"],
+                question: Question(
+                    lesson: id,
+                    prompt: "Your page looks fine on your iPhone. With very large text, the button at the bottom can't be reached. What do you do?",
+                    answer: "Put the page in a ScrollView",
+                    distractors: ["Limit the size of the text", "Move the button into a second page", "Make the spacing smaller"],
+                    explanation: "A ScrollView makes room for content of any height. When everything fits, the page looks nearly the same."),
+                docPath: "scrollview")
 
         case .grid:
             return Lesson(
@@ -382,6 +425,27 @@ enum LessonLibrary {
                     distractors: ["Search", "Library", "Profile"],
                     explanation: "Tabs take you somewhere. Delete does something, so it should be a button."),
                 docPath: "tabview")
+
+        case .search:
+            return Lesson(
+                id: id, name: "Search", category: .navigation,
+                summary: "Adds a search field to a screen.",
+                keywords: ["searchable", "find", "filter", "query", "search bar", "ContentUnavailableView"],
+                keyIdea: "searchable adds the field and puts it in the right place. It only tells you what someone typed. Finding something is your part: filter your data, and show the result.",
+                useWhen: ["A list is so long that scrolling takes a while.",
+                          "People know what they're looking for, such as a name."],
+                avoidWhen: ["The list has five rows. People see what they need at once.",
+                            "Nothing was found and the screen stays empty. Say so, for example with ContentUnavailableView.search.",
+                            "It has to be spelled exactly right. localizedStandardContains ignores capitals and accents."],
+                challenges: ["Find both teas with one search",
+                             "Search for something that isn't on the menu"],
+                question: Question(
+                    lesson: id,
+                    prompt: "You add .searchable(text: $query) to a list. The field appears, but typing changes nothing. Why?",
+                    answer: "The list still shows all of your data",
+                    distractors: ["The field needs a button that starts the search", "Searching only works in a Form", "The query has to be saved first"],
+                    explanation: "searchable puts the text into query, and that's all. Let the list show the filtered items, and it changes with each letter."),
+                docPath: "adding-a-search-interface-to-your-app")
 
         case .sheet:
             return Lesson(

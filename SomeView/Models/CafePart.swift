@@ -33,7 +33,7 @@ enum CafePart: String, CaseIterable, Identifiable {
         case .title: "Greeting"
         case .icon: "Coffee cup"
         case .lastOrder: "Your last order"
-        case .search: "Drink search"
+        case .search: "Find a drink"
         case .temperature: "Hot or iced"
         case .drinks: "Drinks"
         case .size: "Size"

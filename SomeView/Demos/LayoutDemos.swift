@@ -124,6 +124,74 @@ struct StacksDemo: View {
     }
 }
 
+struct ScrollDemo: View {
+    /// Snapping as a switch, because changing the kind of behavior would make a new view
+    /// that starts at the first card again.
+    private struct Snapping: ScrollTargetBehavior {
+        let isOn: Bool
+
+        func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+            if isOn { ViewAlignedScrollTargetBehavior().updateTarget(&target, context: context) }
+        }
+    }
+
+    let complete: (Int) -> Void
+    @State private var isHorizontal = false
+    @State private var snaps = false
+    @State private var tapped: Int?
+
+    var body: some View {
+        DemoScaffold(state: "tapped = \(tapped.map(String.init) ?? "nil")", code: code) {
+            ScrollView(isHorizontal ? .horizontal : .vertical) {
+                let layout = isHorizontal ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 10))
+                layout {
+                    ForEach(1...8, id: \.self) { number in
+                        card(number)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(Snapping(isOn: snaps))
+            .frame(height: 200)
+        } settings: {
+            SettingPicker(title: "Direction", selection: $isHorizontal, options: [("Vertical", false), ("Horizontal", true)])
+            Toggle("Snap to cards", isOn: $snaps)
+        }
+        .onChange(of: isHorizontal) { if isHorizontal { complete(1) } }
+    }
+
+    private func card(_ number: Int) -> some View {
+        Button {
+            tapped = number
+            if number == 8 { complete(0) }
+        } label: {
+            Text("Card \(number)")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: isHorizontal ? nil : .infinity, maxHeight: isHorizontal ? .infinity : nil)
+                .frame(width: isHorizontal ? 130 : nil, height: isHorizontal ? nil : 76)
+                .background(tapped == number ? Color.orange : Color.blue, in: .rect(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(tapped == number ? .isSelected : [])
+    }
+
+    private var code: String {
+        let stack = isHorizontal ? "HStack" : "VStack"
+        let layout = snaps ? "\n    .scrollTargetLayout()" : ""
+        let behavior = snaps ? "\n.scrollTargetBehavior(.viewAligned)" : ""
+        return """
+        ScrollView(.\(isHorizontal ? "horizontal" : "vertical")) {
+            \(stack) {
+                ForEach(1...8, id: \\.self) { number in
+                    Card(number)
+                }
+            }\(layout)
+        }\(behavior)
+        """
+    }
+}
+
 struct GridDemo: View {
     let complete: (Int) -> Void
     @State private var columnCount = 3
