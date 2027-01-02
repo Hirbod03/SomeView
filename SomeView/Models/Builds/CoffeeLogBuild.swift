@@ -92,8 +92,8 @@ extension BuildContent {
         summary: "A list, details, and adding, editing and deleting.",
         keywords: ["coffee", "log", "list", "detail", "edit", "add", "delete", "search", "store", "app", "CRUD"],
         brief: ["Your coffee log remembers one coffee. Now build the rest of your plan: a list of all of them, a screen for each, and a form for adding and editing.",
-                "Open the project you made in the last stage. If you don't have it, start a new one and copy the files from the steps of “Start a coffee log”. Use the newest version of each file.",
-                "Look at your paper plan first, and change what you'd do differently now. The app you can open here has three coffees in it, but yours starts empty. It also forgets everything when it closes, because saving isn't part of it yet."],
+                "The app you can open here has three coffees in it, but yours starts empty. It also forgets everything when it closes, because saving isn't part of it yet."],
+        beforeYouStart: "Open the project you made in the last stage. If you don't have it, start a new one and copy the files from the steps of “Start a coffee log”. Use the newest version of each file. Then look at your paper plan, and change what you'd do differently now.",
         steps: [
             .init(
                 title: "Keep every coffee",
@@ -180,7 +180,7 @@ extension BuildContent {
                                "Only ask when there's something to lose. Someone who opens the form and changes nothing can leave right away."],
                 hints: ["“Forms” shows how to stop the swipe. For the question, use the same kind of dialog as in the last step.",
                         "To find out if something changed, keep the coffee that the form started with, and compare the draft with it. Swift can compare two coffees with != once Coffee is Equatable.",
-                        "Write struct Coffee: Identifiable, Equatable. In the form, add a second @State property called original, and set it in init like the draft. Then hasChanges is draft != original.",
+                        "Write struct Coffee: Identifiable, Equatable. In the form, add a second @State property called original, and set it in init like the draft. A plain let won't do here. Whenever the screen behind is updated, it could get a new empty coffee with another id, and the form would think something changed. Then hasChanges is draft != original.",
                         "Add .interactiveDismissDisabled(hasChanges) to the Form. In Cancel's action, either call dismiss() or open a confirmationDialog. It has a button with the role .destructive that discards the changes, and one with the role .cancel that keeps editing."],
                 check: "Open the form and tap Cancel, and it closes. Open it again and type one letter. Now you can't swipe the form away, and Cancel asks first. Delete the letter, and Cancel doesn't ask anymore.",
                 files: [sample(13, "Coffee"), sample(13, "CoffeeForm")]),
